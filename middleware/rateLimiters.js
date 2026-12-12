@@ -1,17 +1,23 @@
 const rateLimit = require("express-rate-limit");
+const { ipKeyGenerator } = require("express-rate-limit");
 
-function createLimiter({ windowMs, max, message }) {
+const env = require("../config/env");
+const { clientIp } = require("../utils/clientIp");
+
+// Per visitor, not per Cloudflare edge server (see utils/clientIp.js). IPv6
+// addresses are grouped by /56 so one host cannot rotate through its subnet.
+const keyGenerator = req => ipKeyGenerator(clientIp(req));
+
+function createLimiter({ windowMs, max, message, code = "RATE_LIMITED" }) {
   return rateLimit({
     windowMs,
-    max,
+    limit: max,
     standardHeaders: "draft-8",
     legacyHeaders: false,
-    message: {
-      error: {
-        code: "RATE_LIMITED",
-        message
-      }
-    }
+    keyGenerator,
+    // Tests exercise many requests from one IP.
+    skip: () => env.isTest && process.env.QC_TEST_RATE_LIMITS !== "1",
+    handler: (req, res) => res.status(429).json({ error: { code, message }, msg: message })
   });
 }
 
@@ -27,6 +33,12 @@ const authLimiter = createLimiter({
   message: "Too many authentication attempts. Please try again later."
 });
 
+const resetLimiter = createLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  message: "Too many password reset attempts. Please try again later."
+});
+
 const uploadLimiter = createLimiter({
   windowMs: 15 * 60 * 1000,
   max: 60,
@@ -40,8 +52,10 @@ const contactLimiter = createLimiter({
 });
 
 module.exports = {
+  createLimiter,
   globalLimiter,
   authLimiter,
+  resetLimiter,
   uploadLimiter,
   contactLimiter
 };

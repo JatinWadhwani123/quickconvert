@@ -1,0 +1,90 @@
+const express = require("express");
+const mongoose = require("mongoose");
+const path = require("path");
+
+const env = require("./config/env");
+const applySecurityMiddleware = require("./middleware/security");
+const { globalLimiter, resetLimiter, contactLimiter } = require("./middleware/rateLimiters");
+const { notFoundHandler, errorHandler } = require("./middleware/errorHandler");
+const requireDb = require("./middleware/requireDb");
+const { csrfGuard, LEGACY_AUTH_PATHS } = require("./middleware/csrf");
+const { passport } = require("./config/passport");
+const { getPool } = require("./services/jobPool");
+
+const authRoutes = require("./routes/auth");
+const googleAuthRoutes = require("./routes/googleAuth");
+const resetRoutes = require("./routes/reset");
+const contactRoutes = require("./routes/contact");
+const teamRoutes = require("./routes/team");
+const pageRoutes = require("./routes/pageRoutes");
+const toolRoutes = require("./routes/toolRoutes");
+
+const PUBLIC_DIR = path.join(__dirname, "public");
+const PDFJS_DIR = path.dirname(require.resolve("pdfjs-dist/package.json"));
+
+function createApp({ logger } = {}) {
+  const app = express();
+
+  applySecurityMiddleware(app, { logger });
+
+  // Health checks first: not rate limited, no body parsing.
+  app.get("/health", (req, res) => res.json({ ok: true }));
+  app.get("/health/ready", (req, res) => {
+    // Not ready when the database is down or the conversion workers keep failing
+    // to start (Render then restarts the instance). Pool internals are not exposed.
+    const dbReady = mongoose.connection.readyState === 1;
+    const processing = getPool().stats().healthy;
+    const ok = dbReady && processing;
+    res.status(ok ? 200 : 503).json({ ok, database: dbReady ? "up" : "down", processing: processing ? "up" : "down" });
+  });
+
+  // Clean URLs and 301s for duplicates must win over the raw static files.
+  app.use(pageRoutes);
+  app.use("/pages", notFoundHandler);
+
+  // Static assets are served before the global rate limiter so one page view
+  // (HTML + CSS + JS + images) does not burn through a shared NAT's budget.
+  // Asset names are not fingerprinted, so keep the cache short and revalidate.
+  const staticOptions = {
+    etag: true,
+    maxAge: env.isProduction ? "1h" : 0,
+    setHeaders(res, filePath) {
+      if (filePath.endsWith(".html")) {
+        res.setHeader("Cache-Control", filePath.endsWith("auth-success.html") ? "no-store" : "public, max-age=300");
+      }
+      if (filePath.endsWith("auth-success.html")) res.setHeader("X-Robots-Tag", "noindex");
+    }
+  };
+  app.use("/vendor/pdfjs/build", express.static(path.join(PDFJS_DIR, "legacy", "build"), { ...staticOptions, maxAge: "7d" }));
+  app.use("/vendor/pdfjs/cmaps", express.static(path.join(PDFJS_DIR, "cmaps"), { maxAge: "7d" }));
+  app.use("/vendor/pdfjs/standard_fonts", express.static(path.join(PDFJS_DIR, "standard_fonts"), { maxAge: "7d" }));
+  app.use("/vendor/pdfjs/wasm", express.static(path.join(PDFJS_DIR, "wasm"), { maxAge: "7d" }));
+  app.use(express.static(PUBLIC_DIR, staticOptions));
+
+  app.use(globalLimiter);
+  app.use(express.json({ limit: "100kb" }));
+  app.use(express.urlencoded({ extended: false, limit: "100kb" }));
+  app.use(passport.initialize());
+  app.use(csrfGuard);
+
+  app.use(googleAuthRoutes);
+  app.use("/api/reset", resetLimiter, requireDb, resetRoutes);
+  app.use("/api/contact", contactLimiter, contactRoutes);
+  // Mounted twice for backward compatibility: pages call /api/login and /api/auth/update.
+  app.use("/api/auth", requireDb, authRoutes);
+  app.use("/api/team", requireDb, teamRoutes);
+  app.use("/api", requireDbForAuthPaths, authRoutes);
+  app.use(toolRoutes);
+
+  app.use(notFoundHandler);
+  app.use(errorHandler);
+  return app;
+}
+
+// Only the account paths under the legacy /api mount need the database.
+function requireDbForAuthPaths(req, res, next) {
+  if (LEGACY_AUTH_PATHS.test(req.path)) return requireDb(req, res, next);
+  return next();
+}
+
+module.exports = { createApp };

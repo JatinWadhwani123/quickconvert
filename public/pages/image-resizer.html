@@ -4,13 +4,7 @@
 <head>
     <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-P0J95EMTB3"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-P0J95EMTB3');
-</script>
+<script src="/js/core/analytics.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -19,340 +13,338 @@
 <meta name="description"
 content="Resize images instantly online by setting custom width and height. Fast, secure, and free image resizer.">
 <link rel="canonical" href="https://quickconvert.online/image-resizer">
-<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="/css/style.css?v=6">
 </head>
 
 <body>
 
 <!-- NAVBAR -->
 
-<header class="navbar">
+<header class="qch" id="siteHeader">
+  <div class="qch-bar">
+    <a class="qch-brand" href="/" aria-label="QuickConvert home">
+      <img src="/images/logo-160.png" alt="" width="23" height="32">
+      <span>QuickConvert</span>
+    </a>
 
-  <div class="nav-left">
-
-    <div class="logo">⚡ QuickConvert</div>
-
-    <nav class="nav-links">
-      <a href="/">Home</a>
-      <a href="/image-to-pdf">Convert</a>
-      <a href="/compress-pdf">Compress</a>
-<a href="/merge-pdf">Merge</a>
-    </nav>
-
-  </div>
-
-  <div class="nav-right">
-
-    <input class="nav-search" placeholder="Search tools…">
-
-    <a href="/login" id="loginBtn" class="nav-login">Login</a>
-    <a href="/register" id="signupBtn" class="nav-signup">Sign up</a>
-
-    <button id="logoutBtn" class="nav-logout" style="display:none">
-      Logout
+    <button class="qch-menu-toggle" id="mobileMenuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="siteMenu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button>
 
-    <div class="app-launcher">
+    <div class="qch-panel" id="siteMenu">
+      <nav class="qch-nav" id="primaryNav" aria-label="Main">
+        <ul class="qch-links">
+          <li><a class="qch-link" href="/">Home</a></li>
+          <li class="qch-item">
+            <button class="qch-link qch-menu-button" type="button" aria-expanded="false" aria-controls="qchConvert">Convert <svg class="qch-chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <ul class="qch-menu" id="qchConvert" hidden>
+              <li><a href="/image-to-pdf" data-keywords="jpg jpeg png webp photo picture images convert">Image to PDF</a></li>
+              <li><a href="/word-to-pdf" data-keywords="docx doc document convert">Word to PDF</a></li>
+              <li><a href="/pdf-to-word" data-keywords="docx doc document editable text convert">PDF to Word</a></li>
+              <li><a href="/pdf-to-jpg" data-keywords="jpeg image picture photo convert">PDF to JPG</a></li>
+              <li><a href="/pdf-to-png" data-keywords="image picture convert">PDF to PNG</a></li>
+            </ul>
+          </li>
+          <li class="qch-item">
+            <button class="qch-link qch-menu-button" type="button" aria-expanded="false" aria-controls="qchOptimize">Optimize <svg class="qch-chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <ul class="qch-menu" id="qchOptimize" hidden>
+              <li><a href="/compress-pdf" data-keywords="reduce shrink smaller size compressor">Compress PDF</a></li>
+              <li><a href="/compress-image" data-keywords="jpg jpeg png webp photo picture reduce shrink smaller size compressor">Compress Image</a></li>
+              <li><a href="/image-resizer" data-keywords="resize dimensions width height pixels photo picture">Image Resizer</a></li>
+            </ul>
+          </li>
+          <li class="qch-item">
+            <button class="qch-link qch-menu-button" type="button" aria-expanded="false" aria-controls="qchOrganize">Organize <svg class="qch-chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <ul class="qch-menu" id="qchOrganize" hidden>
+              <li><a href="/merge-pdf" data-keywords="combine join pdfs">Merge PDF</a></li>
+              <li><a href="/split-pdf" data-keywords="extract pages separate">Split PDF</a></li>
+              <li><a href="/rotate-pdf" data-keywords="turn pages orientation landscape portrait sideways upside down">Rotate PDF</a></li>
+              <li><a href="/organize-pdf" data-keywords="organise reorder rearrange order sort delete remove pages">Organize PDF</a></li>
+              <li><a href="/add-page-numbers" data-keywords="page numbers numbering paginate footer header count">Add Page Numbers</a></li>
+              <li><a href="/add-watermark" data-keywords="watermark stamp draft confidential label text overlay">Add Watermark</a></li>
+            </ul>
+          </li>
+        </ul>
+      </nav>
 
-      <button id="dotsBtn" class="dots-btn">⋮⋮</button>
-
-      <div id="launcherMenu" class="launcher-menu">
-
-        <div class="menu-section-title">Tools</div>
-
-        <a href="/image-to-pdf">Image → PDF</a>
-        <a href="/compress-pdf">Image Compressor</a>
-        <a href="/merge-pdf">Merge PDF</a>
-        <a href="/split-pdf">Split PDF</a>
-        <a href="/pdf-to-jpg">PDF → JPG</a>
-        <a href="/pdf-to-word">PDF → Word</a>
-        <a href="/word-to-pdf">Word → PDF</a>
-        <a href="/pdf-compressor">PDF Compressor</a>
-        <a href="/pdf-to-png">PDF → PNG</a>
-
-        <div class="menu-divider"></div>
-
-        <div class="menu-section-title">Account</div>
-
-        <a href="/login" id="menuLogin">Login</a>
-        <a href="/register" id="menuSignup">Sign up</a>
-        <a href="#" id="menuLogout" style="display:none">Logout</a>
-
+      <div class="qch-search" role="search">
+        <label class="qch-sr-only" for="siteSearch">Search tools</label>
+        <svg class="qch-search-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2L17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <input class="qch-search-input" id="siteSearch" type="search" placeholder="Search tools" autocomplete="off" spellcheck="false" aria-describedby="siteSearchStatus">
+        <ul class="qch-results" id="siteSearchResults" aria-label="Matching tools" hidden></ul>
+        <p class="qch-sr-only" id="siteSearchStatus" aria-live="polite"></p>
       </div>
 
+      <div class="qch-actions">
+        <a href="/login" id="loginBtn" class="qch-btn qch-btn-quiet">Login</a>
+        <a href="/register" id="signupBtn" class="qch-btn qch-btn-primary">Sign up</a>
+        <a href="/dashboard" id="profileBtn" class="qch-btn qch-btn-quiet" style="display:none">Dashboard</a>
+        <button id="logoutBtn" class="qch-btn qch-btn-quiet" type="button" style="display:none">Logout</button>
+      </div>
     </div>
-
   </div>
-
 </header>
 
-<!-- HERO -->
+<main class="qtp" id="main">
 
-<section class="tool-hero convert-hero">
+  <section class="qtp-top" aria-labelledby="toolTitle">
+    <div class="qtp-wrap">
+      <nav class="qtp-crumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/">Home</a></li>
+          <li><a href="/#tools">All tools</a></li>
+          <li><span aria-current="page">Image Resizer</span></li>
+        </ol>
+      </nav>
 
-  <div class="hero-icon modern-icon convert-icon">🖼️</div>
-
-  <h1>Free Online Image Resizer</h1>
-
-  <p class="tool-description">
-Resize images easily by setting custom width and height using QuickConvert’s online image resizer. Perfect for social media, websites, and digital documents.  </p>
-
-</section>
-
-<div class="tool-page-heading">
-  <p>Current tool</p>
-  <h2>Image Resizer</h2>
-</div>
-
-<!-- TOOL CARD -->
-
-<section class="tool-wrapper">
-
-  <div class="tool-card-main">
-
-    <form id="resizeForm">
-
-      <label class="upload-area" id="uploadArea">
-
-        <strong id="uploadText">
-          Drag & drop image here
-        </strong>
-
-        <span id="uploadSub">
-          or click to upload
-        </span>
-
-        <input type="file" id="fileInput" accept="image/*">
-
-      </label>
-
-      <div class="resize-controls">
-
-  <div class="resize-field">
-    <label>Width (px)</label>
-    <input type="number" id="width" placeholder="e.g. 800">
-  </div>
-
-  <div class="resize-field">
-    <label>Height (px)</label>
-    <input type="number" id="height" placeholder="e.g. 600">
-  </div>
-
-</div>
-
-
-      <button type="submit" class="primary-btn">
-        Resize Image
-      </button>
-
-      <div id="resizeProgress" class="progress hidden">
-        <div id="resizeBar"></div>
+      <div class="qtp-intro">
+        <p class="qtp-eyebrow">Optimize</p>
+        <h1 id="toolTitle">Free Online Image Resizer</h1>
+        <p class="qtp-lead">Resize images easily by setting custom width and height using QuickConvert’s online image resizer. Perfect for social media, websites, and digital documents.</p>
       </div>
 
-    </form>
+      <div class="qtp-work">
+        <div class="qtp-card">
+          <form id="resizeForm">
 
+                <label class="upload-area" id="uploadArea">
+                  <span class="qc-drop-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" focusable="false"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+
+                  <strong id="uploadText">
+                    Drag & drop image here
+                  </strong>
+
+                  <span id="uploadSub">
+                    or click to upload
+                  </span>
+
+                  <span class="qc-drop-button" aria-hidden="true">Choose file</span>
+                  <span class="qc-drop-formats">JPG, PNG or WebP</span>
+                  <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+
+                </label>
+
+                <label class="tool-option-field">
+                  <span>Resize mode</span>
+                  <select id="resizeMode">
+                    <option value="fit">Fit inside (keep aspect ratio)</option>
+                    <option value="exact">Exact size (may stretch)</option>
+                    <option value="cover">Crop to fill</option>
+                    <option value="percent">By percentage</option>
+                  </select>
+                </label>
+
+                <div class="resize-controls">
+                  <div class="resize-field" data-resize="px">
+                    <label for="width">Width (px)</label>
+                    <input type="number" id="width" min="1" max="10000" placeholder="e.g. 800">
+                  </div>
+                  <div class="resize-field" data-resize="px">
+                    <label for="height">Height (px)</label>
+                    <input type="number" id="height" min="1" max="10000" placeholder="e.g. 600">
+                  </div>
+                  <div class="resize-field" data-resize="percent" hidden>
+                    <label for="percent">Percentage</label>
+                    <input type="number" id="percent" min="1" max="400" value="50">
+                  </div>
+                </div>
+
+
+                <button type="submit" class="primary-btn">
+                  Resize Image
+                </button>
+
+                <div id="resizeProgress" class="progress hidden">
+                  <div id="resizeBar"></div>
+                </div>
+
+              </form>
+        </div>
+
+        <aside class="qtp-glance" aria-labelledby="glanceTitle">
+          <h2 id="glanceTitle">At a glance</h2>
+          <dl>
+            <div><dt>Input</dt><dd>One JPG, PNG or WebP image</dd></div>
+            <div><dt>Output</dt><dd>The resized image, in the same format</dd></div>
+            <div><dt>Options</dt><dd>Fit, exact size, crop to fill or percentage</dd></div>
+            <div><dt>Processed</dt><dd>On our server. Files are deleted after processing.</dd></div>
+            <div><dt>Account</dt><dd>Not required</dd></div>
+          </dl>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="qtp-section" aria-labelledby="featuresTitle">
+    <div class="qtp-wrap">
+      <h2 id="featuresTitle">Why use QuickConvert</h2>
+      <ul class="qtp-features">
+        <li><h3>Instant resizing</h3><p>Change dimensions in seconds</p></li>
+        <li><h3>Secure processing</h3><p>Files are deleted after processing</p></li>
+        <li><h3>Works anywhere</h3><p>Mobile, tablet, desktop</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="qtp-section qtp-alt" aria-labelledby="howTitle">
+    <div class="qtp-wrap">
+      <h2 id="howTitle">How it works</h2>
+      <ol class="qtp-steps">
+        <li><h3>Upload</h3><p>Select your image</p></li>
+        <li><h3>Resize</h3><p>Enter custom dimensions</p></li>
+        <li><h3>Download</h3><p>Get resized image</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="qtp-section" aria-labelledby="guideTitle">
+    <div class="qtp-wrap qtp-prose">
+      <h2 id="guideTitle">Resize Image Online Free – Change Image Dimensions Instantly</h2>
+
+      <p>
+      QuickConvert’s free online image resizer allows you to change image dimensions by setting custom width and height values in pixels. Whether you need to optimize images for websites, social media platforms, email attachments, or digital documents, this tool makes resizing fast and effortless.
+      </p>
+
+      <p>
+      Resizing images helps reduce file dimensions, improve website loading speed, and ensure compatibility with platform upload requirements.
+      </p>
+
+      <h3>Why Resize Images?</h3>
+
+      <ul>
+      <li>Optimize images for faster website loading</li>
+      <li>Meet social media size requirements</li>
+      <li>Reduce upload size limitations</li>
+      <li>Adjust dimensions for digital documents</li>
+      <li>Create consistent image layouts</li>
+      </ul>
+
+      <h3>How to Resize an Image Using QuickConvert</h3>
+
+      <ol>
+      <li>Upload your image file.</li>
+      <li>Enter the desired width and height in pixels.</li>
+      <li>Click “Resize Image”.</li>
+      <li>Download the resized image instantly.</li>
+      </ol>
+
+      <h3>Secure & Private Processing</h3>
+
+      <p>
+      Your images are processed securely and automatically removed after resizing. We do not permanently store your files.
+      </p>
+
+      <h3>Who Can Use This Tool?</h3>
+
+      <ul>
+      <li>Website developers optimizing images</li>
+      <li>Social media managers preparing posts</li>
+      <li>Students submitting assignments</li>
+      <li>Businesses preparing marketing material</li>
+      </ul>
+
+      <h3>Explore More Image & PDF Tools</h3>
+
+      <p>
+      You may also try our 
+      <a href="/compress-pdf">Image Compressor</a>, 
+      <a href="/image-to-pdf">Image to PDF Converter</a>, 
+      and <a href="/pdf-to-png">PDF to PNG Converter</a> 
+      for complete file optimization.
+      </p>
+
+      <h3>Frequently Asked Questions</h3>
+
+      <h4>Is the image resizer free?</h4>
+      <p>Yes, you can resize images online for free.</p>
+
+      <h4>Will image quality be preserved?</h4>
+      <p>The tool maintains visual clarity while adjusting dimensions.</p>
+
+      <h4>Is my image secure?</h4>
+      <p>Files are processed securely and automatically deleted after resizing.</p>
+    </div>
+  </section>
+
+  <section class="qtp-section qtp-alt" aria-labelledby="relatedTitle">
+    <div class="qtp-wrap">
+      <h2 id="relatedTitle">Related Tools</h2>
+      <ul class="qtp-related">
+        <li><a href="/compress-image">Image Compressor</a></li>
+        <li><a href="/image-to-pdf">Image to PDF</a></li>
+        <li><a href="/pdf-to-png">PDF → PNG</a></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer class="qcf">
+  <div class="qcf-inner">
+    <div class="qcf-main">
+      <div class="qcf-brand">
+        <a class="qcf-logo" href="/" aria-label="QuickConvert home">
+          <img src="/images/logo-160.png" alt="" width="23" height="32" loading="lazy">
+          <span>QuickConvert</span>
+        </a>
+        <p>Online tools for converting, compressing, merging, splitting and resizing PDF and image files.</p>
+      </div>
+
+      <nav class="qcf-tools" aria-label="Footer tools">
+        <div class="qcf-group">
+          <h2 class="qcf-heading">Convert</h2>
+          <ul class="qcf-list">
+            <li><a href="/image-to-pdf">Image to PDF</a></li>
+            <li><a href="/word-to-pdf">Word to PDF</a></li>
+            <li><a href="/pdf-to-word">PDF to Word</a></li>
+            <li><a href="/pdf-to-jpg">PDF to JPG</a></li>
+            <li><a href="/pdf-to-png">PDF to PNG</a></li>
+          </ul>
+        </div>
+        <div class="qcf-group">
+          <h2 class="qcf-heading">Optimize</h2>
+          <ul class="qcf-list">
+            <li><a href="/compress-pdf">Compress PDF</a></li>
+            <li><a href="/compress-image">Compress Image</a></li>
+            <li><a href="/image-resizer">Image Resizer</a></li>
+          </ul>
+        </div>
+        <div class="qcf-group">
+          <h2 class="qcf-heading">Organize</h2>
+          <ul class="qcf-list">
+            <li><a href="/merge-pdf">Merge PDF</a></li>
+            <li><a href="/split-pdf">Split PDF</a></li>
+            <li><a href="/rotate-pdf">Rotate PDF</a></li>
+            <li><a href="/organize-pdf">Organize PDF</a></li>
+            <li><a href="/add-page-numbers">Add Page Numbers</a></li>
+            <li><a href="/add-watermark">Add Watermark</a></li>
+          </ul>
+        </div>
+      </nav>
+
+      <nav class="qcf-company" aria-label="Company">
+        <h2 class="qcf-heading">Company</h2>
+        <ul class="qcf-list">
+          <li><a href="/about">About Us</a></li>
+          <li><a href="/contact">Contact</a></li>
+          <li><a href="/join-team">Join the Team</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="qcf-bottom">
+      <p class="qcf-copy">© 2026 QuickConvert.online — All Rights Reserved</p>
+      <nav aria-label="Legal">
+        <ul class="qcf-legal">
+          <li><a href="/privacy">Privacy Policy</a></li>
+          <li><a href="/terms">Terms &amp; Conditions</a></li>
+          <li><a href="/disclaimer">Disclaimer</a></li>
+        </ul>
+      </nav>
+    </div>
   </div>
-
-</section>
-
-<!-- FEATURES -->
-
-<section class="premium-features">
-
-<h2>Why use QuickConvert</h2>
-
-<div class="premium-feature-grid">
-
-  <div class="premium-feature">
-    <div class="feature-icon">⚡</div>
-    <h3>Instant resizing</h3>
-    <p>Change dimensions in seconds</p>
-  </div>
-
-  <div class="premium-feature">
-    <div class="feature-icon">🔒</div>
-    <h3>Secure processing</h3>
-    <p>Your files are never stored</p>
-  </div>
-
-  <div class="premium-feature">
-    <div class="feature-icon">🌍</div>
-    <h3>Works anywhere</h3>
-    <p>Mobile, tablet, desktop</p>
-  </div>
-
-</div>
-
-</section>
-
-<!-- HOW IT WORKS -->
-
-<section class="how-section">
-
-<h2>How it works</h2>
-
-<div class="steps">
-
-  <div class="step">📤 Upload<p>Select your image</p></div>
-  <div class="step">⚙ Resize<p>Enter custom dimensions</p></div>
-  <div class="step">📥 Download<p>Get resized image</p></div>
-
-</div>
-
-</section>
-
-<!-- SEO SECTION -->
-
-<section class="seo-section">
-
-<h2>Resize Image Online Free – Change Image Dimensions Instantly</h2>
-
-<p>
-QuickConvert’s free online image resizer allows you to change image dimensions by setting custom width and height values in pixels. Whether you need to optimize images for websites, social media platforms, email attachments, or digital documents, this tool makes resizing fast and effortless.
-</p>
-
-<p>
-Resizing images helps reduce file dimensions, improve website loading speed, and ensure compatibility with platform upload requirements.
-</p>
-
-<h3>Why Resize Images?</h3>
-
-<ul>
-<li>Optimize images for faster website loading</li>
-<li>Meet social media size requirements</li>
-<li>Reduce upload size limitations</li>
-<li>Adjust dimensions for digital documents</li>
-<li>Create consistent image layouts</li>
-</ul>
-
-<h3>How to Resize an Image Using QuickConvert</h3>
-
-<ol>
-<li>Upload your image file.</li>
-<li>Enter the desired width and height in pixels.</li>
-<li>Click “Resize Image”.</li>
-<li>Download the resized image instantly.</li>
-</ol>
-
-<h3>Secure & Private Processing</h3>
-
-<p>
-Your images are processed securely and automatically removed after resizing. We do not permanently store your files.
-</p>
-
-<h3>Who Can Use This Tool?</h3>
-
-<ul>
-<li>Website developers optimizing images</li>
-<li>Social media managers preparing posts</li>
-<li>Students submitting assignments</li>
-<li>Businesses preparing marketing material</li>
-</ul>
-
-<h3>Explore More Image & PDF Tools</h3>
-
-<p>
-You may also try our 
-<a href="/compress-pdf">Image Compressor</a>, 
-<a href="/image-to-pdf">Image to PDF Converter</a>, 
-and <a href="/pdf-to-png">PDF to PNG Converter</a> 
-for complete file optimization.
-</p>
-
-<h3>Frequently Asked Questions</h3>
-
-<h4>Is the image resizer free?</h4>
-<p>Yes, you can resize images online for free.</p>
-
-<h4>Will image quality be preserved?</h4>
-<p>The tool maintains visual clarity while adjusting dimensions.</p>
-
-<h4>Is my image secure?</h4>
-<p>Files are processed securely and automatically deleted after resizing.</p>
-
-</section>
-
-<!-- RELATED TOOLS -->
-
-<section class="related-tools">
-
-  <h2>Related Tools</h2>
-
-  <div class="tools-links">
-    <a href="/compressor">Image Compressor</a>
-    <a href="/image-to-pdf">Image to PDF</a>
-    <a href="/pdf-to-png">PDF → PNG</a>
-  </div>
-
-</section>
-
-<!-- FOOTER -->
-
-<footer class="footer">
-
-<h3>⚡ QuickConvert</h3>
-<p>Fast, Secure & Free Online File Tools</p>
-
-<div class="footer-links">
-<a href="/pages/about.html">About Us</a>
-<a href="/pages/contact.html">Contact</a>
-<a href="/pages/disclaimer.html">Disclaimer</a>
-<a href="/pages/privacy.html">Privacy Policy</a>
-<a href="/pages/terms.html">Terms & Conditions</a>
-</div>
-<p>© 2026 QuickConvert.online — All Rights Reserved</p>
-
 </footer>
 
-<script>
-document.addEventListener("DOMContentLoaded", () => {
-
-  const token = localStorage.getItem("token");
-
-  const loginBtn = document.getElementById("loginBtn");
-  const signupBtn = document.getElementById("signupBtn");
-  const logoutBtn = document.getElementById("logoutBtn");
-
-  const menuLogin = document.getElementById("menuLogin");
-  const menuSignup = document.getElementById("menuSignup");
-  const menuLogout = document.getElementById("menuLogout");
-
-  if (token) {
-    loginBtn.style.display = "none";
-    signupBtn.style.display = "none";
-    logoutBtn.style.display = "inline-block";
-
-    menuLogin.style.display = "none";
-    menuSignup.style.display = "none";
-    menuLogout.style.display = "block";
-  }
-
-  logoutBtn.onclick = () => {
-    localStorage.removeItem("token");
-    location.reload();
-  };
-
-  menuLogout.onclick = e => {
-    e.preventDefault();
-    localStorage.removeItem("token");
-    location.reload();
-  };
-
-  const btn = document.getElementById("dotsBtn");
-  const menu = document.getElementById("launcherMenu");
-
-  btn.onclick = e => {
-    e.stopPropagation();
-    menu.style.display =
-      menu.style.display === "block" ? "none" : "block";
-  };
-
-  document.addEventListener("click", () => {
-    menu.style.display = "none";
-  });
-
-});
-</script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -385,7 +377,11 @@ document.addEventListener("DOMContentLoaded", () => {
   ]
 }
 </script>
-<script src="../js/tools/imageResizer.js"></script>
+<script src="/js/core/toolClient.js?v=5"></script>
+<script src="/js/tools/imageResizer.js?v=2"></script>
 
+<script src="/js/core/session.js?v=2"></script>
+<script src="/js/core/header.js?v=1"></script>
+<script src="/js/core/site.js?v=2"></script>
 </body>
 </html>

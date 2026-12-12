@@ -6,423 +6,310 @@
   <title>Dashboard | QuickConvert</title>
   <meta name="robots" content="noindex, follow">
   <link rel="icon" href="/favicon.ico">
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/style.css?v=6">
   <script defer src="/js/lucide.min.js"></script>
 </head>
 
 <body class="qc-dashboard-page">
+  <a class="qdb-skip" href="#dashTitle">Skip to dashboard content</a>
   <div class="qc-dashboard-shell">
     <aside class="qc-sidebar" aria-label="Dashboard navigation">
       <a class="qc-dashboard-brand" href="/">
-        <img src="/logo.png" alt="" width="32" height="32">
+        <img src="/images/logo-160.png" alt="" width="32" height="32">
         <span>QuickConvert</span>
       </a>
 
-      <nav>
+      <nav aria-label="Dashboard sections">
         <p>Workspace</p>
-        <a href="#" onclick="showSection('overview')" id="linkOverview" class="active"><i data-lucide="layout-dashboard"></i> Overview</a>
-        <a href="#" onclick="showSection('profile')" id="linkProfile"><i data-lucide="user"></i> Profile</a>
-        <a href="#" onclick="showSection('security')" id="linkSecurity"><i data-lucide="shield-check"></i> Security</a>
-        <a href="#" onclick="showSection('teams')" id="linkTeams"><i data-lucide="users"></i> Teams</a>
+        <a href="#overview" data-section="overview" id="linkOverview" class="active"><i data-lucide="layout-dashboard"></i> Overview</a>
+        <a href="#profile" data-section="profile" id="linkProfile"><i data-lucide="user"></i> Profile</a>
+        <a href="#security" data-section="security" id="linkSecurity"><i data-lucide="shield-check"></i> Security</a>
+        <a href="#teams" data-section="teams" id="linkTeams"><i data-lucide="users"></i> Teams</a>
 
-        <p>Operations</p>
-        <a href="#" onclick="showSection('activity')" id="linkActivity"><i data-lucide="history"></i> Activity</a>
-        <a href="#" onclick="showSection('settings')" id="linkSettings"><i data-lucide="settings"></i> Settings</a>
-        <a href="#" onclick="showSection('plans')" id="linkPlans"><i data-lucide="badge-dollar-sign"></i> Plans</a>
+        <p>Account</p>
+        <a href="#activity" data-section="activity" id="linkActivity"><i data-lucide="history"></i> Activity</a>
+        <a href="#settings" data-section="settings" id="linkSettings"><i data-lucide="settings"></i> Settings</a>
+        <a href="#plans" data-section="plans" id="linkPlans"><i data-lucide="badge-check"></i> Plans</a>
       </nav>
+
+      <a class="qdb-sidebar-tools" href="/#tools"><i data-lucide="layout-grid"></i> All tools</a>
     </aside>
 
     <main class="qc-dashboard-main">
       <header class="qc-dashboard-topbar">
         <div>
           <p class="qc-eyebrow">Dashboard</p>
-          <h1>Workspace</h1>
+          <h1 id="dashTitle" tabindex="-1">Overview</h1>
         </div>
         <div class="qc-dashboard-actions">
-          <a href="/" class="qc-secondary">Home</a>
-          <button onclick="logout()" class="qc-ghost-small" type="button">Logout</button>
-          <div class="qc-user-pill">
-            <i data-lucide="user"></i>
-            <span id="userEmail2">Loading...</span>
+          <div class="qc-user-pill" title="Signed-in account">
+            <i data-lucide="circle-user-round"></i>
+            <span id="userEmail2">Loading…</span>
           </div>
+          <a href="/" class="qc-secondary">Home</a>
+          <button id="logoutBtn" class="qc-ghost-small" type="button"><i data-lucide="log-out"></i> Sign out</button>
         </div>
       </header>
 
-      <section id="overviewSection" class="section qc-dash-section active">
-        <div class="qc-metric-grid">
-          <article>
-            <span><i data-lucide="file-stack"></i></span>
-            <p>Available tools</p>
-            <strong>10</strong>
-          </article>
-          <article>
-            <span><i data-lucide="users"></i></span>
-            <p>Teams</p>
-            <strong id="teamCount">0</strong>
-          </article>
-          <article>
-            <span><i data-lucide="shield"></i></span>
-            <p>Account status</p>
-            <strong>Active</strong>
-          </article>
+      <section id="overviewSection" class="section qc-dash-section active" aria-labelledby="dashTitle">
+        <div class="qdb-welcome">
+          <div>
+            <h2 id="welcomeTitle">Welcome back</h2>
+            <p id="welcomeText">Loading your account…</p>
+          </div>
+          <a class="qdb-button" href="/#tools"><i data-lucide="layout-grid"></i> Browse all tools</a>
         </div>
 
         <div class="qc-dashboard-grid">
-          <article class="card qc-dashboard-card">
-            <div class="qc-card-heading">
-              <div>
-                <p class="qc-eyebrow">Quick tools</p>
-                <h2>Start a common workflow</h2>
-              </div>
-            </div>
-            <div class="qc-quick-tool-grid">
-              <a href="/image-to-pdf"><i data-lucide="image"></i> Image to PDF</a>
-              <a href="/pdf-compressor"><i data-lucide="archive"></i> PDF Compressor</a>
-              <a href="/merge-pdf"><i data-lucide="files"></i> Merge PDF</a>
-              <a href="/image-resizer"><i data-lucide="maximize-2"></i> Image Resizer</a>
-            </div>
-          </article>
-
-          <article class="card qc-dashboard-card">
+          <article class="card qc-dashboard-card qdb-account-card">
             <div class="qc-card-heading">
               <div>
                 <p class="qc-eyebrow">Account</p>
-                <h2>Profile snapshot</h2>
+                <h2>Account overview</h2>
               </div>
             </div>
             <dl class="qc-profile-list">
-              <div><dt>Name</dt><dd id="overviewName">Not set</dd></div>
-              <div><dt>Email</dt><dd id="overviewEmail">Loading...</dd></div>
+              <div><dt>Name</dt><dd id="overviewName">Loading…</dd></div>
+              <div><dt>Email</dt><dd id="overviewEmail">Loading…</dd></div>
+              <div><dt>Email verification</dt><dd id="overviewVerified">Loading…</dd></div>
+              <div><dt>Two-factor authentication</dt><dd id="overviewTwoFactor">Loading…</dd></div>
+              <div><dt>Google sign-in</dt><dd id="overviewGoogle">Loading…</dd></div>
+              <div><dt>Teams</dt><dd id="teamCount">Loading…</dd></div>
+              <div><dt>Member since</dt><dd id="overviewSince">Loading…</dd></div>
             </dl>
+            <p class="qdb-card-links">
+              <a href="#profile" data-goto="profile">Edit profile</a>
+              <a href="#security" data-goto="security">Security settings</a>
+              <a href="#teams" data-goto="teams">Manage teams</a>
+            </p>
+          </article>
+
+          <article class="card qc-dashboard-card qdb-tools-card">
+            <div class="qc-card-heading">
+              <div>
+                <p class="qc-eyebrow">Tools</p>
+                <h2>Start a task</h2>
+              </div>
+            </div>
+            <div class="qdb-tool-groups">
+              <div>
+                <h3>Convert</h3>
+                <ul class="qc-quick-tool-grid">
+                  <li><a href="/image-to-pdf"><i data-lucide="image"></i> Image to PDF</a></li>
+                  <li><a href="/word-to-pdf"><i data-lucide="file-text"></i> Word to PDF</a></li>
+                  <li><a href="/pdf-to-word"><i data-lucide="file-type"></i> PDF to Word</a></li>
+                  <li><a href="/pdf-to-jpg"><i data-lucide="file-image"></i> PDF to JPG</a></li>
+                  <li><a href="/pdf-to-png"><i data-lucide="images"></i> PDF to PNG</a></li>
+                </ul>
+              </div>
+              <div>
+                <h3>Optimize</h3>
+                <ul class="qc-quick-tool-grid">
+                  <li><a href="/compress-pdf"><i data-lucide="archive"></i> Compress PDF</a></li>
+                  <li><a href="/compress-image"><i data-lucide="minimize-2"></i> Compress Image</a></li>
+                  <li><a href="/image-resizer"><i data-lucide="maximize-2"></i> Image Resizer</a></li>
+                </ul>
+              </div>
+              <div>
+                <h3>Organize</h3>
+                <ul class="qc-quick-tool-grid">
+                  <li><a href="/merge-pdf"><i data-lucide="files"></i> Merge PDF</a></li>
+                  <li><a href="/split-pdf"><i data-lucide="scissors"></i> Split PDF</a></li>
+                  <li><a href="/rotate-pdf"><i data-lucide="rotate-cw"></i> Rotate PDF</a></li>
+                  <li><a href="/organize-pdf"><i data-lucide="list-ordered"></i> Organize PDF</a></li>
+                  <li><a href="/add-page-numbers"><i data-lucide="hash"></i> Add Page Numbers</a></li>
+                  <li><a href="/add-watermark"><i data-lucide="stamp"></i> Add Watermark</a></li>
+                </ul>
+              </div>
+            </div>
           </article>
         </div>
       </section>
 
-      <section id="profileSection" class="section qc-dash-section">
+      <section id="profileSection" class="section qc-dash-section" aria-labelledby="dashTitle">
         <div class="card qc-dashboard-card">
           <div class="qc-card-heading">
             <div>
               <p class="qc-eyebrow">Profile</p>
-              <h2>User information</h2>
+              <h2>Your details</h2>
             </div>
           </div>
 
           <div class="qc-form-grid">
             <label>
               <span>Full name</span>
-              <input type="text" id="userName" autocomplete="name">
+              <input type="text" id="userName" autocomplete="name" maxlength="80">
             </label>
             <label>
               <span>Email</span>
               <input type="email" id="userEmail" disabled>
             </label>
           </div>
+          <p class="qdb-help">Your email address is used to sign in and cannot be changed here.</p>
 
-          <button onclick="updateProfile()" class="qc-auth-submit qc-dashboard-submit" type="button">Update Profile</button>
-          <p id="updateMsg" class="qc-inline-status"></p>
+          <button id="updateProfileBtn" class="qc-auth-submit qc-dashboard-submit" type="button">Save profile</button>
+          <p id="updateMsg" class="qc-inline-status" role="status"></p>
         </div>
       </section>
 
-      <section id="securitySection" class="section qc-dash-section">
+      <section id="securitySection" class="section qc-dash-section" aria-labelledby="dashTitle">
         <div class="card qc-dashboard-card">
           <div class="qc-card-heading">
             <div>
-              <p class="qc-eyebrow">Security</p>
+              <p class="qc-eyebrow">Account ownership</p>
+              <h2>Email and Google</h2>
+            </div>
+          </div>
+          <p id="emailVerifyState">Checking your email status…</p>
+          <div id="emailVerifyBox" hidden>
+            <button id="emailVerifySendBtn" class="qc-auth-submit qc-dashboard-submit" type="button">Email me a verification code</button>
+            <form id="emailVerifyForm" class="qc-form-grid" hidden>
+              <label>
+                <span>6-digit code</span>
+                <input id="emailVerifyCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+              </label>
+              <button type="submit" class="qc-auth-submit qc-dashboard-submit">Verify email</button>
+            </form>
+          </div>
+          <p id="emailVerifyMsg" class="qc-inline-status" aria-live="polite"></p>
+          <p id="googleLinkState"></p>
+          <button id="googleLinkBtn" class="qc-auth-submit qc-dashboard-submit" type="button" hidden>Connect Google account</button>
+          <p id="googleLinkMsg" class="qc-inline-status" aria-live="polite"></p>
+        </div>
+
+        <div class="card qc-dashboard-card">
+          <div class="qc-card-heading">
+            <div>
+              <p class="qc-eyebrow">Password</p>
               <h2>Change password</h2>
             </div>
           </div>
 
-          <form onsubmit="changePassword(event)" class="qc-form-grid">
+          <form id="passwordForm" class="qc-form-grid">
             <label>
               <span>Current password</span>
               <input type="password" id="currentPassword" autocomplete="current-password">
             </label>
             <label>
               <span>New password</span>
-              <input type="password" id="newPassword" autocomplete="new-password">
+              <input type="password" id="newPassword" autocomplete="new-password" aria-describedby="newPasswordHint">
             </label>
-            <button type="submit" class="qc-auth-submit qc-dashboard-submit">Update Password</button>
+            <p id="newPasswordHint" class="qdb-help">Use at least 8 characters.</p>
+            <button type="submit" class="qc-auth-submit qc-dashboard-submit">Update password</button>
           </form>
-          <p id="passwordMsg" class="qc-inline-status"></p>
-        </div>
-      </section>
-
-      <section id="teamsSection" class="section qc-dash-section">
-        <div class="qc-card-heading qc-section-toolbar">
-          <div>
-            <p class="qc-eyebrow">Teams</p>
-            <h2>Collaborate with people you trust</h2>
-          </div>
+          <p id="passwordMsg" class="qc-inline-status" role="status"></p>
         </div>
 
         <div class="card qc-dashboard-card">
-          <div class="qc-team-create">
-            <input id="teamName" placeholder="Enter team name">
-            <button onclick="createTeam()" class="qc-auth-submit qc-dashboard-submit" type="button">Create Team</button>
+          <div class="qc-card-heading">
+            <div>
+              <p class="qc-eyebrow">Two-factor authentication</p>
+              <h2 id="twoFactorTitle">Authenticator app</h2>
+            </div>
           </div>
+          <p id="twoFactorState">Add a second step to sign-in with an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password…).</p>
+          <button id="twoFactorStartBtn" class="qc-auth-submit qc-dashboard-submit" type="button">Set up 2FA</button>
+
+          <div id="twoFactorSetup" hidden>
+            <p>Scan this QR code with your app, or enter the key manually, then type the 6-digit code it shows.</p>
+            <img id="twoFactorQr" alt="QR code for your authenticator app" width="180" height="180">
+            <p><code id="twoFactorSecret"></code></p>
+            <form id="twoFactorVerifyForm" class="qc-form-grid">
+              <label>
+                <span>6-digit code</span>
+                <input id="twoFactorCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+              </label>
+              <button type="submit" class="qc-auth-submit qc-dashboard-submit">Turn on 2FA</button>
+            </form>
+          </div>
+
+          <form id="twoFactorDisableForm" class="qc-form-grid" hidden>
+            <label>
+              <span>Current 6-digit code or your password</span>
+              <input id="twoFactorDisableInput" type="password" autocomplete="one-time-code">
+            </label>
+            <button type="submit" class="qc-auth-submit qc-dashboard-submit">Turn off 2FA</button>
+          </form>
+          <p id="twoFactorMsg" class="qc-inline-status" role="status"></p>
+        </div>
+
+        <div class="card qc-dashboard-card">
+          <div class="qc-card-heading">
+            <div>
+              <p class="qc-eyebrow">Sessions</p>
+              <h2>Signed-in devices</h2>
+            </div>
+          </div>
+          <p>Browsers where your account is signed in. Sign out any you do not recognise.</p>
+          <ul id="devicesList" class="qc-device-list" aria-live="polite"></ul>
+          <p>“Sign out of all devices” signs out every browser and device, including this one.</p>
+          <button id="logoutAllBtn" class="qc-auth-submit qc-dashboard-submit qdb-secondary-action" type="button">Sign out of all devices</button>
+          <p id="sessionsMsg" class="qc-inline-status" role="status"></p>
+        </div>
+      </section>
+
+      <section id="teamsSection" class="section qc-dash-section" aria-labelledby="dashTitle">
+        <div class="card qc-dashboard-card">
+          <div class="qc-card-heading">
+            <div>
+              <p class="qc-eyebrow">Teams</p>
+              <h2>Create a team</h2>
+            </div>
+          </div>
+          <p>Create a team, then invite people by email. Each invite link works only for the verified email address it was created for.</p>
+          <div class="qc-team-create">
+            <label class="qdb-visually-hidden" for="teamName">Team name</label>
+            <input id="teamName" placeholder="Team name" maxlength="80">
+            <button id="createTeamBtn" class="qc-auth-submit qc-dashboard-submit" type="button">Create team</button>
+          </div>
+          <p id="teamMsg" class="qc-inline-status" role="status"></p>
         </div>
 
         <div id="teamsList" class="qc-teams-grid"></div>
       </section>
 
-      <section id="activitySection" class="section qc-dash-section">
+      <section id="activitySection" class="section qc-dash-section" aria-labelledby="dashTitle">
         <div class="card qc-dashboard-card qc-empty-state">
           <i data-lucide="history"></i>
-          <h2>No recent activity yet</h2>
-          <p>File processing history can appear here as the platform expands.</p>
+          <p class="qdb-tag">Not available</p>
+          <h2>No conversion history</h2>
+          <p>QuickConvert does not save a history of the files you convert to your account, so there is no activity to show here.</p>
+          <p>To see where your account is signed in, open <a href="#security" data-goto="security">Security → Signed-in devices</a>.</p>
         </div>
       </section>
 
-      <section id="settingsSection" class="section qc-dash-section">
-        <div class="card qc-dashboard-card">
+      <section id="settingsSection" class="section qc-dash-section" aria-labelledby="dashTitle">
+        <div class="card qc-dashboard-card qdb-danger">
           <div class="qc-card-heading">
             <div>
-              <p class="qc-eyebrow">Settings</p>
-              <h2>Workspace preferences</h2>
+              <p class="qc-eyebrow">Danger zone</p>
+              <h2>Delete account</h2>
             </div>
           </div>
-          <div class="qc-setting-list">
-            <label><input type="checkbox" checked> Prefer compact tool cards</label>
-            <label><input type="checkbox" checked> Show dashboard quick actions</label>
-            <label><input type="checkbox"> Send product update emails</label>
-          </div>
+          <p>Permanently deletes your account and the teams you own. This cannot be undone.</p>
+          <form id="deleteForm" class="qc-form-grid">
+            <label>
+              <span id="deleteLabel">Your password</span>
+              <input id="deleteConfirm" type="password" autocomplete="current-password">
+            </label>
+            <button type="submit" class="qc-auth-submit qc-dashboard-submit">Delete my account</button>
+          </form>
+          <p id="deleteMsg" class="qc-inline-status" role="status"></p>
         </div>
       </section>
 
-      <section id="plansSection" class="section qc-dash-section">
+      <section id="plansSection" class="section qc-dash-section" aria-labelledby="dashTitle">
         <div class="card qc-dashboard-card qc-empty-state">
-          <i data-lucide="badge-dollar-sign"></i>
-          <h2>Current plan: Free</h2>
-          <p>Core file tools are available. Upgrade options can be added here when billing is ready.</p>
+          <i data-lucide="badge-check"></i>
+          <p class="qdb-tag">Paid plans not available</p>
+          <h2>Free account</h2>
+          <p>Your account uses QuickConvert’s free tools. There are no paid plans, upgrades or billing at this time.</p>
         </div>
       </section>
     </main>
   </div>
 
-  <script>
-    const token = localStorage.getItem("token");
-
-    if (!token) {
-      window.location.href = "/login";
-    }
-
-    async function loadUser() {
-      try {
-        const res = await fetch("/api/me", {
-          headers: { Authorization: "Bearer " + token }
-        });
-
-        if (!res.ok) throw new Error("Auth failed");
-
-        const data = await res.json();
-        const name = data.name || "";
-
-        document.getElementById("userEmail").value = data.email || "";
-        document.getElementById("userEmail2").textContent = data.email || "Account";
-        document.getElementById("userName").value = name;
-        document.getElementById("overviewName").textContent = name || "Not set";
-        document.getElementById("overviewEmail").textContent = data.email || "Not available";
-      } catch (err) {
-        localStorage.removeItem("token");
-        window.location.href = "/login";
-      }
-    }
-
-    function showSection(section) {
-      document.querySelectorAll(".section").forEach(sec => sec.classList.remove("active"));
-      document.querySelectorAll(".qc-sidebar a").forEach(link => link.classList.remove("active"));
-
-      document.getElementById(section + "Section")?.classList.add("active");
-      document.getElementById("link" + capitalize(section))?.classList.add("active");
-
-      if (section === "teams" || section === "overview") {
-        loadTeams();
-      }
-
-      if (window.lucide) lucide.createIcons();
-    }
-
-    function capitalize(str) {
-      return str.charAt(0).toUpperCase() + str.slice(1);
-    }
-
-    async function updateProfile() {
-      const name = document.getElementById("userName").value.trim();
-      const msg = document.getElementById("updateMsg");
-
-      const res = await fetch("/api/auth/update", {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Bearer " + token
-        },
-        body: JSON.stringify({ name })
-      });
-
-      msg.textContent = res.ok ? "Profile updated successfully." : "Unable to update profile.";
-      msg.className = res.ok ? "qc-inline-status success" : "qc-inline-status error";
-
-      if (res.ok) {
-        document.getElementById("overviewName").textContent = name || "Not set";
-      }
-    }
-
-    async function changePassword(e) {
-      e.preventDefault();
-
-      const currentPassword = document.getElementById("currentPassword").value;
-      const newPassword = document.getElementById("newPassword").value;
-      const msg = document.getElementById("passwordMsg");
-
-      const res = await fetch("/api/auth/change-password", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Bearer " + token
-        },
-        body: JSON.stringify({ currentPassword, newPassword })
-      });
-
-      const data = await res.json();
-      msg.textContent = data.message || data.msg || (res.ok ? "Password updated." : "Unable to update password.");
-      msg.className = res.ok ? "qc-inline-status success" : "qc-inline-status error";
-    }
-
-    function logout() {
-      localStorage.removeItem("token");
-      window.location.href = "/";
-    }
-
-    async function createTeam() {
-      const input = document.getElementById("teamName");
-      const name = input.value.trim();
-
-      if (!name) {
-        input.focus();
-        return;
-      }
-
-      const res = await fetch("/api/team/create", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Bearer " + token
-        },
-        body: JSON.stringify({ name })
-      });
-
-      if (res.ok) {
-        input.value = "";
-        loadTeams();
-      }
-    }
-
-    async function loadTeams() {
-      try {
-        const res = await fetch("/api/team/my", {
-          headers: { Authorization: "Bearer " + token }
-        });
-
-        if (!res.ok) throw new Error("Unable to load teams");
-
-        const teams = await res.json();
-        const count = document.getElementById("teamCount");
-        const container = document.getElementById("teamsList");
-
-        if (count) count.textContent = teams.length;
-        if (!container) return;
-
-        container.innerHTML = "";
-
-        if (!teams.length) {
-          container.innerHTML = `
-            <div class="card qc-dashboard-card qc-empty-state">
-              <i data-lucide="users"></i>
-              <h2>No teams yet</h2>
-              <p>Create a team to generate invite links and collaborate.</p>
-            </div>
-          `;
-          if (window.lucide) lucide.createIcons();
-          return;
-        }
-
-        teams.forEach(team => {
-          const card = document.createElement("article");
-          card.className = "card qc-dashboard-card qc-team-card";
-          card.innerHTML = `
-            <div class="qc-card-heading">
-              <div>
-                <p class="qc-eyebrow">Team</p>
-                <h2>${escapeHTML(team.name)}</h2>
-              </div>
-              <span>${team.members.length} member${team.members.length === 1 ? "" : "s"}</span>
-            </div>
-            <div class="qc-team-invite">
-              <input id="invite-${team._id}" type="email" placeholder="Member email">
-              <button onclick="inviteMember('${team._id}')" class="qc-auth-submit qc-dashboard-submit" type="button">Invite</button>
-            </div>
-            <div id="link-${team._id}" class="qc-invite-result"></div>
-          `;
-          container.appendChild(card);
-        });
-      } catch (err) {
-        const container = document.getElementById("teamsList");
-        if (container) {
-          container.innerHTML = "<p class='qc-inline-status error'>Unable to load teams.</p>";
-        }
-      }
-    }
-
-    async function inviteMember(teamId) {
-      const email = document.getElementById("invite-" + teamId).value.trim();
-      const target = document.getElementById("link-" + teamId);
-
-      if (!email) {
-        target.innerHTML = "<p class='qc-inline-status error'>Enter an email first.</p>";
-        return;
-      }
-
-      const res = await fetch("/api/team/invite", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Bearer " + token
-        },
-        body: JSON.stringify({ teamId, email })
-      });
-
-      const data = await res.json();
-
-      if (!res.ok || !data.inviteLink) {
-        target.innerHTML = "<p class='qc-inline-status error'>Unable to generate invite link.</p>";
-        return;
-      }
-
-      target.innerHTML = `
-        <p class="qc-inline-status success">Invite link generated.</p>
-        <div class="qc-copy-row">
-          <input value="${data.inviteLink}" readonly>
-          <button type="button" onclick="navigator.clipboard.writeText('${data.inviteLink}')">Copy</button>
-        </div>
-      `;
-    }
-
-    function escapeHTML(value) {
-      return String(value)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#039;");
-    }
-
-    Promise.all([loadUser(), loadTeams()]).then(() => {
-      if (window.lucide) lucide.createIcons();
-    });
-
-    window.addEventListener("load", () => {
-      if (window.lucide) lucide.createIcons();
-    });
-  </script>
+  <script src="/js/core/session.js?v=2"></script>
+  <script src="/js/pages/dashboard.js?v=1"></script>
 </body>
 </html>

@@ -1,142 +1,92 @@
-document.addEventListener("DOMContentLoaded", () => {
-
-  const uploadArea = document.getElementById("uploadArea");
-  const fileInput = document.getElementById("fileInput");
+// Image → PDF: processed on the server (fits each image to the page; nothing is cropped).
+// Pages follow the order shown. Reorder with ↑/↓ (Stage 4.3), like Merge PDF: the
+// same row classes, so the buttons are disabled while a job runs (QCTools.fileState).
+(() => {
   const form = document.getElementById("convertForm");
+  if (!form) return;
+  let files = [];
 
-  const progress = document.getElementById("convertProgress");
-  const bar = document.getElementById("convertBar");
+  const input = () => document.getElementById("fileInput");
+  const rows = () => [...form.querySelectorAll(".qc-files .qc-file")];
 
-  const uploadText = document.getElementById("uploadText");
-  const uploadSub = document.getElementById("uploadSub");
-
-  let selectedFiles = [];
-
-
-  fileInput.addEventListener("change", () => {
-
-  selectedFiles = Array.from(fileInput.files);
-
-  if (!selectedFiles.length) return;
-
-  // validate all files
-  for (let file of selectedFiles) {
-    if (!file.type.startsWith("image/")) {
-      alert("Only images allowed");
-      selectedFiles = [];
-      return;
-    }
+  function button(label, title, onClick, disabled, className) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    b.title = title;
+    b.setAttribute("aria-label", title);
+    b.disabled = Boolean(disabled);
+    if (className) b.className = className;
+    b.addEventListener("click", onClick);
+    return b;
   }
 
-  uploadText.innerHTML = `📄 <strong>${selectedFiles.length} image(s) selected</strong>`;
-  uploadSub.textContent = "Click to change files";
-});
+  function move(from, to, direction) {
+    if (to < 0 || to >= files.length || from === to) return;
+    const [file] = files.splice(from, 1);
+    files.splice(to, 0, file);
+    render();
+    // Keep focus on the moved image: the same button, or the other one at either end.
+    const actions = rows()[to]?.querySelectorAll(".pdf-item-actions button") || [];
+    const [up, down] = actions;
+    const target = direction === "up" ? (up && !up.disabled ? up : down) : (down && !down.disabled ? down : up);
+    target?.focus();
+    QCTools.show(form, `${file.name} moved to position ${to + 1} of ${files.length}.`, "info");
+  }
 
+  function remove(index) {
+    files.splice(index, 1);
+    const field = input();
+    if (field) field.value = ""; // choosing the same file again works
+    render();
+    // Focus the row now in this place (or the last one); with no files, the file input.
+    const next = rows()[Math.min(index, files.length - 1)];
+    (next?.querySelector(".qc-file-remove") || field)?.focus();
+  }
 
-  uploadArea.addEventListener("dragover", e => {
-    e.preventDefault();
-    uploadArea.classList.add("drag-active");
-  });
-
-  uploadArea.addEventListener("dragleave", () => {
-    uploadArea.classList.remove("drag-active");
-  });
-
-  uploadArea.addEventListener("drop", e => {
-    e.preventDefault();
-    uploadArea.classList.remove("drag-active");
-
-    const droppedFiles = Array.from(e.dataTransfer.files).filter(file =>
-      file.type.startsWith("image/")
-    );
-
-    const dt = new DataTransfer();
-    droppedFiles.forEach(file => dt.items.add(file));
-    fileInput.files = dt.files;
-    selectedFiles = droppedFiles;
-
-    if (!selectedFiles.length) {
-      alert("Only images allowed");
-      return;
-    }
-
-    uploadText.innerHTML = `📄 <strong>${selectedFiles.length} image(s) selected</strong>`;
-    uploadSub.textContent = "Click to change files";
-  });
-
-  form.addEventListener("submit", async e => {
-  e.preventDefault();
-
-  if (!selectedFiles.length) {
-  document.querySelector("#successPopup h2").textContent = "⚠️ No Files Selected";
-  document.querySelector("#successPopup p").textContent = "Please upload images before converting.";
-  showPopup();
-  return;
-}
-
-
-  progress.classList.remove("hidden");
-
-  let p = 0;
-  const anim = setInterval(() => {
-    p += 6;
-    bar.style.width = p + "%";
-    if (p >= 90) clearInterval(anim);
-  }, 120);
-
-  const { jsPDF } = window.jspdf;
-  const pdf = new jsPDF();
-
-  let first = true;
-
-  for (let file of selectedFiles) {
-    const imgData = await new Promise(resolve => {
-      const reader = new FileReader();
-      reader.onload = e => resolve(e.target.result);
-      reader.readAsDataURL(file);
+  function render() {
+    // The shared list and drop-area text; then the order number and the order controls.
+    QCTools.describe(form, files);
+    rows().forEach((li, index) => {
+      const file = files[index];
+      li.classList.add("pdf-item");
+      const badge = li.querySelector(".qc-file-badge");
+      badge.removeAttribute("aria-hidden");
+      badge.textContent = `${index + 1}.`;
+      const actions = document.createElement("span");
+      actions.className = "pdf-item-actions";
+      actions.append(
+        button("↑", `Move ${file.name} up`, () => move(index, index - 1, "up"), index === 0),
+        button("↓", `Move ${file.name} down`, () => move(index, index + 1, "down"), index === files.length - 1),
+        button("✕", `Remove ${file.name}`, () => remove(index), false, "qc-file-remove")
+      );
+      li.append(actions);
     });
-
-    const img = new Image();
-    img.src = imgData;
-
-    await new Promise(res => img.onload = res);
-
-    const width = pdf.internal.pageSize.getWidth();
-    const height = (img.height * width) / img.width;
-
-    if (!first) pdf.addPage();
-    first = false;
-
-    pdf.addImage(imgData, "JPEG", 0, 0, width, height);
+    const list = form.querySelector(".qc-files");
+    if (list) list.setAttribute("aria-label", "Selected images, in page order");
   }
 
-  bar.style.width = "100%";
-
-  pdf.save("converted.pdf");
-  showPopup();
-
-  setTimeout(() => {
-    progress.classList.add("hidden");
-    bar.style.width = "0%";
-  }, 1200);
-});
-
-// POPUP FUNCTIONS
-function showPopup() {
-  const popup = document.getElementById("successPopup");
-  popup.classList.remove("hidden");
-
-  // auto close after 2 seconds
-  setTimeout(() => {
-    popup.classList.add("hidden");
-    location.reload();
-  }, 2000);
-}
-
-
-function closePopup() {
-  document.getElementById("successPopup").classList.add("hidden");
-  location.reload();
-}
-
-});
+  QCTools.init({
+    form,
+    url: "/convert",
+    kind: "image",
+    field: "files",
+    multiple: true,
+    files: () => files,
+    // Photos over 16 megapixels are reduced in the browser before upload (Stage 4.5).
+    prepare: window.QCDownscale ? chosen => QCDownscale.prepare(chosen) : undefined,
+    // A new choice replaces the selection, as before.
+    onSelect: chosen => { files = [...chosen]; render(); },
+    onReset: () => {
+      files = [];
+      const field = input();
+      if (field) field.value = "";
+      render();
+    },
+    options: el => ({
+      pageSize: el.querySelector("#pageSize")?.value,
+      orientation: el.querySelector("#orientation")?.value,
+      margin: el.querySelector("#margin")?.value
+    })
+  });
+})();

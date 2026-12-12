@@ -6,7 +6,7 @@
   <title>Login | QuickConvert</title>
   <meta name="robots" content="noindex, follow">
   <link rel="icon" href="/favicon.ico">
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/style.css?v=6">
   <script defer src="/js/lucide.min.js"></script>
 </head>
 
@@ -15,7 +15,7 @@
     <section class="qc-auth-card" aria-labelledby="loginTitle">
       <div id="loginPanel" class="qc-login-panel">
         <a class="qc-auth-brand" href="/">
-          <img src="/logo.png" alt="" width="34" height="34">
+          <img src="/images/logo-160.png" alt="" width="34" height="34">
           <span>QuickConvert</span>
         </a>
 
@@ -32,54 +32,74 @@
 
         <div class="qc-divider"><span>or use email</span></div>
 
-        <div class="field qc-field">
-          <input id="email" type="email" placeholder=" " autocomplete="email">
-          <label>Email</label>
-        </div>
+        <form id="loginForm" novalidate>
 
         <div class="field qc-field">
-          <input id="password" type="password" placeholder=" " autocomplete="current-password">
-          <label>Password</label>
-          <button class="qc-eye" type="button" onclick="togglePass()" aria-label="Show or hide password">
-            <i data-lucide="eye"></i>
-          </button>
+          <label for="email">Email</label>
+          <input id="email" type="email" autocomplete="email">
+        </div>
+
+        <div class="field qc-field qc-field-toggle">
+          <label for="password">Password</label>
+          <span class="qc-input-wrap">
+            <input id="password" type="password" autocomplete="current-password">
+            <button id="togglePassBtn" class="qc-eye" type="button" aria-label="Show password" aria-pressed="false" aria-controls="password">
+              <i data-lucide="eye"></i>
+            </button>
+          </span>
         </div>
 
         <div class="qc-auth-options">
-          <label><input type="checkbox"> Remember me</label>
-          <button type="button" onclick="openOTP()">Forgot password?</button>
+          <span></span>
+          <button id="forgotBtn" type="button">Forgot password?</button>
         </div>
 
-        <button class="qc-auth-submit" type="button" onclick="login()">Login</button>
+        <button id="loginBtn" class="qc-auth-submit" type="submit">Log in</button>
+        </form>
         <p class="qc-auth-footer">New to QuickConvert? <a href="/register">Create an account</a></p>
       </div>
 
       <div id="otpPanel" class="otp-panel qc-otp-panel" hidden>
         <a class="qc-auth-brand" href="/">
-          <img src="/logo.png" alt="" width="34" height="34">
+          <img src="/images/logo-160.png" alt="" width="34" height="34">
           <span>QuickConvert</span>
         </a>
         <h2>Password reset</h2>
         <p class="qc-reset-copy">Enter your account email, request an OTP, then set a new password.</p>
         <div class="field qc-field">
-          <input id="otpEmail" type="email" placeholder=" " autocomplete="email">
-          <label>Email</label>
+          <label for="otpEmail">Email</label>
+          <input id="otpEmail" type="email" autocomplete="email">
         </div>
-        <button class="qc-auth-submit qc-secondary-submit" type="button" onclick="requestOTP()">Send OTP</button>
+        <button id="sendOtpBtn" class="qc-auth-submit qc-secondary-submit" type="button">Send OTP</button>
 
         <div class="field qc-field">
-          <input id="otpCode" placeholder=" " inputmode="numeric">
-          <label>Enter OTP</label>
+          <label for="otpCode">Enter OTP</label>
+          <input id="otpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
         </div>
 
         <div class="field qc-field">
-          <input id="newPass" type="password" placeholder=" " autocomplete="new-password">
-          <label>New password</label>
+          <label for="newPass">New password</label>
+          <input id="newPass" type="password" autocomplete="new-password">
         </div>
 
-        <button class="qc-auth-submit" type="button" onclick="verifyOTP()">Reset Password</button>
-        <button class="qc-reset-back" type="button" onclick="closeOTP()">Back to login</button>
+        <button id="resetBtn" class="qc-auth-submit" type="button">Reset password</button>
+        <button id="backBtn" class="qc-reset-back" type="button">Back to login</button>
       </div>
+
+      <form id="mfaPanel" class="qc-otp-panel" hidden novalidate>
+        <a class="qc-auth-brand" href="/">
+          <img src="/images/logo-160.png" alt="" width="34" height="34">
+          <span>QuickConvert</span>
+        </a>
+        <h2>Two-factor authentication</h2>
+        <p class="qc-reset-copy">Enter the 6-digit code from your authenticator app.</p>
+        <div class="field qc-field">
+          <label for="mfaCode">Authentication code</label>
+          <input id="mfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+        </div>
+        <button id="mfaBtn" class="qc-auth-submit" type="submit">Verify</button>
+        <button id="mfaBackBtn" class="qc-reset-back" type="button">Back to login</button>
+      </form>
 
       <div id="errorBox" class="error qc-error" role="alert"></div>
     </section>
@@ -97,110 +117,7 @@
     </aside>
   </main>
 
-  <script>
-    if (localStorage.getItem("token")) {
-      window.location.href = "/dashboard";
-    }
-
-    function togglePass() {
-      const passwordInput = document.getElementById("password");
-      passwordInput.type = passwordInput.type === "password" ? "text" : "password";
-    }
-
-    function showError(message) {
-      const box = document.getElementById("errorBox");
-      box.innerText = message;
-      box.style.display = "block";
-    }
-
-    async function login() {
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-
-      if (!email || !password) {
-        showError("Enter your email and password.");
-        return;
-      }
-
-      try {
-        const res = await fetch("/api/login", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password })
-        });
-
-        const data = await res.json();
-
-        if (data.token) {
-          localStorage.setItem("token", data.token);
-          window.location.href = "/dashboard";
-          return;
-        }
-
-        showError(data.msg || "Login failed. Please check your credentials.");
-      } catch (err) {
-        showError("Server error. Please try again.");
-      }
-    }
-
-    function openOTP() {
-      document.getElementById("loginPanel").hidden = true;
-      document.getElementById("otpPanel").hidden = false;
-      document.getElementById("errorBox").style.display = "none";
-      document.getElementById("otpEmail").focus();
-    }
-
-    function closeOTP() {
-      document.getElementById("otpPanel").hidden = true;
-      document.getElementById("loginPanel").hidden = false;
-      document.getElementById("errorBox").style.display = "none";
-      document.getElementById("email").focus();
-    }
-
-    async function requestOTP() {
-      const email = document.getElementById("otpEmail").value.trim();
-
-      if (!email) {
-        showError("Enter your account email first.");
-        return;
-      }
-
-      const res = await fetch("/api/reset/send-otp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email })
-      });
-
-      showError(res.ok ? "OTP sent. Check your email." : "Unable to send OTP.");
-    }
-
-    async function verifyOTP() {
-      const email = document.getElementById("otpEmail").value.trim();
-      const otp = document.getElementById("otpCode").value.trim();
-      const pass = document.getElementById("newPass").value.trim();
-
-      if (!email || !otp || !pass) {
-        showError("Fill all password reset fields.");
-        return;
-      }
-
-      const res = await fetch("/api/reset/verify-reset", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, otp, newPassword: pass })
-      });
-
-      if (res.ok) {
-        closeOTP();
-        showError("Password reset successful. You can log in now.");
-      } else {
-        showError("Invalid OTP or reset request.");
-      }
-    }
-
-    window.addEventListener("load", () => {
-      if (window.lucide) lucide.createIcons();
-    });
-  </script>
+  <script src="/js/core/session.js?v=2"></script>
+  <script src="/js/pages/login.js?v=1"></script>
 </body>
 </html>

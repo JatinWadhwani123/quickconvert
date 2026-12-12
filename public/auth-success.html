@@ -2,13 +2,20 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Login Success</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Signing you in | QuickConvert</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/css/style.css?v=6">
 </head>
-<body>
-
-<h2>Logging you in...</h2>
-
-<script src="/js/auth-success.js"></script>
-
+<body class="qc-auth-page">
+  <main class="qc-auth-shell">
+    <section class="qc-auth-card">
+      <h1 id="status" role="status">Signing you in…</h1>
+      <noscript><p>JavaScript is off. <a href="/dashboard">Continue to your dashboard</a>.</p></noscript>
+      <p id="detail"></p>
+    </section>
+  </main>
+  <script src="/js/auth-success.js?v=3"></script>
 </body>
 </html>
