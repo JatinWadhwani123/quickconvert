@@ -1,57 +1,84 @@
+const path = require("path");
+
 const multer = require("multer");
 
+const env = require("../config/env");
 const { HttpError } = require("../utils/httpError");
 
-function notFoundHandler(req, res) {
-  if (req.accepts("html")) {
-    return res.status(404).sendFile(require("path").join(__dirname, "../public/pages/index.html"));
-  }
+const NOT_FOUND_PAGE = path.join(__dirname, "..", "public", "pages", "404.html");
 
-  return res.status(404).json({
-    error: {
-      code: "NOT_FOUND",
-      message: "The requested resource was not found."
-    }
-  });
+function sendError(res, status, code, message, extra = {}) {
+  // "msg" is kept as an alias for pages cached before the response format was unified.
+  return res.status(status).json({ error: { code, message, ...extra }, msg: message });
 }
 
+function notFoundHandler(req, res) {
+  const wantsHtml = req.method === "GET" && req.accepts(["html", "json"]) === "html" && !req.path.startsWith("/api/");
+  if (wantsHtml) {
+    res.status(404).set("X-Robots-Tag", "noindex");
+    return res.sendFile(NOT_FOUND_PAGE);
+  }
+  return sendError(res, 404, "NOT_FOUND", "The requested resource was not found.");
+}
+
+const MULTER_MESSAGES = {
+  LIMIT_FILE_SIZE: () => [413, `File is too large. The limit is ${env.MAX_UPLOAD_MB} MB per file.`],
+  LIMIT_FILE_COUNT: () => [400, `Too many files. Upload at most ${env.MAX_UPLOAD_FILES}.`],
+  LIMIT_UNEXPECTED_FILE: () => [400, "Unexpected file field. Please use the upload button on the page."],
+  LIMIT_PART_COUNT: () => [400, "Too many form fields."],
+  LIMIT_FIELD_COUNT: () => [400, "Too many form fields."],
+  LIMIT_FIELD_VALUE: () => [400, "A form field is too long."],
+  LIMIT_FIELD_KEY: () => [400, "A form field name is too long."]
+};
+
 function errorHandler(err, req, res, next) {
-  if (res.headersSent) return next(err);
+  // Stage 4.2b: the client has disconnected (e.g. Cancel during the upload). Nothing can
+  // be sent, and it is not a server fault: multer and the upload checks have already
+  // removed the partial files. Log it quietly instead of as an unhandled error.
+  if (res.destroyed || req.socket?.destroyed) {
+    req.log?.info({ code: err?.code, message: err?.message }, "Client disconnected before the request finished");
+    return;
+  }
+  if (res.headersSent) {
+    req.log?.warn({ err }, "Error after response started");
+    return res.destroy();
+  }
 
   if (err instanceof multer.MulterError) {
-    const message = err.code === "LIMIT_FILE_SIZE"
-      ? "Uploaded file is too large."
-      : "Upload failed. Please check your file and try again.";
-
-    return res.status(400).json({
-      error: {
-        code: err.code,
-        message
-      }
-    });
+    const [status, message] = (MULTER_MESSAGES[err.code] || (() => [400, "Upload failed. Please check your file and try again."]))();
+    return sendError(res, status, err.code, message);
   }
 
   if (err instanceof HttpError) {
-    return res.status(err.status).json({
-      error: {
-        code: err.code,
-        message: err.message
-      }
-    });
+    if (err.retryAfter) res.set("Retry-After", String(err.retryAfter));
+    if (err.detail) {
+      // Internal diagnostics of a classified processing error: logged, never sent.
+      const level = err.status >= 500 ? "error" : "warn";
+      if (req.log) req.log[level]({ code: err.code, detail: err.detail }, "File processing error");
+      else if (level === "error") console.error(`File processing error ${err.code}:`, JSON.stringify(err.detail));
+    } else if (err.status >= 500) {
+      req.log?.warn({ code: err.code }, err.message);
+    }
+    // Only status, code and the fixed user-facing message reach the client.
+    return sendError(res, err.status, err.code, err.message);
   }
 
-  req.log?.error({ err }, "Unhandled request error");
-  console.error(err);
+  // Express body-parser errors (malformed JSON, oversized body).
+  if (err?.type === "entity.parse.failed") return sendError(res, 400, "INVALID_JSON", "Request body is not valid JSON.");
+  if (err?.type === "entity.too.large") return sendError(res, 413, "BODY_TOO_LARGE", "Request body is too large.");
 
-  return res.status(500).json({
-    error: {
-      code: "INTERNAL_SERVER_ERROR",
-      message: "Something went wrong. Please try again."
-    }
-  });
+  // Mongoose: malformed ObjectId and similar casting problems are client errors.
+  if (err?.name === "CastError") return sendError(res, 400, "INVALID_ID", "Invalid identifier.");
+
+  req.log?.error({ err }, "Unhandled request error");
+  if (!req.log) console.error(err);
+
+  // Never leak internal messages, stack traces or file paths to clients.
+  return sendError(res, 500, "INTERNAL_SERVER_ERROR", "Something went wrong. Please try again.");
 }
 
 module.exports = {
   notFoundHandler,
-  errorHandler
+  errorHandler,
+  sendError
 };

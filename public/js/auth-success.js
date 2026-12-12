@@ -1,19 +1,11 @@
-try {
-  const params = new URLSearchParams(window.location.search);
-  const token = params.get("token");
-
-  console.log("Running auth script...");
-
-  if (token) {
-    console.log("Token received:", token);
-
-    localStorage.setItem("token", token);
-
-    window.location.href = "/";
-  } else {
-    document.body.innerHTML = "<h2>No token found</h2>";
-  }
-} catch (err) {
-  console.error("Error:", err);
-  document.body.innerHTML = "<h2>Error occurred</h2>";
-}
+// Google sign-in lands here after the server has set the HttpOnly session cookie.
+// No credential is in the URL; this page only picks where to go next.
+(() => {
+  let next = null;
+  try {
+    next = sessionStorage.getItem("qc_next");
+    sessionStorage.removeItem("qc_next");
+    localStorage.removeItem("token"); // left over from the pre-cookie login
+  } catch { /* storage disabled */ }
+  location.replace(next && next.startsWith("/join-team?") ? next : "/dashboard");
+})();

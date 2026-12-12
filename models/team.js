@@ -31,4 +31,9 @@ const teamSchema = new mongoose.Schema({
   ]
 }, { timestamps: true });
 
+// Queries: teams by member (dashboard), by owner (account deletion), by invite hash (join).
+teamSchema.index({ members: 1 });
+teamSchema.index({ owner: 1 });
+teamSchema.index({ "invites.token": 1 });
+
 module.exports = mongoose.model("Team", teamSchema);

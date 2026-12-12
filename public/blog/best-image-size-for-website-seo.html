@@ -11,63 +11,88 @@
 
 <link rel="canonical" href="https://quickconvert.online/blog/best-image-size-for-website-seo.html">
 
-<link rel="stylesheet" href="../css/style.css">
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/css/style.css?v=6">
 
-<style>
-.blog-container{
-  max-width:850px;
-  margin:60px auto;
-  padding:20px;
-  line-height:1.8;
-  font-size:16px;
-}
-.blog-container h1{
-  font-size:34px;
-  margin-bottom:20px;
-}
-.blog-container h2{
-  margin-top:40px;
-  font-size:24px;
-}
-.blog-container h3{
-  margin-top:25px;
-  font-size:18px;
-}
-.cta-box{
-  background:#f3f5f8;
-  padding:20px;
-  border-radius:8px;
-  margin:30px 0;
-  text-align:center;
-}
-.cta-box a{
-  display:inline-block;
-  margin-top:10px;
-  background:#ff3b3b;
-  color:white;
-  padding:10px 20px;
-  text-decoration:none;
-  border-radius:6px;
-}
-</style>
 
 </head>
 
-<body>
+<body class="qip-page qip-article-page">
 
-<header class="navbar">
-<div class="nav-left">
-<div class="logo">⚡ QuickConvert</div>
-<nav class="nav-links">
-<a href="/">Home</a>
-<a href="/image-to-pdf">Convert</a>
-<a href="/compress-pdf">Compress</a>
-<a href="/merge-pdf">Merge</a>
-</nav>
-</div>
+<header class="qch" id="siteHeader">
+  <div class="qch-bar">
+    <a class="qch-brand" href="/" aria-label="QuickConvert home">
+      <img src="/images/logo-160.png" alt="" width="23" height="32">
+      <span>QuickConvert</span>
+    </a>
+
+    <button class="qch-menu-toggle" id="mobileMenuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="siteMenu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+
+    <div class="qch-panel" id="siteMenu">
+      <nav class="qch-nav" id="primaryNav" aria-label="Main">
+        <ul class="qch-links">
+          <li><a class="qch-link" href="/">Home</a></li>
+          <li class="qch-item">
+            <button class="qch-link qch-menu-button" type="button" aria-expanded="false" aria-controls="qchConvert">Convert <svg class="qch-chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <ul class="qch-menu" id="qchConvert" hidden>
+              <li><a href="/image-to-pdf" data-keywords="jpg jpeg png webp photo picture images convert">Image to PDF</a></li>
+              <li><a href="/word-to-pdf" data-keywords="docx doc document convert">Word to PDF</a></li>
+              <li><a href="/pdf-to-word" data-keywords="docx doc document editable text convert">PDF to Word</a></li>
+              <li><a href="/pdf-to-jpg" data-keywords="jpeg image picture photo convert">PDF to JPG</a></li>
+              <li><a href="/pdf-to-png" data-keywords="image picture convert">PDF to PNG</a></li>
+            </ul>
+          </li>
+          <li class="qch-item">
+            <button class="qch-link qch-menu-button" type="button" aria-expanded="false" aria-controls="qchOptimize">Optimize <svg class="qch-chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <ul class="qch-menu" id="qchOptimize" hidden>
+              <li><a href="/compress-pdf" data-keywords="reduce shrink smaller size compressor">Compress PDF</a></li>
+              <li><a href="/compress-image" data-keywords="jpg jpeg png webp photo picture reduce shrink smaller size compressor">Compress Image</a></li>
+              <li><a href="/image-resizer" data-keywords="resize dimensions width height pixels photo picture">Image Resizer</a></li>
+            </ul>
+          </li>
+          <li class="qch-item">
+            <button class="qch-link qch-menu-button" type="button" aria-expanded="false" aria-controls="qchOrganize">Organize <svg class="qch-chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <ul class="qch-menu" id="qchOrganize" hidden>
+              <li><a href="/merge-pdf" data-keywords="combine join pdfs">Merge PDF</a></li>
+              <li><a href="/split-pdf" data-keywords="extract pages separate">Split PDF</a></li>
+              <li><a href="/rotate-pdf" data-keywords="turn pages orientation landscape portrait sideways upside down">Rotate PDF</a></li>
+              <li><a href="/organize-pdf" data-keywords="organise reorder rearrange order sort delete remove pages">Organize PDF</a></li>
+              <li><a href="/add-page-numbers" data-keywords="page numbers numbering paginate footer header count">Add Page Numbers</a></li>
+              <li><a href="/add-watermark" data-keywords="watermark stamp draft confidential label text overlay">Add Watermark</a></li>
+            </ul>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="qch-search" role="search">
+        <label class="qch-sr-only" for="siteSearch">Search tools</label>
+        <svg class="qch-search-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2L17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <input class="qch-search-input" id="siteSearch" type="search" placeholder="Search tools" autocomplete="off" spellcheck="false" aria-describedby="siteSearchStatus">
+        <ul class="qch-results" id="siteSearchResults" aria-label="Matching tools" hidden></ul>
+        <p class="qch-sr-only" id="siteSearchStatus" aria-live="polite"></p>
+      </div>
+
+      <div class="qch-actions">
+        <a href="/login" id="loginBtn" class="qch-btn qch-btn-quiet">Login</a>
+        <a href="/register" id="signupBtn" class="qch-btn qch-btn-primary">Sign up</a>
+        <a href="/dashboard" id="profileBtn" class="qch-btn qch-btn-quiet" style="display:none">Dashboard</a>
+        <button id="logoutBtn" class="qch-btn qch-btn-quiet" type="button" style="display:none">Logout</button>
+      </div>
+    </div>
+  </div>
 </header>
 
-<div class="blog-container">
+<main id="main" class="qip-main">
+<nav class="qip-crumbs" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/pdf-tools-guide.html">PDF tools guide</a></li>
+<li aria-current="page">Best Image Size for Website SEO (Complete Guide)</li>
+</ol>
+</nav>
+<article class="blog-container qip-article">
 
 <h1>Best Image Size for Website SEO (Complete Guide)</h1>
 
@@ -209,15 +234,81 @@ Choosing the right image size is essential for SEO and website performance. Resi
 <ul>
 <li><a href="/blog/how-to-compress-pdf-for-email.html">How to Compress PDF for Email</a></li>
 <li><a href="/blog/reduce-pdf-size-for-gmail.html">Reduce PDF Size for Gmail</a></li>
-<li><a href="/blog/best-image-size-for-website-seo.html">Best Image Size for Website SEO</a></li>
+<li><a href="/blog/best-image-size-for-website-seo.html" aria-current="page">Best Image Size for Website SEO</a></li>
 <li><a href="/blog/how-to-merge-pdf-files-online.html">How to Merge PDF Files Online</a></li>
 <li><a href="/blog/convert-word-to-pdf-without-losing-formatting.html">Convert Word to PDF Without Losing Formatting</a></li>
 </ul>
-</div>
+</article>
+</main>
 
-<footer class="footer">
-<p>© 2026 QuickConvert.online — All Rights Reserved</p>
+<footer class="qcf">
+  <div class="qcf-inner">
+    <div class="qcf-main">
+      <div class="qcf-brand">
+        <a class="qcf-logo" href="/" aria-label="QuickConvert home">
+          <img src="/images/logo-160.png" alt="" width="23" height="32" loading="lazy">
+          <span>QuickConvert</span>
+        </a>
+        <p>Online tools for converting, compressing, merging, splitting and resizing PDF and image files.</p>
+      </div>
+
+      <nav class="qcf-tools" aria-label="Footer tools">
+        <div class="qcf-group">
+          <h2 class="qcf-heading">Convert</h2>
+          <ul class="qcf-list">
+            <li><a href="/image-to-pdf">Image to PDF</a></li>
+            <li><a href="/word-to-pdf">Word to PDF</a></li>
+            <li><a href="/pdf-to-word">PDF to Word</a></li>
+            <li><a href="/pdf-to-jpg">PDF to JPG</a></li>
+            <li><a href="/pdf-to-png">PDF to PNG</a></li>
+          </ul>
+        </div>
+        <div class="qcf-group">
+          <h2 class="qcf-heading">Optimize</h2>
+          <ul class="qcf-list">
+            <li><a href="/compress-pdf">Compress PDF</a></li>
+            <li><a href="/compress-image">Compress Image</a></li>
+            <li><a href="/image-resizer">Image Resizer</a></li>
+          </ul>
+        </div>
+        <div class="qcf-group">
+          <h2 class="qcf-heading">Organize</h2>
+          <ul class="qcf-list">
+            <li><a href="/merge-pdf">Merge PDF</a></li>
+            <li><a href="/split-pdf">Split PDF</a></li>
+            <li><a href="/rotate-pdf">Rotate PDF</a></li>
+            <li><a href="/organize-pdf">Organize PDF</a></li>
+            <li><a href="/add-page-numbers">Add Page Numbers</a></li>
+            <li><a href="/add-watermark">Add Watermark</a></li>
+          </ul>
+        </div>
+      </nav>
+
+      <nav class="qcf-company" aria-label="Company">
+        <h2 class="qcf-heading">Company</h2>
+        <ul class="qcf-list">
+          <li><a href="/about">About Us</a></li>
+          <li><a href="/contact">Contact</a></li>
+          <li><a href="/join-team">Join the Team</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="qcf-bottom">
+      <p class="qcf-copy">© 2026 QuickConvert.online — All Rights Reserved</p>
+      <nav aria-label="Legal">
+        <ul class="qcf-legal">
+          <li><a href="/privacy">Privacy Policy</a></li>
+          <li><a href="/terms">Terms &amp; Conditions</a></li>
+          <li><a href="/disclaimer">Disclaimer</a></li>
+        </ul>
+      </nav>
+    </div>
+  </div>
 </footer>
 
+<script src="/js/core/session.js?v=2"></script>
+<script src="/js/core/header.js?v=1"></script>
+<script src="/js/core/site.js?v=2"></script>
 </body>
 </html>

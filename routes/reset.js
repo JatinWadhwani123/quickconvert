@@ -1,88 +1,75 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
-const crypto = require("crypto");
-const { Resend } = require("resend");
 const { z } = require("zod");
 
 const User = require("../models/user");
+const { isEmailVerified } = require("../models/user");
+const { sendMail } = require("../utils/mailer");
+const { issueCode, checkCode, consumeUpdate } = require("../utils/emailCodes");
+const { badRequest } = require("../utils/httpError");
+const { endAllSessions } = require("../services/sessions");
 
 const router = express.Router();
-const resend = new Resend(process.env.RESEND_API_KEY);
 
-const resetSchema = z.object({
-  email: z.string().email().transform(email => email.toLowerCase().trim())
-});
-
-const verifySchema = resetSchema.extend({
-  otp: z.string().regex(/^\d{6}$/),
-  newPassword: z.string().min(8).max(128)
-});
-
-function hashOtp(otp) {
-  return crypto.createHash("sha256").update(otp).digest("hex");
-}
+const emailSchema = z.string().trim().toLowerCase().pipe(z.email());
+const GENERIC = "If an account exists for that email, a code has been sent.";
 
 router.post("/send-otp", async (req, res) => {
-  try {
-    const parsed = resetSchema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ msg: "Invalid email" });
+  const parsed = z.object({ email: emailSchema }).safeParse(req.body ?? {});
+  if (!parsed.success) throw badRequest("Enter a valid email address.", "INVALID_EMAIL");
 
-    const user = await User.findOne({ email: parsed.data.email });
+  // Atomic: at most one code per minute and ten per day per account, however many
+  // requests arrive at once. The same answer is given whether or not the account
+  // exists (no account enumeration).
+  const issued = await issueCode("reset", { email: parsed.data.email });
+  if (!issued) return res.json({ msg: GENERIC });
 
-    // Avoid account enumeration. Real users still receive mail.
-    if (!user) return res.json({ msg: "If the account exists, an OTP has been sent." });
+  await sendMail({
+    to: issued.user.email,
+    subject: "Your QuickConvert password reset code",
+    fromName: "QuickConvert Support",
+    html: `
+      <h2>Password reset</h2>
+      <p>Your QuickConvert code is:</p>
+      <h1 style="letter-spacing:4px">${issued.code}</h1>
+      <p>It expires in 10 minutes. If you did not ask for this, you can ignore this email.</p>
+    `
+  });
 
-    const otp = crypto.randomInt(100000, 999999).toString();
-    user.resetOTP = hashOtp(otp);
-    user.otpExpiry = new Date(Date.now() + 5 * 60 * 1000);
-    await user.save();
-
-    await resend.emails.send({
-      from: `QuickConvert Support <${process.env.MAIL_FROM}>`,
-      to: user.email,
-      subject: "Password Reset OTP",
-      html: `
-        <h2>Password Reset</h2>
-        <p>Your QuickConvert OTP is:</p>
-        <h1>${otp}</h1>
-        <p>This code expires in 5 minutes.</p>
-      `
-    });
-
-    res.json({ msg: "If the account exists, an OTP has been sent." });
-  } catch (err) {
-    console.error("Password reset email error:", err);
-    res.status(500).json({ msg: "Failed to send OTP" });
-  }
+  res.json({ msg: GENERIC });
 });
 
 router.post("/verify-reset", async (req, res) => {
-  try {
-    const parsed = verifySchema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ msg: "Invalid reset request" });
+  const parsed = z.object({
+    email: emailSchema,
+    otp: z.string().trim().regex(/^\d{6}$/),
+    newPassword: z.string().min(8).max(128)
+  }).safeParse(req.body ?? {});
+  if (!parsed.success) throw badRequest("Enter your email, the 6-digit code and a new password of at least 8 characters.", "VALIDATION_FAILED");
 
-    const { email, otp, newPassword } = parsed.data;
-    const user = await User.findOne({ email });
+  const { email, otp, newPassword } = parsed.data;
+  const invalid = () => badRequest("The code is incorrect or has expired. Request a new one.", "INVALID_OTP");
 
-    if (!user || !user.resetOTP || !user.otpExpiry || Date.now() > user.otpExpiry.getTime()) {
-      return res.status(400).json({ msg: "Invalid or expired OTP" });
-    }
+  // Reserves an attempt atomically before comparing: parallel guesses cannot exceed
+  // the limit, and the code is destroyed after the fifth wrong one.
+  const checked = await checkCode("reset", { email }, otp);
+  if (!checked) throw invalid();
 
-    if (user.resetOTP !== hashOtp(otp)) {
-      return res.status(400).json({ msg: "Invalid or expired OTP" });
-    }
-
-    user.password = await bcrypt.hash(newPassword, 10);
-    user.authProvider = user.authProvider || "local";
-    user.resetOTP = null;
-    user.otpExpiry = null;
-    await user.save();
-
-    res.json({ msg: "Password reset success" });
-  } catch (err) {
-    console.error("Password reset verify error:", err);
-    res.status(500).json({ msg: "Reset failed" });
+  const set = { password: await bcrypt.hash(newPassword, 10), emailVerified: true };
+  // Proving control of the mailbox wins over anything set up on an address that was
+  // never verified: if someone pre-registered this email and turned on 2FA with
+  // their own authenticator, that 2FA is removed so the real owner is not locked out.
+  if (!isEmailVerified(checked.user)) {
+    Object.assign(set, { twoFactorEnabled: false, twoFactorSecret: "", twoFactorLastStep: 0, twoFactorFailures: 0, twoFactorLockedUntil: null });
   }
+  // Consumed by exactly one request; every existing session is revoked.
+  const { filter, update } = consumeUpdate("reset", checked.user._id, checked.hash, { $set: set, $inc: { tokenVersion: 1 } });
+  const done = await User.findOneAndUpdate(filter, update, { returnDocument: "after" });
+  if (!done) throw invalid();
+  // tokenVersion already invalidates them; the rows are removed as well.
+  await endAllSessions(done._id);
+
+  res.json({ msg: "Password reset successful. You can now log in." });
 });
 
 module.exports = router;

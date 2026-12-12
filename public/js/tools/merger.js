@@ -1,111 +1,86 @@
-document.addEventListener("DOMContentLoaded", () => {
+// Merge PDF: files are merged in the order shown. Reorder by dragging or with ↑/↓.
+(() => {
+  const list = document.getElementById("pdfList");
+  let files = [];
+  let dragFrom = null;
 
-const uploadArea = document.getElementById("uploadArea");
-const fileInput = document.getElementById("fileInput");
-const form = document.getElementById("mergeForm");
-
-const pdfList = document.getElementById("pdfList");
-const progress = document.getElementById("mergeProgress");
-const bar = document.getElementById("mergeBar");
-
-let files = [];
-let dragIndex = null;
-
-function addFiles(newFiles) {
-  for (let file of newFiles) {
-    if (file.type !== "application/pdf") continue;
-    files.push(file);
+  function move(from, to) {
+    if (to < 0 || to >= files.length || from === to) return;
+    const [file] = files.splice(from, 1);
+    files.splice(to, 0, file);
+    render();
   }
-  renderList();
-}
 
-function renderList() {
-  pdfList.innerHTML = "";
+  function button(label, title, onClick, disabled) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    b.title = title;
+    b.setAttribute("aria-label", title);
+    b.disabled = Boolean(disabled);
+    b.addEventListener("click", onClick);
+    return b;
+  }
 
-  files.forEach((file, index) => {
-    const li = document.createElement("li");
-    li.className = "pdf-item";
-    li.draggable = true;
+  function render() {
+    list.replaceChildren(...files.map((file, index) => {
+      // Shared file row (name, type, size, status); the badge shows the merge order.
+      const li = QCTools.fileRow(file);
+      li.classList.add("pdf-item");
+      li.draggable = true;
+      const badge = li.querySelector(".qc-file-badge");
+      badge.removeAttribute("aria-hidden");
+      badge.textContent = `${index + 1}.`;
+      li.querySelector(".qc-file-name").classList.add("pdf-item-name");
 
-    li.innerHTML = `
-      <span>${index + 1}. ${file.name}</span>
-      <button data-index="${index}">✕</button>
-    `;
+      const actions = document.createElement("span");
+      actions.className = "pdf-item-actions";
+      actions.append(
+        button("↑", `Move ${file.name} up`, () => move(index, index - 1), index === 0),
+        button("↓", `Move ${file.name} down`, () => move(index, index + 1), index === files.length - 1),
+        button("✕", `Remove ${file.name}`, () => { files.splice(index, 1); render(); })
+      );
 
-    li.addEventListener("dragstart", e => {
-      dragIndex = index;
-      e.dataTransfer.setData("text/plain", index);
-    });
+      li.addEventListener("dragstart", event => {
+        dragFrom = index;
+        event.dataTransfer.effectAllowed = "move";
+        event.dataTransfer.setData("text/plain", String(index));
+      });
+      li.addEventListener("dragover", event => { event.preventDefault(); li.classList.add("drag-over"); });
+      li.addEventListener("dragleave", () => li.classList.remove("drag-over"));
+      li.addEventListener("drop", event => {
+        event.preventDefault();
+        event.stopPropagation();
+        li.classList.remove("drag-over");
+        if (dragFrom !== null) move(dragFrom, index);
+        dragFrom = null;
+      });
 
-    li.addEventListener("dragover", e => e.preventDefault());
+      li.append(actions);
+      return li;
+    }));
 
-    li.addEventListener("drop", () => {
-      const temp = files[dragIndex];
-      files[dragIndex] = files[index];
-      files[index] = temp;
-      renderList();
-    });
+    const text = document.getElementById("uploadText");
+    const sub = document.getElementById("uploadSub");
+    if (text) text.textContent = files.length ? `${files.length} PDF${files.length === 1 ? "" : "s"} added` : "Drag & drop PDF files here";
+    if (sub) sub.textContent = files.length < 2 ? "Add at least 2 PDFs" : "Click or drop to add more";
+  }
 
-    pdfList.appendChild(li);
+  const tool = QCTools.init({
+    form: "mergeForm",
+    url: "/merge",
+    kind: "pdf",
+    field: "files",
+    multiple: true,
+    min: 2,
+    files: () => files,
+    onReset: () => { files = []; render(); }, // Start over
+    onSelect: added => {
+      files = files.concat(added);
+      render();
+      const input = document.getElementById("fileInput");
+      if (input) input.value = ""; // allow re-adding the same file
+    }
   });
-
-  pdfList.querySelectorAll("button").forEach(btn => {
-    btn.onclick = e => {
-      files.splice(e.target.dataset.index, 1);
-      renderList();
-    };
-  });
-}
-
-fileInput.addEventListener("change", () => {
-  addFiles(fileInput.files);
-  fileInput.value = "";
-});
-
-uploadArea.addEventListener("dragover", e => e.preventDefault());
-
-uploadArea.addEventListener("drop", e => {
-  e.preventDefault();
-  addFiles(e.dataTransfer.files);
-});
-
-form.addEventListener("submit", async e => {
-  e.preventDefault();
-  if (!files.length) return alert("Upload PDFs first");
-
-  const formData = new FormData();
-  files.forEach(file => formData.append("files", file));
-
-  progress.classList.remove("hidden");
-
-  let p = 0;
-  const anim = setInterval(() => {
-    p += 6;
-    bar.style.width = p + "%";
-    if (p >= 90) clearInterval(anim);
-  }, 120);
-
-  try {
-    const res = await fetch("/merge", { method: "POST", body: formData });
-    if (!res.ok) throw new Error("Merge failed");
-    const blob = await res.blob();
-
-    bar.style.width = "100%";
-
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "merged.pdf";
-    a.click();
-  }
-  catch {
-    alert("Merge failed");
-  }
-  finally {
-    setTimeout(() => {
-      progress.classList.add("hidden");
-      bar.style.width = "0%";
-    }, 1200);
-  }
-});
-
-});
+  if (tool) render();
+})();

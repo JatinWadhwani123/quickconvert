@@ -2,3 +2,7 @@ node_modules
 .env
 uploads
 .DS_Store
+.env.*
+!.env.example
+# Internal audit reports are kept local
+project-audit/

@@ -1,118 +1,100 @@
 const crypto = require("crypto");
 const express = require("express");
+const mongoose = require("mongoose");
 const { z } = require("zod");
 
+const env = require("../config/env");
 const Team = require("../models/team");
 const authMiddleware = require("../middleware/authMiddleware");
+const { sha256 } = require("../utils/tokens");
+const { badRequest, forbidden, notFound } = require("../utils/httpError");
 
 const router = express.Router();
 
-const createTeamSchema = z.object({
-  name: z.string().trim().min(2).max(80)
-});
+const MAX_PENDING_INVITES = 50;
+const objectId = z.string().refine(mongoose.isValidObjectId, "Invalid team.");
 
-const inviteSchema = z.object({
-  teamId: z.string().min(1),
-  email: z.string().email().transform(email => email.toLowerCase().trim())
-});
+function parse(schema, body) {
+  const result = schema.safeParse(body ?? {});
+  if (!result.success) throw badRequest(result.error.issues[0]?.message || "Invalid request fields.", "VALIDATION_FAILED");
+  return result.data;
+}
 
-const joinSchema = z.object({
-  token: z.string().min(32).max(128)
-});
-
-function parseBody(schema, req, res) {
-  const parsed = schema.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ msg: "Invalid request fields" });
-    return null;
-  }
-  return parsed.data;
+function publicTeam(team) {
+  return {
+    _id: team._id,
+    name: team.name,
+    owner: team.owner,
+    members: team.members,
+    pendingInvites: team.invites.filter(invite => invite.expiresAt > new Date()).length,
+    createdAt: team.createdAt
+  };
 }
 
 router.post("/create", authMiddleware, async (req, res) => {
-  const body = parseBody(createTeamSchema, req, res);
-  if (!body) return;
-
-  try {
-    const team = new Team({
-      name: body.name,
-      owner: req.user.id,
-      members: [req.user.id]
-    });
-
-    await team.save();
-    res.json(team);
-  } catch (err) {
-    console.error("Create team error:", err);
-    res.status(500).json({ msg: "Error creating team" });
-  }
+  const body = parse(z.object({ name: z.string().trim().min(2, "Team name needs at least 2 characters.").max(80) }), req.body);
+  const team = await Team.create({ name: body.name, owner: req.user.id, members: [req.user.id] });
+  res.status(201).json(publicTeam(team));
 });
 
 router.get("/my", authMiddleware, async (req, res) => {
-  try {
-    const teams = await Team.find({ members: req.user.id }).sort({ updatedAt: -1 });
-    res.json(teams);
-  } catch (err) {
-    console.error("Fetch teams error:", err);
-    res.status(500).json({ msg: "Error fetching teams" });
-  }
+  const teams = await Team.find({ members: req.user.id }).sort({ updatedAt: -1 });
+  res.json(teams.map(publicTeam));
 });
 
 router.post("/invite", authMiddleware, async (req, res) => {
-  const body = parseBody(inviteSchema, req, res);
-  if (!body) return;
+  const body = parse(z.object({ teamId: objectId, email: z.string().trim().toLowerCase().pipe(z.email()) }), req.body);
+  const team = await Team.findById(body.teamId);
+  if (!team) throw notFound("Team not found.");
+  if (String(team.owner) !== req.user.id) throw forbidden("Only the team owner can invite members.");
 
-  try {
-    const team = await Team.findById(body.teamId);
-    if (!team) return res.status(404).json({ msg: "Team not found" });
+  const now = new Date();
+  team.invites = team.invites.filter(invite => invite.expiresAt > now);
+  if (team.invites.length >= MAX_PENDING_INVITES) throw badRequest("Too many pending invites. Wait for some to be used or expire.", "TOO_MANY_INVITES");
 
-    if (String(team.owner) !== String(req.user.id)) {
-      return res.status(403).json({ msg: "Only the team owner can invite members" });
-    }
+  // Only a hash is stored; the raw token exists only in the link.
+  const token = crypto.randomBytes(32).toString("hex");
+  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  team.invites.push({ email: body.email, token: sha256(token), expiresAt });
+  await team.save();
 
-    const token = crypto.randomBytes(32).toString("hex");
-    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-
-    team.invites.push({ email: body.email, token, expiresAt });
-    await team.save();
-
-    res.json({
-      inviteLink: `https://quickconvert.online/pages/join-team.html?token=${token}`,
-      expiresAt
-    });
-  } catch (err) {
-    console.error("Invite error:", err);
-    res.status(500).json({ msg: "Invite error" });
-  }
+  res.json({ inviteLink: `${env.SITE_URL}/join-team?token=${token}`, email: body.email, expiresAt });
 });
 
 router.post("/join", authMiddleware, async (req, res) => {
-  const body = parseBody(joinSchema, req, res);
-  if (!body) return;
+  const body = parse(z.object({ token: z.string().regex(/^[a-f0-9]{64}$/, "Invite link is invalid.") }), req.body);
+  const hashed = sha256(body.token);
+  // Invites created before hashing stored the raw token; accept both.
+  const team = await Team.findOne({ "invites.token": { $in: [hashed, body.token] } });
+  if (!team) throw badRequest("This invite link is invalid or was already used.", "INVALID_INVITE");
 
-  try {
-    const team = await Team.findOne({ "invites.token": body.token });
-    if (!team) return res.status(400).json({ msg: "Invalid link" });
-
-    const invite = team.invites.find(item => item.token === body.token);
-    if (!invite || invite.expiresAt < new Date()) {
-      team.invites = team.invites.filter(item => item.token !== body.token);
-      await team.save();
-      return res.status(400).json({ msg: "Invite link expired" });
-    }
-
-    if (!team.members.some(member => String(member) === String(req.user.id))) {
-      team.members.push(req.user.id);
-    }
-
-    team.invites = team.invites.filter(item => item.token !== body.token);
-    await team.save();
-
-    res.json({ msg: "Joined team" });
-  } catch (err) {
-    console.error("Join team error:", err);
-    res.status(500).json({ msg: "Join failed" });
+  const invite = team.invites.find(item => item.token === hashed || item.token === body.token);
+  if (!invite || invite.expiresAt < new Date()) {
+    if (invite) await Team.updateOne({ _id: team._id }, { $pull: { invites: { token: invite.token } } });
+    throw badRequest("This invite link has expired. Ask the team owner for a new one.", "INVITE_EXPIRED");
   }
+
+  // The invite is for one address: a forwarded link cannot be used by someone else.
+  // The message does not reveal which address the invite was for.
+  if (invite.email && invite.email !== req.account.email) {
+    throw forbidden("This invite was sent to a different email address. Log in with the invited account to join.", "INVITE_EMAIL_MISMATCH");
+  }
+  // Binding an invite to an email only means something if the account has proven
+  // it owns that mailbox (otherwise anyone could register the invited address).
+  if (!req.account.isEmailVerified()) {
+    throw forbidden("Verify your email address to join this team. Open your dashboard, choose “Verify email”, then use the invite link again.", "EMAIL_NOT_VERIFIED");
+  }
+
+  // One atomic update: the invite is consumed by exactly one request (parallel
+  // clicks cannot use it twice) and the member is added at most once.
+  const joined = await Team.findOneAndUpdate(
+    { _id: team._id, invites: { $elemMatch: { token: invite.token, expiresAt: { $gt: new Date() } } } },
+    { $pull: { invites: { token: invite.token } }, $addToSet: { members: req.account._id } },
+    { returnDocument: "after" }
+  );
+  if (!joined) throw badRequest("This invite link is invalid or was already used.", "INVALID_INVITE");
+
+  res.json({ msg: `You joined ${team.name}.`, teamId: team._id });
 });
 
 module.exports = router;

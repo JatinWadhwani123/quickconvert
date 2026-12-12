@@ -1,44 +1,28 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Join Team</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Join team | QuickConvert</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/css/style.css?v=6">
 </head>
-<body style="font-family:sans-serif;text-align:center;padding:50px;">
+<body class="qc-auth-page">
+  <main class="qc-auth-shell qip-join">
+    <section class="qc-auth-card" aria-labelledby="joinTitle">
+      <a class="qc-auth-brand" href="/">
+        <img src="/images/logo-160.png" alt="" width="32" height="32">
+        <span>QuickConvert</span>
+      </a>
+      <p class="qc-eyebrow">Team invite</p>
+      <h1 id="joinTitle">Join team</h1>
+      <p id="status" role="status">Please wait…</p>
+      <p id="actions"></p>
+    </section>
+  </main>
 
-  <h1>Joining Team...</h1>
-  <p id="status">Please wait...</p>
-
-  <script>
-    const token = new URLSearchParams(window.location.search).get("token");
-    const jwt = localStorage.getItem("token");
-
-    if (!jwt) {
-      document.getElementById("status").innerHTML =
-        "⚠️ Please login first, then open this link again.";
-    } else {
-      fetch("/api/team/join", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Bearer " + jwt
-        },
-        body: JSON.stringify({ token })
-      })
-      .then(res => res.json())
-      .then(() => {
-        document.getElementById("status").innerHTML =
-          "✅ Successfully joined team!";
-        
-        setTimeout(() => {
-          window.location.href = "/pages/dashboard.html";
-        }, 2000);
-      })
-      .catch(() => {
-        document.getElementById("status").innerHTML =
-          "❌ Failed to join team";
-      });
-    }
-  </script>
-
+  <script src="/js/core/session.js?v=2"></script>
+  <script src="/js/pages/join-team.js?v=1"></script>
 </body>
 </html>

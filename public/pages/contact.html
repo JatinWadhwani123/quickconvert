@@ -3,80 +3,86 @@
 <head>
   <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-P0J95EMTB3"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-P0J95EMTB3');
-</script>
+<script src="/js/core/analytics.js"></script>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Contact the QuickConvert team for support, feedback or business enquiries about our free online PDF and image tools.">
+<link rel="canonical" href="https://quickconvert.online/contact">
 <title>Contact - QuickConvert</title>
-<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="/css/style.css?v=6">
 <link rel="icon" href="/favicon.ico">
 
 
-<style>
-
-/* ================= TOAST ================= */
-
-#toast{
-  position:fixed;
-  bottom:30px;
-  left:50%;
-  transform:translateX(-50%);
-  padding:14px 24px;
-  border-radius:8px;
-  color:white;
-  font-size:14px;
-  opacity:0;
-  transition:.4s;
-  box-shadow:0 10px 30px rgba(0,0,0,.2);
-  z-index:9999;
-}
-#toast.show{opacity:1}
-
-/* ================= BUTTON LOADER ================= */
-
-.btn-loading{
-  position:relative;
-  pointer-events:none;
-  opacity:.7;
-}
-
-.spinner{
-  width:18px;
-  height:18px;
-  border:2px solid white;
-  border-top:2px solid transparent;
-  border-radius:50%;
-  animation:spin .7s linear infinite;
-  display:inline-block;
-  vertical-align:middle;
-}
-
-@keyframes spin{
-  to{transform:rotate(360deg)}
-}
-
-</style>
-
 </head>
 
-<body>
+<body class="qip-page qip-contact">
 
-<header class="navbar">
-<div class="nav-left">
-<div class="logo">⚡ QuickConvert</div>
-<nav class="nav-links">
-<a href="/">Home</a>
-<a href="/image-to-pdf">Convert</a>
-<a href="/compress-pdf">Compress</a>
-<a href="/merge-pdf">Merge</a>
-</nav>
-</div>
+<header class="qch" id="siteHeader">
+  <div class="qch-bar">
+    <a class="qch-brand" href="/" aria-label="QuickConvert home">
+      <img src="/images/logo-160.png" alt="" width="23" height="32">
+      <span>QuickConvert</span>
+    </a>
+
+    <button class="qch-menu-toggle" id="mobileMenuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="siteMenu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+
+    <div class="qch-panel" id="siteMenu">
+      <nav class="qch-nav" id="primaryNav" aria-label="Main">
+        <ul class="qch-links">
+          <li><a class="qch-link" href="/">Home</a></li>
+          <li class="qch-item">
+            <button class="qch-link qch-menu-button" type="button" aria-expanded="false" aria-controls="qchConvert">Convert <svg class="qch-chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <ul class="qch-menu" id="qchConvert" hidden>
+              <li><a href="/image-to-pdf" data-keywords="jpg jpeg png webp photo picture images convert">Image to PDF</a></li>
+              <li><a href="/word-to-pdf" data-keywords="docx doc document convert">Word to PDF</a></li>
+              <li><a href="/pdf-to-word" data-keywords="docx doc document editable text convert">PDF to Word</a></li>
+              <li><a href="/pdf-to-jpg" data-keywords="jpeg image picture photo convert">PDF to JPG</a></li>
+              <li><a href="/pdf-to-png" data-keywords="image picture convert">PDF to PNG</a></li>
+            </ul>
+          </li>
+          <li class="qch-item">
+            <button class="qch-link qch-menu-button" type="button" aria-expanded="false" aria-controls="qchOptimize">Optimize <svg class="qch-chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <ul class="qch-menu" id="qchOptimize" hidden>
+              <li><a href="/compress-pdf" data-keywords="reduce shrink smaller size compressor">Compress PDF</a></li>
+              <li><a href="/compress-image" data-keywords="jpg jpeg png webp photo picture reduce shrink smaller size compressor">Compress Image</a></li>
+              <li><a href="/image-resizer" data-keywords="resize dimensions width height pixels photo picture">Image Resizer</a></li>
+            </ul>
+          </li>
+          <li class="qch-item">
+            <button class="qch-link qch-menu-button" type="button" aria-expanded="false" aria-controls="qchOrganize">Organize <svg class="qch-chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <ul class="qch-menu" id="qchOrganize" hidden>
+              <li><a href="/merge-pdf" data-keywords="combine join pdfs">Merge PDF</a></li>
+              <li><a href="/split-pdf" data-keywords="extract pages separate">Split PDF</a></li>
+              <li><a href="/rotate-pdf" data-keywords="turn pages orientation landscape portrait sideways upside down">Rotate PDF</a></li>
+              <li><a href="/organize-pdf" data-keywords="organise reorder rearrange order sort delete remove pages">Organize PDF</a></li>
+              <li><a href="/add-page-numbers" data-keywords="page numbers numbering paginate footer header count">Add Page Numbers</a></li>
+              <li><a href="/add-watermark" data-keywords="watermark stamp draft confidential label text overlay">Add Watermark</a></li>
+            </ul>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="qch-search" role="search">
+        <label class="qch-sr-only" for="siteSearch">Search tools</label>
+        <svg class="qch-search-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2L17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <input class="qch-search-input" id="siteSearch" type="search" placeholder="Search tools" autocomplete="off" spellcheck="false" aria-describedby="siteSearchStatus">
+        <ul class="qch-results" id="siteSearchResults" aria-label="Matching tools" hidden></ul>
+        <p class="qch-sr-only" id="siteSearchStatus" aria-live="polite"></p>
+      </div>
+
+      <div class="qch-actions">
+        <a href="/login" id="loginBtn" class="qch-btn qch-btn-quiet">Login</a>
+        <a href="/register" id="signupBtn" class="qch-btn qch-btn-primary">Sign up</a>
+        <a href="/dashboard" id="profileBtn" class="qch-btn qch-btn-quiet" style="display:none">Dashboard</a>
+        <button id="logoutBtn" class="qch-btn qch-btn-quiet" type="button" style="display:none">Logout</button>
+      </div>
+    </div>
+  </div>
 </header>
 
+<main id="main" class="qip-main">
 <section class="contact-section">
 
 <div class="contact-left">
@@ -95,21 +101,33 @@ For business inquiries, technical support, or privacy-related questions, please 
 <form id="contactForm">
 
 <div class="form-row">
-<input type="text" name="name" placeholder="Your Name" required>
-<input type="email" name="email" placeholder="Your Email" required>
+<div class="qip-field">
+<label for="contactName">Name</label>
+<input id="contactName" type="text" name="name" placeholder="Your Name" autocomplete="name" required>
+</div>
+<div class="qip-field">
+<label for="contactEmail">Email</label>
+<input id="contactEmail" type="email" name="email" placeholder="Your Email" autocomplete="email" required>
+</div>
 </div>
 
-<select name="subject" required>
+<div class="qip-field">
+<label for="contactSubject">Subject</label>
+<select id="contactSubject" name="subject" required>
 <option value="">Choose a subject...</option>
 <option>Bug Report</option>
 <option>Support</option>
 <option>General Query</option>
 </select>
+</div>
 
-<textarea name="message" placeholder="Write a message" required></textarea>
-<p style="font-size:13px;color:#777;margin-top:10px;">
+<div class="qip-field">
+<label for="contactMessage">Message</label>
+<textarea id="contactMessage" name="message" placeholder="Write a message" required></textarea>
+</div>
+<p class="qip-form-note">
 By submitting this form, you agree to our 
-<a href="/pages/privacy.html">Privacy Policy</a>.
+<a href="/privacy">Privacy Policy</a>.
 </p>
 <button id="sendBtn" type="submit">Send Message</button>
 
@@ -118,103 +136,84 @@ By submitting this form, you agree to our
 </div>
 
 </section>
-<section style="text-align:center;padding:40px 20px;color:#666;font-size:14px;">
+<section class="qip-note">
 QuickConvert is committed to providing secure and reliable online file tools. 
 We respect user privacy and handle inquiries professionally.
 </section>
-<footer class="footer">
+</main>
 
-<h3>⚡ QuickConvert</h3>
-<p>Fast, Secure & Free Online File Tools</p>
+<footer class="qcf">
+  <div class="qcf-inner">
+    <div class="qcf-main">
+      <div class="qcf-brand">
+        <a class="qcf-logo" href="/" aria-label="QuickConvert home">
+          <img src="/images/logo-160.png" alt="" width="23" height="32" loading="lazy">
+          <span>QuickConvert</span>
+        </a>
+        <p>Online tools for converting, compressing, merging, splitting and resizing PDF and image files.</p>
+      </div>
 
-<div class="footer-links">
-<a href="/pages/about.html">About Us</a>
-<a href="/pages/disclaimer.html">Disclaimer</a>
-<a href="/pages/privacy.html">Privacy Policy</a>
-<a href="/pages/terms.html">Terms & Conditions</a>
-</div>
-<p>© 2026 QuickConvert.online — All Rights Reserved</p>
+      <nav class="qcf-tools" aria-label="Footer tools">
+        <div class="qcf-group">
+          <h2 class="qcf-heading">Convert</h2>
+          <ul class="qcf-list">
+            <li><a href="/image-to-pdf">Image to PDF</a></li>
+            <li><a href="/word-to-pdf">Word to PDF</a></li>
+            <li><a href="/pdf-to-word">PDF to Word</a></li>
+            <li><a href="/pdf-to-jpg">PDF to JPG</a></li>
+            <li><a href="/pdf-to-png">PDF to PNG</a></li>
+          </ul>
+        </div>
+        <div class="qcf-group">
+          <h2 class="qcf-heading">Optimize</h2>
+          <ul class="qcf-list">
+            <li><a href="/compress-pdf">Compress PDF</a></li>
+            <li><a href="/compress-image">Compress Image</a></li>
+            <li><a href="/image-resizer">Image Resizer</a></li>
+          </ul>
+        </div>
+        <div class="qcf-group">
+          <h2 class="qcf-heading">Organize</h2>
+          <ul class="qcf-list">
+            <li><a href="/merge-pdf">Merge PDF</a></li>
+            <li><a href="/split-pdf">Split PDF</a></li>
+            <li><a href="/rotate-pdf">Rotate PDF</a></li>
+            <li><a href="/organize-pdf">Organize PDF</a></li>
+            <li><a href="/add-page-numbers">Add Page Numbers</a></li>
+            <li><a href="/add-watermark">Add Watermark</a></li>
+          </ul>
+        </div>
+      </nav>
 
+      <nav class="qcf-company" aria-label="Company">
+        <h2 class="qcf-heading">Company</h2>
+        <ul class="qcf-list">
+          <li><a href="/about">About Us</a></li>
+          <li><a href="/contact">Contact</a></li>
+          <li><a href="/join-team">Join the Team</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="qcf-bottom">
+      <p class="qcf-copy">© 2026 QuickConvert.online — All Rights Reserved</p>
+      <nav aria-label="Legal">
+        <ul class="qcf-legal">
+          <li><a href="/privacy">Privacy Policy</a></li>
+          <li><a href="/terms">Terms &amp; Conditions</a></li>
+          <li><a href="/disclaimer">Disclaimer</a></li>
+        </ul>
+      </nav>
+    </div>
+  </div>
 </footer>
 
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 
-<script>
+<script src="/js/pages/contact.js?v=1"></script>
 
-const form = document.getElementById("contactForm");
-const btn = document.getElementById("sendBtn");
-const toast = document.getElementById("toast");
-
-/* ===== AUTO API URL DETECTION ===== */
-/* Works for LOCAL + RENDER automatically */
-
-const API_URL = window.location.origin + "/api/contact";
-
-/* ===== TOAST FUNCTION ===== */
-
-function showToast(msg, success=true){
-  toast.textContent = msg;
-  toast.style.background = success ? "#2e7d32" : "#e53935";
-  toast.classList.add("show");
-  setTimeout(()=>toast.classList.remove("show"),3000);
-}
-
-/* ===== BUTTON LOADING ===== */
-
-function setLoading(state){
-  if(state){
-    btn.classList.add("btn-loading");
-    btn.innerHTML = '<span class="spinner"></span> Sending...';
-  }else{
-    btn.classList.remove("btn-loading");
-    btn.innerHTML = "Send Message";
-  }
-}
-
-/* ===== SUBMIT HANDLER ===== */
-
-form.addEventListener("submit", async e => {
-
-  e.preventDefault();
-
-  const formData = new FormData(form);
-
-  const data = {
-    name: formData.get("name"),
-    email: formData.get("email"),
-    subject: formData.get("subject"),
-    message: formData.get("message")
-  };
-
-  setLoading(true);
-
-  try{
-
-    const res = await fetch(API_URL,{
-      method:"POST",
-      headers:{ "Content-Type":"application/json" },
-      body:JSON.stringify(data)
-    });
-
-    const result = await res.json();
-
-    setLoading(false);
-
-    if(res.ok){
-      showToast("✅ Message sent successfully!");
-      form.reset();
-    }else{
-      showToast("❌ "+result.message,false);
-    }
-
-  }catch(err){
-    setLoading(false);
-    showToast("⚠️ Network error. Try again.",false);
-  }
-
-});
-
-</script>
-
+<script src="/js/core/session.js?v=2"></script>
+<script src="/js/core/header.js?v=1"></script>
+<script src="/js/core/site.js?v=2"></script>
 </body>
 </html>

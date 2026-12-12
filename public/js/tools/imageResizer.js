@@ -1,87 +1,28 @@
-document.addEventListener("DOMContentLoaded", () => {
+// Image resizer: fit / exact / crop-to-fill / percentage; keeps the input format.
+const resizeMode = document.getElementById("resizeMode");
+function syncResizeFields() {
+  const percent = resizeMode?.value === "percent";
+  document.querySelectorAll("[data-resize=px]").forEach(el => { el.hidden = percent; });
+  document.querySelectorAll("[data-resize=percent]").forEach(el => { el.hidden = !percent; });
+}
+resizeMode?.addEventListener("change", syncResizeFields);
+syncResizeFields();
 
-  const fileInput = document.getElementById("fileInput");
-  const form = document.getElementById("resizeForm");
-
-  const progress = document.getElementById("resizeProgress");
-  const bar = document.getElementById("resizeBar");
-
-  const widthInput = document.getElementById("width");
-  const heightInput = document.getElementById("height");
-
-  const uploadText = document.getElementById("uploadText");
-  const uploadSub = document.getElementById("uploadSub");
-
-  let selectedFile = null;
-
-  fileInput.addEventListener("change", () => {
-
-    const file = fileInput.files[0];
-    if (!file) return;
-
-    if (!file.type.startsWith("image/")) {
-      alert("Only image files allowed");
-      return;
+QCTools.init({
+  form: "resizeForm",
+  url: "/resize-image",
+  kind: "image",
+  options: form => {
+    const mode = resizeMode?.value || "exact";
+    if (mode === "percent") {
+      const percent = Number(form.querySelector("#percent").value);
+      if (!(percent >= 1 && percent <= 400)) throw new Error("Enter a percentage between 1 and 400.");
+      return { mode, percent };
     }
-
-    selectedFile = file;
-    uploadText.innerHTML = `📄 <strong>${file.name}</strong>`;
-    uploadSub.textContent = "Ready to resize";
-  });
-
-  form.addEventListener("submit", async e => {
-
-    e.preventDefault();
-
-    if (!selectedFile) return alert("Upload image first");
-
-    const width = widthInput.value;
-    const height = heightInput.value;
-
-    if (!width || !height) {
-      alert("Enter width & height");
-      return;
-    }
-
-    const formData = new FormData();
-    formData.append("file", selectedFile);
-    formData.append("width", width);
-    formData.append("height", height);
-
-    progress.classList.remove("hidden");
-
-    let p = 0;
-    const anim = setInterval(() => {
-      p += 6;
-      bar.style.width = p + "%";
-      if (p >= 90) clearInterval(anim);
-    }, 120);
-
-    try {
-      const res = await fetch("/resize-image", {
-        method: "POST",
-        body: formData
-      });
-      if (!res.ok) throw new Error("Resize failed");
-
-      const blob = await res.blob();
-
-      bar.style.width = "100%";
-
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "resized.jpg";
-      a.click();
-
-    } catch {
-      alert("Resize failed");
-    }
-
-    setTimeout(() => {
-      progress.classList.add("hidden");
-      bar.style.width = "0%";
-    }, 1500);
-
-  });
-
+    const width = form.querySelector("#width").value.trim();
+    const height = form.querySelector("#height").value.trim();
+    if (!width && !height) throw new Error("Enter a width, a height, or both.");
+    if ((mode === "exact" || mode === "cover") && (!width || !height)) throw new Error("This mode needs both width and height.");
+    return { mode, width, height };
+  }
 });

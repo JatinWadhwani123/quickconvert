@@ -2,18 +2,13 @@
 <html lang="en">
 <head>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-P0J95EMTB3"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag("js", new Date());
-    gtag("config", "G-P0J95EMTB3");
-  </script>
+  <script src="/js/core/analytics.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Create Account | QuickConvert</title>
   <meta name="robots" content="noindex, follow">
   <link rel="icon" href="/favicon.ico">
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/style.css?v=6">
   <script defer src="/js/lucide.min.js"></script>
 </head>
 
@@ -33,7 +28,7 @@
 
     <section class="qc-auth-card" aria-labelledby="registerTitle">
       <a class="qc-auth-brand" href="/">
-        <img src="/logo.png" alt="" width="34" height="34">
+        <img src="/images/logo-160.png" alt="" width="34" height="34">
         <span>QuickConvert</span>
       </a>
 
@@ -43,72 +38,39 @@
         <p>Join QuickConvert and start managing PDF and image tasks from one clean workspace.</p>
       </div>
 
+      <a href="/auth/google" class="qc-google-btn">
+        <span class="qc-google-mark">G</span>
+        Continue with Google
+      </a>
+
+      <div class="qc-divider"><span>or use email</span></div>
+
+      <form id="registerForm" novalidate>
       <div class="field qc-field">
-        <input id="email" type="email" placeholder=" " autocomplete="email">
-        <label>Email</label>
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="email">
       </div>
 
-      <div class="field qc-field">
-        <input id="password" type="password" placeholder=" " autocomplete="new-password">
-        <label>Password</label>
+      <div class="field qc-field qc-field-toggle">
+        <label for="password">Password</label>
+        <span class="qc-input-wrap">
+          <input id="password" type="password" autocomplete="new-password" minlength="8" aria-describedby="passwordHint">
+          <button id="togglePassBtn" class="qc-eye" type="button" aria-label="Show password" aria-pressed="false" aria-controls="password">
+            <i data-lucide="eye"></i>
+          </button>
+        </span>
+        <p id="passwordHint" class="qc-field-hint">Use at least 8 characters.</p>
       </div>
 
-      <button class="qc-auth-submit" type="button" onclick="register()">Create Account</button>
+      <button id="registerBtn" class="qc-auth-submit" type="submit">Create account</button>
+      </form>
       <div id="status" class="status qc-status" role="status"></div>
 
-      <p class="qc-auth-footer">Already have an account? <a href="/login">Login</a></p>
+      <p class="qc-auth-footer">By creating an account you agree to the <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>. Already have an account? <a href="/login">Login</a></p>
     </section>
   </main>
 
-  <script>
-    if (localStorage.getItem("token")) {
-      window.location.href = "/dashboard";
-    }
-
-    async function register() {
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-      const status = document.getElementById("status");
-
-      status.textContent = "Creating account...";
-      status.className = "status qc-status";
-
-      if (!email || !password) {
-        status.textContent = "Enter your email and password.";
-        status.className = "status qc-status error";
-        return;
-      }
-
-      try {
-        const res = await fetch("/api/register", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password })
-        });
-
-        const data = await res.json();
-
-        if (!res.ok) throw new Error(data.msg || data.message || "Registration failed");
-
-        if (data.token) {
-          localStorage.setItem("token", data.token);
-        }
-
-        status.textContent = "Account created. Redirecting...";
-        status.className = "status qc-status success";
-
-        setTimeout(() => {
-          window.location.href = "/dashboard";
-        }, 800);
-      } catch (err) {
-        status.textContent = err.message || "Registration failed";
-        status.className = "status qc-status error";
-      }
-    }
-
-    window.addEventListener("load", () => {
-      if (window.lucide) lucide.createIcons();
-    });
-  </script>
+  <script src="/js/core/session.js?v=2"></script>
+  <script src="/js/pages/register.js?v=1"></script>
 </body>
 </html>
