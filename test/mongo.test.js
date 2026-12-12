@@ -5,18 +5,17 @@
 // Skipped unless QC_TEST_MONGO_URI names a dedicated test database, e.g.
 //   QC_TEST_MONGO_URI=mongodb://127.0.0.1:27017/quickconvert_test npm test
 // Safety guards (the suite refuses to run otherwise):
+//   * it must be a local mongod (127.0.0.1 or localhost), never an SRV/cluster address;
 //   * the database name must contain "test";
-//   * it must not be the database named in MONGO_URI (in .env or the environment),
-//     and must not be on the same server/cluster as MONGO_URI at all;
+//   * it must not be MONGO_URI from the environment (test/mongoGate.js; .env is never read);
 //   * the database is DROPPED before and after the run, so never point this at
 //     a database holding anything you want to keep.
 const { describe, it, before, after, mock } = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("fs");
-const path = require("path");
 
 // Captured before helpers.js replaces MONGO_URI with a dummy value for the suite.
 const ENV_MONGO_URI = process.env.MONGO_URI || "";
+const { refusal, databaseName } = require("./mongoGate");
 const helpers = require("./helpers");
 const mongoose = require("mongoose");
 const speakeasy = require("speakeasy");
@@ -27,38 +26,8 @@ mock.method(mailer, "sendMail", async message => { sent.push(message); });
 
 const TEST_URI = process.env.QC_TEST_MONGO_URI || "";
 
-function databaseName(uri) {
-  try {
-    return decodeURIComponent(new URL(uri.replace(/^mongodb(\+srv)?:/, "http:")).pathname.slice(1)) || "test";
-  } catch {
-    return "";
-  }
-}
 
-function hosts(uri) {
-  const match = uri.match(/^mongodb(?:\+srv)?:\/\/(?:[^@/]*@)?([^/?]+)/i);
-  return match ? match[1].toLowerCase().split(",").map(host => host.replace(/:27017$/, "")) : [];
-}
-
-// Returns a reason to refuse, or null. Never prints any URI.
-function refusal() {
-  if (!TEST_URI) return "set QC_TEST_MONGO_URI to a dedicated test database to run";
-  const name = databaseName(TEST_URI);
-  if (!/test/i.test(name)) return "QC_TEST_MONGO_URI's database name must contain \"test\"";
-  const envFile = path.join(__dirname, "..", ".env");
-  const production = [ENV_MONGO_URI];
-  if (fs.existsSync(envFile)) production.push(require("dotenv").parse(fs.readFileSync(envFile)).MONGO_URI || "");
-  for (const uri of production.filter(Boolean)) {
-    if (databaseName(uri) === name) return "QC_TEST_MONGO_URI points at the database MONGO_URI uses";
-    if (hosts(uri).some(host => hosts(TEST_URI).includes(host))) {
-      return "QC_TEST_MONGO_URI is on the same server/cluster as MONGO_URI; use a separate cluster or a local mongod";
-    }
-  }
-  return null;
-}
-module.exports = { refusal, databaseName, hosts };
-
-const skip = refusal();
+const skip = refusal(TEST_URI, ENV_MONGO_URI);
 const { json, client } = helpers;
 
 describe("real MongoDB", { skip: skip || false }, () => {
