@@ -36,6 +36,8 @@ const envSchema = z.object({
   // Production: 301 requests for other host names (e.g. *.onrender.com) to the
   // canonical site (middleware/canonicalHost.js). Set to false to switch off.
   CANONICAL_REDIRECT: booleanFlag(true),
+  // TEMPORARY (Stage 5.2b): GET /api/_ipcheck exists only when this is true.
+  IPCHECK_ENABLED: booleanFlag(false),
 
   // Render Free sizes (measured in PHASE_2_7_REPORT.md); raise on bigger instances.
   MAX_UPLOAD_MB: withBlank(number().int().positive().default(15)),

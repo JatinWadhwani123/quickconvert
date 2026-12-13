@@ -76,6 +76,7 @@ describe("tool pages describe where files are processed truthfully", () => {
       const source = fs.readFileSync(path.join(TOOLS, "pdfToImages.mjs"), "utf8");
       assert.doesNotMatch(source, /\burl:\s*"\//, "pdfToImages.mjs posts nothing to the server");
       assert.match(text[page], wording);
+      assert.doesNotMatch(text[page], /deleted after conversion|deleted automatically/i, `${page}: the PDF never reaches the server, so nothing is deleted there`);
     });
   }
 });
