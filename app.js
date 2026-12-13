@@ -11,6 +11,7 @@ const requireDb = require("./middleware/requireDb");
 const { csrfGuard, LEGACY_AUTH_PATHS } = require("./middleware/csrf");
 const { passport } = require("./config/passport");
 const { getPool } = require("./services/jobPool");
+const { readAssetVersions, isCurrentVersion } = require("./utils/assetVersions");
 
 const authRoutes = require("./routes/auth");
 const googleAuthRoutes = require("./routes/googleAuth");
@@ -49,15 +50,22 @@ function createApp({ logger } = {}) {
   // Static assets are served before the global rate limiter so one page view
   // (HTML + CSS + JS + images) does not burn through a shared NAT's budget.
   // Unversioned assets: a short cache, then revalidate. A versioned request (?v=…) gets a
-  // year, immutable: its URL changes whenever the file does (test/assetPins.test.js fails
-  // if a versioned file changes without a new ?v=). Production only, so a local preview
-  // never holds on to a file being edited.
+  // year, immutable, but only when its ?v= is the version the current pages and scripts
+  // reference (utils/assetVersions.js, read at startup): that URL changes whenever the file
+  // does (test/assetPins.test.js fails if a versioned file changes without a new ?v=). Any
+  // other ?v= (an old cached page after a deploy, or an instance not yet replaced) gets
+  // "no-cache", so no browser or CDN keeps the wrong file under a versioned URL.
+  // Production only, so a local preview never holds on to a file being edited.
+  const assetVersions = readAssetVersions(PUBLIC_DIR);
   const staticOptions = {
     etag: true,
     maxAge: env.isProduction ? "1h" : 0,
     setHeaders(res, filePath) {
-      if (env.isProduction && VERSIONED_ASSET.test(filePath) && typeof res.req?.query?.v === "string" && res.req.query.v) {
-        res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+      const query = res.req?.query || {};
+      if (env.isProduction && VERSIONED_ASSET.test(filePath) && Object.hasOwn(query, "v")) {
+        const urlPath = String(res.req.originalUrl || "").split("?")[0];
+        const current = typeof query.v === "string" && isCurrentVersion(assetVersions, urlPath, query.v);
+        res.setHeader("Cache-Control", current ? "public, max-age=31536000, immutable" : "no-cache");
       }
       if (filePath.endsWith(".html")) {
         res.setHeader("Cache-Control", filePath.endsWith("auth-success.html") ? "no-store" : "public, max-age=300");
