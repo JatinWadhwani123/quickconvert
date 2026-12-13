@@ -152,7 +152,7 @@ describe("Add Page Numbers (Stage 4.4c)", { timeout: 300_000 }, () => {
 
     it("has a title, description, canonical link, Open Graph tags and FAQ structured data; US spelling", async () => {
       const html = await (await fetch(base + "/add-page-numbers")).text();
-      assert.match(html, /<title>Add Page Numbers to PDF Online Free – QuickConvert<\/title>/);
+      assert.match(html, /<title>Add Page Numbers to PDF Online Free \| QuickConvert<\/title>/);
       const description = (html.match(/<meta name="description"\s+content="([^"]+)"/) || [])[1] || "";
       assert.ok(description.length >= 70 && description.length <= 160, `description length ${description.length}`);
       assert.match(html, /<link rel="canonical" href="https:\/\/quickconvert\.online\/add-page-numbers">/);

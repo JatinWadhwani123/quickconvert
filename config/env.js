@@ -33,6 +33,9 @@ const envSchema = z.object({
   // Cloudflare address. CLOUDFLARE_IP_RANGES overrides the built-in list.
   TRUST_CLOUDFLARE: booleanFlag(true),
   CLOUDFLARE_IP_RANGES: optionalString,
+  // Production: 301 requests for other host names (e.g. *.onrender.com) to the
+  // canonical site (middleware/canonicalHost.js). Set to false to switch off.
+  CANONICAL_REDIRECT: booleanFlag(true),
 
   // Render Free sizes (measured in PHASE_2_7_REPORT.md); raise on bigger instances.
   MAX_UPLOAD_MB: withBlank(number().int().positive().default(15)),

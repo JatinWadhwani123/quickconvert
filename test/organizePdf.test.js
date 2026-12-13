@@ -138,7 +138,7 @@ describe("Organize PDF (Stage 4.4b)", { timeout: 300_000 }, () => {
 
     it("uses the US spelling throughout: URL, title, H1, menu, copy and file name", async () => {
       const html = await (await fetch(base + "/organize-pdf")).text();
-      assert.match(html, /<title>Organize PDF Pages Online Free – QuickConvert<\/title>/);
+      assert.match(html, /<title>Organize PDF Pages Online Free \| QuickConvert<\/title>/);
       assert.match(html, /<h1 id="toolTitle">Organize PDF Pages Online<\/h1>/);
       assert.match(html, /<a href="\/organize-pdf" data-keywords="[^"]+">Organize PDF<\/a>/);
       const main = (html.match(/<main[\s\S]*?<\/main>/) || [""])[0];

@@ -135,7 +135,7 @@ describe("Word → PDF and PDF → Word describe their output truthfully", () =>
 
   it("PDF → Word states what is kept, what is not, and that OCR is not offered", () => {
     const { text, faq } = page["/pdf-to-word"];
-    assert.match(text, /Pictures, tables, columns, fonts, colours and the exact position of text are not/);
+    assert.match(text, /Pictures, tables, columns, fonts, colors and the exact position of text are not/);
     assert.match(text, /does not offer text recognition \(OCR\) yet/);
     assert.match(text, /the conversion runs on our server/);
     assert.match(faq, /Will my formatting be preserved\? Partly\./);

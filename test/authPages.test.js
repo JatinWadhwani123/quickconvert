@@ -235,7 +235,7 @@ describe("login and register pages in a real browser", { skip, timeout: 300_000 
 
   it("Google errors from the query string and ?mfa=1 still work", async () => {
     await open("/login?error=google_cancelled");
-    assert.equal(await $("errorBox", "textContent"), "Google sign-in was cancelled.");
+    assert.equal(await $("errorBox", "textContent"), "Google sign-in was canceled.");
     await open("/login?mfa=1");
     assert.deepEqual(await b.evaluate(`({ mfa: document.getElementById("mfaPanel").hidden, login: document.getElementById("loginPanel").hidden, focused: document.activeElement.id })`),
       { mfa: false, login: true, focused: "mfaCode" });

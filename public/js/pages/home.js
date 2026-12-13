@@ -156,7 +156,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (err) {
       if (err?.cancelled) {
         // Announced by the live text; focus back to the upload area.
-        status("Cancelled", "Nothing was converted. Click or drop images to try again.", "");
+        status("Canceled", "Nothing was converted. Click or drop images to try again.", "");
         input?.focus();
       } else {
         status("Conversion failed", err.message || "Something went wrong. Please try again.", "error");
