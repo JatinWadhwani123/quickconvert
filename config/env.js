@@ -28,7 +28,11 @@ const envSchema = z.object({
   JWT_SECRET: z.string().min(16, "JWT_SECRET must be at least 16 characters"),
   SITE_URL: z.string().url().default("https://quickconvert.online"),
   CORS_ORIGINS: z.string().default("https://quickconvert.online,http://localhost:3000"),
-  TRUST_PROXY: z.string().default("1"),
+  // Render: visitor → Cloudflare edge → Render load balancer (private 10.x) → local
+  // proxy (loopback) → app. Trusting only the loopback and private hops makes req.ip
+  // the Cloudflare edge, so utils/clientIp.js can use CF-Connecting-IP (measured
+  // 2026-12-13, Stage 5.2b). With "1", req.ip was Render's internal address.
+  TRUST_PROXY: z.string().default("loopback, uniquelocal"),
   // Use CF-Connecting-IP when (and only when) the request reached us from a
   // Cloudflare address. CLOUDFLARE_IP_RANGES overrides the built-in list.
   TRUST_CLOUDFLARE: booleanFlag(true),
@@ -36,8 +40,6 @@ const envSchema = z.object({
   // Production: 301 requests for other host names (e.g. *.onrender.com) to the
   // canonical site (middleware/canonicalHost.js). Set to false to switch off.
   CANONICAL_REDIRECT: booleanFlag(true),
-  // TEMPORARY (Stage 5.2b): GET /api/_ipcheck exists only when this is true.
-  IPCHECK_ENABLED: booleanFlag(false),
 
   // Render Free sizes (measured in PHASE_2_7_REPORT.md); raise on bigger instances.
   MAX_UPLOAD_MB: withBlank(number().int().positive().default(15)),

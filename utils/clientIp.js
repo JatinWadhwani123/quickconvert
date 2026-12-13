@@ -1,11 +1,13 @@
 // The real client IP behind Cloudflare → Render.
 //
-// With TRUST_PROXY=1, req.ip is the address that connected to Render's proxy. When
-// the site is reached through Cloudflare that is a Cloudflare edge server, shared by
-// thousands of visitors, so rate limits keyed on it would lump them together. In
-// that case, and only that case, Cloudflare's CF-Connecting-IP header carries the
-// visitor's address. A request sent straight to the *.onrender.com origin comes from
-// a non-Cloudflare address, and its (attacker-controlled) CF-Connecting-IP is ignored.
+// On Render a request travels visitor → Cloudflare edge → Render's load balancer
+// (private 10.x address) → a local proxy (loopback) → the app, each hop appending to
+// X-Forwarded-For. With TRUST_PROXY="loopback, uniquelocal" (config/env.js), Express
+// skips the loopback and private hops, so req.ip is the Cloudflare edge server,
+// shared by thousands of visitors. In that case, and only that case, Cloudflare's
+// CF-Connecting-IP header carries the visitor's address (Cloudflare overwrites it;
+// a client-supplied one is refused). When the nearest public hop is not a Cloudflare
+// address, its CF-Connecting-IP is ignored. Measured live on 2026-12-13 (Stage 5.2b).
 const net = require("net");
 
 const env = require("../config/env");
