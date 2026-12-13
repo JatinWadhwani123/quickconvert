@@ -15,6 +15,7 @@ const path = require("path");
 const ROOT = path.join(__dirname, "..");
 const PUBLIC = path.join(ROOT, "public");
 const PINS = JSON.parse(fs.readFileSync(path.join(__dirname, "assetPins.json"), "utf8"));
+const { readAssetVersions } = require("../utils/assetVersions");
 
 // Files that may reference assets: HTML, JS and CSS under public/, except vendored builds.
 function sources(dir = PUBLIC, out = []) {
@@ -79,6 +80,13 @@ describe("versioned assets (Stage 5.5)", () => {
       if (pin.sha256 !== actual) problems.push(`${url}?v=${version}: the file changed (sha256 ${actual.slice(0, 12)}…, pinned ${pin.sha256.slice(0, 12)}…). Bump its ?v= and update the pin.`);
     }
     assert.deepEqual(problems, []);
+  });
+
+  it("the server's list of current versions (utils/assetVersions.js) is exactly the pinned list", () => {
+    const server = Object.fromEntries([...readAssetVersions(PUBLIC)].map(([url, versions]) => [url, [...versions].sort().join(",")]));
+    const pinned = Object.fromEntries(Object.entries(PINS).map(([url, pin]) => [url, pin.v]));
+    assert.deepEqual(server, pinned);
+    assert.equal(server["/vendor/pdf-lib/pdf-lib.min.js"], "1.17.1", "found inside pdfLibLoader.js");
   });
 
   it("every pin is still referenced", () => {

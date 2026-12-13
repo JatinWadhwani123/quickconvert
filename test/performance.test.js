@@ -145,6 +145,19 @@ describe("performance (Stage 5.5)", () => {
       assert.equal((await cacheControl("/login", true)).cache, "no-store");
     });
 
+    // Stage 5.3a: only the version the current pages and scripts reference gets the year.
+    it("an old, unknown, empty or repeated ?v= gets no-cache, never the year", async () => {
+      for (const url of ["/js/core/icons.js?v=0", "/css/style.css?v=5", "/js/tools/rotatePdf.js?v=1", "/vendor/pdf-lib/pdf-lib.min.js?v=1.17.0",
+        "/css/style.css?v=", "/js/core/icons.js?v=1&v=2", "/js/core/analytics.js?v=1", "/images/logo-160.png?v=1"]) {
+        assert.deepEqual(await cacheControl(url, true), { status: 200, cache: "no-cache" }, url);
+      }
+    });
+
+    it("a version referenced only inside a script (pdf-lib, from pdfLibLoader.js) counts as current", async () => {
+      assert.doesNotMatch(fs.readFileSync(path.join(PUBLIC, "pages", "rotate-pdf.html"), "utf8"), /pdf-lib\.min\.js/);
+      assert.deepEqual(await cacheControl("/vendor/pdf-lib/pdf-lib.min.js?v=1.17.1", true), { status: 200, cache: YEAR });
+    });
+
     it("outside production nothing is cached for long", async () => {
       const { cache } = await cacheControl("/js/core/icons.js?v=1", false);
       assert.doesNotMatch(cache, /immutable|31536000/);
