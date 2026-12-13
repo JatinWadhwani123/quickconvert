@@ -1,5 +1,6 @@
 // Add Page Numbers (Phase 4 Stage 4.4c): numbers PDF pages in the browser with a
 // self-hosted pdf-lib (/vendor/pdf-lib/pdf-lib.min.js). The PDF is never uploaded.
+// pdf-lib is loaded on demand by /js/core/pdfLibLoader.js (Stage 5.5).
 // Numbers are real text in Helvetica (a PDF standard font: no font file is downloaded),
 // black, with no background. Only a new content stream is appended to each numbered page:
 // its /Rotate, size, boxes and original content stay as they were. A number is placed
@@ -96,8 +97,9 @@
 
   /* --------------------------------------------------------------- page UI */
   const form = document.getElementById("convertForm");
-  if (!form || !window.QCTools || !window.PDFLib) return;
-  const { PDFDocument } = window.PDFLib;
+  if (!form || !window.QCTools || !window.QCPdfLib) return;
+  let PDFDocument; // set from pdf-lib once it is loaded
+  async function pdfLib() { ({ PDFDocument } = await QCPdfLib.ready(form, QCTools.show)); }
   const MAX_PAGES = 300;
   const $ = id => document.getElementById(id);
   const pagesMode = $("numberPages");
@@ -158,8 +160,10 @@
     pageCount = 0;
     loadError = null;
     updatePreview();
-    QCTools.show(form, "Reading the PDF…");
     try {
+      await pdfLib();
+      if (token !== loading) return;
+      QCTools.show(form, "Reading the PDF…");
       const doc = await load(file);
       const count = doc.getPageCount();
       if (count > MAX_PAGES) {
@@ -173,6 +177,7 @@
       QCTools.show(form, count === 1 ? "1 page found." : `${count} pages found.`);
     } catch (err) {
       if (token !== loading) return;
+      if (err.pdfLib) return QCTools.show(form, err.message, "error"); // not the file's fault: tried again on submit
       loadError = err.message;
       updatePreview();
       QCTools.show(form, err.message, "error");
@@ -184,6 +189,7 @@
     multiple: false,
     onFiles: files => { selected = files[0] || null; showSelection(); if (selected) read(selected); }
   });
+  QCPdfLib.warm(form);
   const outcome = QCTools.resultUI(form, { onStartOver: () => clear() });
   function clear() {
     selected = null;
@@ -208,6 +214,7 @@
     QCTools.clearFailure(form);
     if (!selected) return QCTools.show(form, "Choose a PDF first.", "error");
     if (loadError) return QCTools.show(form, loadError, "error");
+    if (!pageCount && !QCPdfLib.isReady()) return read(selected); // pdf-lib failed to load: try again
     if (!pageCount) return QCTools.show(form, "The PDF is still being read. Try again in a moment.", "error");
     let chosen;
     try { chosen = settings(pageCount); } catch (err) { return QCTools.show(form, err.message, "error"); }
@@ -222,7 +229,7 @@
     try {
       const doc = await load(selected);
       if (doc.getPageCount() !== pageCount) throw new Error("The file changed after it was chosen. Choose it again.");
-      const items = await addNumbers(window.PDFLib, doc, chosen.options);
+      const items = await addNumbers(await QCPdfLib.load(), doc, chosen.options);
       progress.upload(0.8, "Saving the PDF…");
       QCTools.show(form, "Saving the PDF…");
       const bytes = await doc.save({ updateFieldAppearances: false });

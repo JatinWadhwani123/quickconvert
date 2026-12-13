@@ -84,7 +84,7 @@ describe("SEO content", () => {
   });
 
   it("the blog and the guide load the same Analytics snippet as the tool pages", () => {
-    const snippet = '<script async src="https://www.googletagmanager.com/gtag/js?id=G-P0J95EMTB3"></script>\n<script src="/js/core/analytics.js"></script>';
+    const snippet = '<script async src="https://www.googletagmanager.com/gtag/js?id=G-P0J95EMTB3"></script>\n<script defer src="/js/core/analytics.js"></script>'; // deferred since Stage 5.5
     const norm = s => s.replace(/\r\n/g, "\n");
     assert.ok(norm(read("pages/compress-pdf.html")).includes(snippet), "tool page reference");
     for (const file of [...ARTICLES, "pdf-tools-guide.html"]) assert.ok(norm(read(file)).includes(snippet), file);

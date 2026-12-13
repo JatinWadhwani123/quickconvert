@@ -1,11 +1,12 @@
 // Rotate PDF (Phase 4 Stage 4.4a): rotates all pages or chosen pages in the browser with
 // a self-hosted pdf-lib (/vendor/pdf-lib/pdf-lib.min.js). The PDF is never uploaded.
+// pdf-lib is loaded on demand by /js/core/pdfLibLoader.js (Stage 5.5).
 // Rotation is added to each page's current rotation, including one inherited from the
 // page tree, and the result is always 0, 90, 180 or 270 degrees.
 (() => {
   const form = document.getElementById("convertForm");
-  if (!form || !window.QCTools || !window.PDFLib) return;
-  const { PDFDocument, degrees } = window.PDFLib;
+  if (!form || !window.QCTools || !window.QCPdfLib) return;
+  let PDFDocument, degrees; // set from pdf-lib once it is loaded
 
   // The same memory-safety approach as PDF to JPG/PNG: a page cap, no byte limit of its own.
   const MAX_PAGES = 300;
@@ -27,8 +28,9 @@
   const input = QCTools.dropzone(form, {
     kind: "pdf",
     multiple: false,
-    onFiles: files => { selected = files[0] || null; showSelection(); }
+    onFiles: files => { selected = files[0] || null; showSelection(); if (selected) QCPdfLib.load().catch(() => {}); }
   });
+  QCPdfLib.warm(form);
   const outcome = QCTools.resultUI(form, {
     onStartOver: () => { selected = null; showSelection(); }
   });
@@ -92,10 +94,11 @@
     const progress = QCTools.progressUI(form);
     progress.start("Opening PDF…");
     QCTools.fileState(form, "processing");
-    QCTools.show(form, "Opening PDF…");
 
     let rangeError = false;
     try {
+      ({ PDFDocument, degrees } = await QCPdfLib.ready(form, QCTools.show));
+      QCTools.show(form, "Opening PDF…");
       let doc;
       try {
         // The ignoreEncryption option is never set, so an encrypted PDF is refused, never rewritten.

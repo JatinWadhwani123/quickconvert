@@ -1,0 +1,118 @@
+{
+  "/css/style.css": {
+    "v": "6",
+    "sha256": "0708e67a1147628f0c3bf735360329183cffd5266dfd9f7fe40dbda3a00a4b0b"
+  },
+  "/js/auth-success.js": {
+    "v": "3",
+    "sha256": "49bb70876f4b134e52b7404311d2e37c6438fd96ccdf7d5c6275f30e7c58e143"
+  },
+  "/js/core/header.js": {
+    "v": "1",
+    "sha256": "476bad4e00e6140f946ed9dd446b35482251a6a07c5bded1c2ca5038db76be29"
+  },
+  "/js/core/icons.js": {
+    "v": "1",
+    "sha256": "e81f112eaf3c2589e3f5fa90c1a82d0ce76cf160586d6a1f7a3fdfe556485393"
+  },
+  "/js/core/imageDownscale.js": {
+    "v": "1",
+    "sha256": "869cf86d896170d4abeb9dad6ebd5f71c777a493600bb6ab6f1af4ff239acd9d"
+  },
+  "/js/core/pdfLibLoader.js": {
+    "v": "1",
+    "sha256": "57b0c59f839d05cd2b9e2f7fe18e97fc20bae869cdd70f50656ec2ab00d799f4"
+  },
+  "/js/core/session.js": {
+    "v": "2",
+    "sha256": "ea79f2e98c2dbefd94fe0b726d1b307d79e43cf64fd6303baa61003d8fb4e863"
+  },
+  "/js/core/site.js": {
+    "v": "2",
+    "sha256": "baa34511f1f7d50dad941d45e79a0744a0a614142f59aa9d37afec567c4bec01"
+  },
+  "/js/core/toolClient.js": {
+    "v": "6",
+    "sha256": "4637a60291a2995512a5e4d78c7bfc679d83bab9d37e52c78e7d6280950f2521"
+  },
+  "/js/pages/contact.js": {
+    "v": "1",
+    "sha256": "7436b029ba5d309b9e9540cad205452f5d9dabf9aa918ea5c45ec6e6d26cdef0"
+  },
+  "/js/pages/dashboard.js": {
+    "v": "2",
+    "sha256": "1bf05bca29852e7e2029f7d37473ad53a4400778253b898cae44c4e0a766acee"
+  },
+  "/js/pages/home.js": {
+    "v": "4",
+    "sha256": "e7e1caed3bfae75bbc1b62473c013a28494e8268cc77b5e834f0bb5548099767"
+  },
+  "/js/pages/join-team.js": {
+    "v": "1",
+    "sha256": "0bc3be793ac24a470ed181a3e3c765ea536cba4f8513ad164d765cb732cbde22"
+  },
+  "/js/pages/login.js": {
+    "v": "2",
+    "sha256": "6526318829002e1df1e39165657e0144dd67ff6e02f4d127b323da7a21f97ec2"
+  },
+  "/js/pages/register.js": {
+    "v": "1",
+    "sha256": "69cfca60a55e2b3bc9ed1ca05d9379a8f5559feae3d138b3556f3b0e24f5dadc"
+  },
+  "/js/tools/compressor.js": {
+    "v": "3",
+    "sha256": "3a53171b28764959debfea913a8b389305604e16c5bfad6b22fb092ff64f4935"
+  },
+  "/js/tools/converter.js": {
+    "v": "4",
+    "sha256": "25b6b2dd8eb25a2d3be8526617634def46420a1d2b335e781ee774531ec5c9e8"
+  },
+  "/js/tools/imageResizer.js": {
+    "v": "2",
+    "sha256": "05fa8d655182361273a9ef7d1fb90fae26a6199d06217e325796803f52f82946"
+  },
+  "/js/tools/merger.js": {
+    "v": "2",
+    "sha256": "b7c3aeabb93f9fe38916eddf5e9ba77b77b4b89fbbd2f085e873ce8d3ab0d0b5"
+  },
+  "/js/tools/organizePdf.js": {
+    "v": "2",
+    "sha256": "b319e049afd7450206f72d18f89cd63987e16e40674331914353fb4f9e53af00"
+  },
+  "/js/tools/pageNumbers.js": {
+    "v": "2",
+    "sha256": "5b9a6105400bebc0b318d03e9a9e4323df3eea69cb230f2ef37cca54d6604955"
+  },
+  "/js/tools/pdfCompressor.js": {
+    "v": "2",
+    "sha256": "341bd42ecc16a7198ecada517d5280850a8c65181a9e47b74092ec7491c8f0a8"
+  },
+  "/js/tools/pdfToImages.mjs": {
+    "v": "2",
+    "sha256": "45c812d7228489f8040bd9a0ca862a6927491b6ceb823f3a02beab71deeab056"
+  },
+  "/js/tools/pdfToWord.js": {
+    "v": "2",
+    "sha256": "a9907cf49e63ccfbf078028275d8f514a3101c87092a1b9f55cc2d42b36938ed"
+  },
+  "/js/tools/rotatePdf.js": {
+    "v": "2",
+    "sha256": "a6334314ec3a47fc4cc2322adfb51910de3ebeec96dab0ae9acf3889b928c4ac"
+  },
+  "/js/tools/splitter.js": {
+    "v": "2",
+    "sha256": "97081da74e4fc6767e235c4ce35bcb55ea311f6273c89d408d08304ade986390"
+  },
+  "/js/tools/watermark.js": {
+    "v": "2",
+    "sha256": "b39c12a57377caf2cfc74aa8b74dcfe6c11c9f296f72ff9cf3a366b76f268707"
+  },
+  "/js/tools/wordToPdf.js": {
+    "v": "2",
+    "sha256": "2f068d1381fffdb6fd5c7262b9d1a3f34b63bfddd22076540c16888d48ac94fe"
+  },
+  "/vendor/pdf-lib/pdf-lib.min.js": {
+    "v": "1.17.1",
+    "sha256": "0f9a5cad07941f0826586c94e089d89b918c46e5c17cf2d5a3c6f666e3bc694f"
+  }
+}

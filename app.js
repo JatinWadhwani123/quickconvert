@@ -21,6 +21,8 @@ const pageRoutes = require("./routes/pageRoutes");
 const toolRoutes = require("./routes/toolRoutes");
 
 const PUBLIC_DIR = path.join(__dirname, "public");
+// Asset types that pages request with ?v=… (see staticOptions below).
+const VERSIONED_ASSET = /\.(?:js|mjs|css|png|jpe?g|webp|svg|ico|woff2?)$/i;
 const PDFJS_DIR = path.dirname(require.resolve("pdfjs-dist/package.json"));
 
 function createApp({ logger } = {}) {
@@ -46,11 +48,17 @@ function createApp({ logger } = {}) {
 
   // Static assets are served before the global rate limiter so one page view
   // (HTML + CSS + JS + images) does not burn through a shared NAT's budget.
-  // Asset names are not fingerprinted, so keep the cache short and revalidate.
+  // Unversioned assets: a short cache, then revalidate. A versioned request (?v=…) gets a
+  // year, immutable: its URL changes whenever the file does (test/assetPins.test.js fails
+  // if a versioned file changes without a new ?v=). Production only, so a local preview
+  // never holds on to a file being edited.
   const staticOptions = {
     etag: true,
     maxAge: env.isProduction ? "1h" : 0,
     setHeaders(res, filePath) {
+      if (env.isProduction && VERSIONED_ASSET.test(filePath) && typeof res.req?.query?.v === "string" && res.req.query.v) {
+        res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+      }
       if (filePath.endsWith(".html")) {
         res.setHeader("Cache-Control", filePath.endsWith("auth-success.html") ? "no-store" : "public, max-age=300");
       }
