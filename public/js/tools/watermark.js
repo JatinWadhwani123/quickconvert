@@ -1,5 +1,6 @@
 // Add Watermark (Phase 4 Stage 4.4d): a text watermark on PDF pages, in the browser, with a
 // self-hosted pdf-lib (/vendor/pdf-lib/pdf-lib.min.js). The PDF is never uploaded.
+// pdf-lib is loaded on demand by /js/core/pdfLibLoader.js (Stage 5.5).
 // The text is real text in Helvetica (a PDF standard font: no font file is downloaded), so only
 // characters Helvetica can encode are accepted; anything else is refused before processing.
 // It is appended to each chosen page's content (not an annotation): /Rotate, size, boxes and the
@@ -138,8 +139,8 @@
 
   /* --------------------------------------------------------------- page UI */
   const form = document.getElementById("convertForm");
-  if (!form || !window.QCTools || !window.PDFLib) return;
-  const { PDFDocument, StandardFonts } = window.PDFLib;
+  if (!form || !window.QCTools || !window.QCPdfLib) return;
+  let PDFDocument, StandardFonts; // set from pdf-lib once it is loaded
   const MAX_PAGES = 300;
   const $ = id => document.getElementById(id);
   const pagesMode = $("watermarkPages");
@@ -154,10 +155,21 @@
   let loading = 0;
   let busy = false;
 
-  PDFDocument.create().then(d => d.embedFont(StandardFonts.Helvetica)).then(font => {
-    canEncode = ch => { try { font.encodeText(ch); return true; } catch { return false; } };
-    updatePreview();
-  });
+  // pdf-lib, then Helvetica's character check. Before that, the preview accepts printable
+  // ASCII (all of it is in Helvetica) and says "Getting ready…" for anything else.
+  let fontReady = null;
+  function prepare(lib) {
+    ({ PDFDocument, StandardFonts } = lib);
+    fontReady ??= PDFDocument.create().then(d => d.embedFont(StandardFonts.Helvetica)).then(font => {
+      canEncode = ch => { try { font.encodeText(ch); return true; } catch { return false; } };
+      updatePreview();
+    });
+    return fontReady;
+  }
+  async function pdfLib() { await prepare(await QCPdfLib.ready(form, QCTools.show)); }
+  // Quietly (no "Preparing…"): typing in the text field, or text the preview can't check yet.
+  const warmFont = () => { QCPdfLib.load().then(prepare).catch(() => {}); };
+  $("watermarkText")?.addEventListener("focus", warmFont, { once: true });
 
   async function load(file) {
     // The ignoreEncryption option is never set, so an encrypted PDF is refused, never rewritten.
@@ -174,8 +186,8 @@
 
   // The settings as addWatermark() takes them. Throws an Error with a message for the user.
   function settings(count) {
-    if (!canEncode) throw new Error("Getting ready…");
-    const text = checkText($("watermarkText").value, canEncode);
+    if (!canEncode && /[^ -~]/.test($("watermarkText").value.trim())) { warmFont(); throw new Error("Getting ready…"); }
+    const text = checkText($("watermarkText").value, canEncode || (ch => ch >= " " && ch <= "~"));
     const ranges = pagesMode.value === "range" ? parseRanges($("pageRange").value) : null;
     const options = { text, ranges, opacity: $("opacity").value, size: $("watermarkSize").value, angle: $("angle").value, position: $("position").value, color: $("color").value };
     return { options, pages: count ? plan(count, ranges) : null };
@@ -203,8 +215,10 @@
     pageCount = 0;
     loadError = null;
     updatePreview();
-    QCTools.show(form, "Reading the PDF…");
     try {
+      await pdfLib();
+      if (token !== loading) return;
+      QCTools.show(form, "Reading the PDF…");
       const doc = await load(file);
       const count = doc.getPageCount();
       if (count > MAX_PAGES) {
@@ -218,6 +232,7 @@
       QCTools.show(form, count === 1 ? "1 page found." : `${count} pages found.`);
     } catch (err) {
       if (token !== loading) return;
+      if (err.pdfLib) return QCTools.show(form, err.message, "error"); // not the file's fault: tried again on submit
       loadError = err.message;
       updatePreview();
       QCTools.show(form, err.message, "error");
@@ -229,6 +244,7 @@
     multiple: false,
     onFiles: files => { selected = files[0] || null; showSelection(); if (selected) read(selected); }
   });
+  QCPdfLib.warm(form);
   const outcome = QCTools.resultUI(form, { onStartOver: () => clear() });
   function clear() {
     selected = null;
@@ -253,6 +269,7 @@
     QCTools.clearFailure(form);
     if (!selected) return QCTools.show(form, "Choose a PDF first.", "error");
     if (loadError) return QCTools.show(form, loadError, "error");
+    if (!pageCount && !QCPdfLib.isReady()) return read(selected); // pdf-lib failed to load: try again
     if (!pageCount) return QCTools.show(form, "The PDF is still being read. Try again in a moment.", "error");
     let chosen;
     try { chosen = settings(pageCount); } catch (err) { return QCTools.show(form, err.message, "error"); }
@@ -267,7 +284,7 @@
     try {
       const doc = await load(selected);
       if (doc.getPageCount() !== pageCount) throw new Error("The file changed after it was chosen. Choose it again.");
-      const pages = await addWatermark(window.PDFLib, doc, chosen.options);
+      const pages = await addWatermark(await QCPdfLib.load(), doc, chosen.options);
       progress.upload(0.8, "Saving the PDF…");
       QCTools.show(form, "Saving the PDF…");
       const bytes = await doc.save({ updateFieldAppearances: false });

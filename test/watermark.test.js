@@ -262,7 +262,7 @@ describe("Add Watermark (Stage 4.4d)", { timeout: 300_000 }, () => {
       assert.doesNotMatch(script, /\bfetch\(|XMLHttpRequest|sendBeacon|\burl:\s*"|QCTools\.init\(/);
       assert.doesNotMatch(script, /ignoreEncryption\s*:/);
       assert.doesNotMatch(script, /setRotation|setCropBox|setMediaBox|setSize|removePage|insertPage|addAnnot|createTextField/, "it never changes a page's rotation, boxes or order, and adds no annotation");
-      assert.match(html, /<script src="\/vendor\/pdf-lib\/pdf-lib\.min\.js\?v=1\.17\.1"><\/script>\s*<script src="\/js\/tools\/watermark\.js\?v=1"><\/script>/);
+      assert.match(html, /<script src="\/js\/core\/pdfLibLoader\.js\?v=1"><\/script>\s*<script src="\/js\/tools\/watermark\.js\?v=2"><\/script>/);
     });
   });
 
@@ -309,7 +309,7 @@ describe("Add Watermark (Stage 4.4d)", { timeout: 300_000 }, () => {
       await browser.send("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: width < 1024 });
       await browser.navigate(base + route);
       await browser.waitFor("document.readyState === 'complete' && !!document.getElementById('siteHeader')");
-      if (route === "/add-watermark") await browser.waitFor("!!window.QCTools && !!window.PDFLib && /^Preview:/.test(document.getElementById('watermarkPreview').textContent)");
+      if (route === "/add-watermark") await browser.waitFor("!!window.QCTools && !!window.QCPdfLib && /^Preview:/.test(document.getElementById('watermarkPreview').textContent)");
       await sleep(150);
     }
     const status = () => browser.evaluate(`(() => { const el = document.querySelector(".qc-tool-status"); return el && !el.hidden ? { kind: el.dataset.kind || "", text: el.textContent.trim() } : null; })()`);
@@ -348,7 +348,10 @@ describe("Add Watermark (Stage 4.4d)", { timeout: 300_000 }, () => {
       await open();
       assert.equal(await preview(), "Preview: “CONFIDENTIAL”, 30% opacity, diagonal, gray, on every page.");
       await set("watermarkText", "Ωmega Ω\t");
-      assert.equal(await preview(), "These characters can't be used: Ω. Use Latin letters, digits and common punctuation.");
+      // Stage 5.5: pdf-lib loads on demand, so text Helvetica must check may first show "Getting ready…".
+      const refusal = "These characters can't be used: Ω. Use Latin letters, digits and common punctuation.";
+      await browser.waitFor(`document.getElementById("watermarkPreview").textContent === ${JSON.stringify(refusal)}`, 15_000, "refusal after pdf-lib loads");
+      assert.equal(await preview(), refusal);
       await set("watermarkText", "A\tB 😀");
       assert.equal(await preview(), "These characters can't be used: tab, 😀. Use Latin letters, digits and common punctuation.");
       await set("watermarkText", "DRAFT");

@@ -1,13 +1,17 @@
 // Organize PDF (Phase 4 Stage 4.4b): reorder and delete pages in the browser with a
 // self-hosted pdf-lib (/vendor/pdf-lib/pdf-lib.min.js). The PDF is never uploaded.
+// pdf-lib is loaded on demand by /js/core/pdfLibLoader.js (Stage 5.5).
 // The output is the original document with its page list rebuilt, so the title, author,
 // bookmarks, links and form fields of the pages that are kept stay. Everything that
 // pointed to a deleted page is removed, and only objects still in use are written, so a
 // deleted page's content is not left inside the file.
 (() => {
   const form = document.getElementById("convertForm");
-  if (!form || !window.QCTools || !window.PDFLib) return;
-  const { PDFDocument, PDFName, PDFDict, PDFArray, PDFRef, PDFNull } = window.PDFLib;
+  if (!form || !window.QCTools || !window.QCPdfLib) return;
+  let PDFDocument, PDFName, PDFDict, PDFArray, PDFRef, PDFNull; // set from pdf-lib once it is loaded
+  async function pdfLib() {
+    ({ PDFDocument, PDFName, PDFDict, PDFArray, PDFRef, PDFNull } = await QCPdfLib.ready(form, QCTools.show));
+  }
 
   // The same memory-safety approach as PDF to JPG/PNG and Rotate PDF: a page cap.
   const MAX_PAGES = 300;
@@ -53,8 +57,10 @@
     order = [];
     loadError = null;
     renderAll();
-    QCTools.show(form, "Reading the pages…");
     try {
+      await pdfLib();
+      if (token !== loading) return;
+      QCTools.show(form, "Reading the pages…");
       const doc = await load(file);
       const count = doc.getPageCount();
       if (count > MAX_PAGES) throw new Error(`This PDF has ${count} pages. Organize up to ${MAX_PAGES} pages at a time (use Split PDF first).`);
@@ -68,6 +74,7 @@
       QCTools.show(form, count === 1 ? "1 page found." : `${count} pages found. Move or delete pages, then select Organize PDF.`);
     } catch (err) {
       if (token !== loading) return;
+      if (err.pdfLib) return QCTools.show(form, err.message, "error"); // not the file's fault: tried again on submit
       loadError = err.message;
       renderAll();
       QCTools.show(form, err.message, "error");
@@ -209,6 +216,7 @@
     multiple: false,
     onFiles: files => { selected = files[0] || null; showSelection(); if (selected) read(selected); }
   });
+  QCPdfLib.warm(form);
   const outcome = QCTools.resultUI(form, {
     onStartOver: () => clear()
   });
@@ -348,6 +356,7 @@
     QCTools.clearFailure(form);
     if (!selected) return QCTools.show(form, "Choose a PDF first.", "error");
     if (loadError) return QCTools.show(form, loadError, "error");
+    if (!pages.length && !QCPdfLib.isReady()) return read(selected); // pdf-lib failed to load: try again
     if (!pages.length) return QCTools.show(form, "The pages are still being read. Try again in a moment.", "error");
     if (!changed()) return QCTools.show(form, "No changes yet. Move or delete pages first.", "error");
 

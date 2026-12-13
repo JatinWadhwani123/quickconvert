@@ -176,7 +176,7 @@ describe("Organize PDF (Stage 4.4b)", { timeout: 300_000 }, () => {
       assert.doesNotMatch(script, /\bfetch\(|XMLHttpRequest|sendBeacon|\burl:\s*"|QCTools\.init\(/, "sends nothing to a server");
       assert.doesNotMatch(script, /ignoreEncryption\s*:/);
       assert.doesNotMatch(script, /copyPages/, "builds the output from the original document (keeps more)");
-      assert.match(html, /<script src="\/vendor\/pdf-lib\/pdf-lib\.min\.js\?v=1\.17\.1"><\/script>\s*<script src="\/js\/tools\/organizePdf\.js\?v=1"><\/script>/);
+      assert.match(html, /<script src="\/js\/core\/pdfLibLoader\.js\?v=1"><\/script>\s*<script src="\/js\/tools\/organizePdf\.js\?v=2"><\/script>/);
     });
   });
 
@@ -211,7 +211,7 @@ describe("Organize PDF (Stage 4.4b)", { timeout: 300_000 }, () => {
     async function open(width = 1280) {
       await browser.send("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: width < 1024 });
       await browser.navigate(`${base}/organize-pdf`);
-      await browser.waitFor("document.readyState === 'complete' && !!window.QCTools && !!window.PDFLib && !!document.getElementById('fileInput')");
+      await browser.waitFor("document.readyState === 'complete' && !!window.QCTools && !!window.QCPdfLib && !!document.getElementById('fileInput')");
       await sleep(150);
     }
     const status = () => browser.evaluate(`(() => { const el = document.querySelector(".qc-tool-status"); return el && !el.hidden ? { kind: el.dataset.kind || "", text: el.textContent.trim() } : null; })()`);

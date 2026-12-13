@@ -182,7 +182,7 @@ describe("Add Page Numbers (Stage 4.4c)", { timeout: 300_000 }, () => {
       assert.doesNotMatch(script, /\bfetch\(|XMLHttpRequest|sendBeacon|\burl:\s*"|QCTools\.init\(/);
       assert.doesNotMatch(script, /ignoreEncryption\s*:/);
       assert.doesNotMatch(script, /setRotation|setCropBox|setMediaBox|setSize|removePage|insertPage/, "the script never changes a page's rotation, boxes or order");
-      assert.match(html, /<script src="\/vendor\/pdf-lib\/pdf-lib\.min\.js\?v=1\.17\.1"><\/script>\s*<script src="\/js\/tools\/pageNumbers\.js\?v=1"><\/script>/);
+      assert.match(html, /<script src="\/js\/core\/pdfLibLoader\.js\?v=1"><\/script>\s*<script src="\/js\/tools\/pageNumbers\.js\?v=2"><\/script>/);
     });
   });
 
@@ -231,7 +231,7 @@ describe("Add Page Numbers (Stage 4.4c)", { timeout: 300_000 }, () => {
       await browser.send("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: width < 1024 });
       await browser.navigate(base + route);
       await browser.waitFor("document.readyState === 'complete' && !!document.getElementById('siteHeader')");
-      if (route === "/add-page-numbers") await browser.waitFor("!!window.QCTools && !!window.PDFLib && !!document.getElementById('numberPreview').textContent");
+      if (route === "/add-page-numbers") await browser.waitFor("!!window.QCTools && !!window.QCPdfLib && !!document.getElementById('numberPreview').textContent");
       await sleep(150);
     }
     const status = () => browser.evaluate(`(() => { const el = document.querySelector(".qc-tool-status"); return el && !el.hidden ? { kind: el.dataset.kind || "", text: el.textContent.trim() } : null; })()`);

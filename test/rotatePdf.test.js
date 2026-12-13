@@ -139,7 +139,7 @@ describe("Rotate PDF (Stage 4.4a)", { timeout: 300_000 }, () => {
       const script = fs.readFileSync(path.join(PUBLIC, "js", "tools", "rotatePdf.js"), "utf8");
       assert.doesNotMatch(script, /\bfetch\(|XMLHttpRequest|sendBeacon|\burl:\s*"|QCTools\.init\(/, "rotatePdf.js sends nothing to a server");
       assert.doesNotMatch(script, /ignoreEncryption\s*:/, "encrypted PDFs are never loaded (the option is never set)");
-      assert.match(html, /<script src="\/vendor\/pdf-lib\/pdf-lib\.min\.js\?v=1\.17\.1"><\/script>\s*<script src="\/js\/tools\/rotatePdf\.js\?v=1"><\/script>/);
+      assert.match(html, /<script src="\/js\/core\/pdfLibLoader\.js\?v=1"><\/script>\s*<script src="\/js\/tools\/rotatePdf\.js\?v=2"><\/script>/);
     });
 
     it("serves the same pdf-lib build as node_modules, with its licence, at the package.json version; no CDN", async () => {
@@ -194,7 +194,7 @@ describe("Rotate PDF (Stage 4.4a)", { timeout: 300_000 }, () => {
     async function open(width = 1280) {
       await browser.send("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: width < 1024 });
       await browser.navigate(`${base}/rotate-pdf`);
-      await browser.waitFor("document.readyState === 'complete' && !!window.QCTools && !!window.PDFLib && !!document.getElementById('fileInput')");
+      await browser.waitFor("document.readyState === 'complete' && !!window.QCTools && !!window.QCPdfLib && !!document.getElementById('fileInput')");
       await sleep(150);
     }
     async function choose(name) {
