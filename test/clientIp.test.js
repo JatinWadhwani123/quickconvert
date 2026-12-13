@@ -7,6 +7,9 @@ process.env.QC_TEST_RATE_LIMITS = "1";
 const express = require("express");
 const { clientIp, isCloudflare } = require("../utils/clientIp");
 const { createLimiter } = require("../middleware/rateLimiters");
+const env = require("../config/env");
+const fs = require("fs");
+const path = require("path");
 
 const fakeReq = (ip, headers = {}) => ({ ip, get: name => headers[name.toLowerCase()] });
 
@@ -33,13 +36,13 @@ describe("clientIp", () => {
   });
 });
 
-describe("rate limiter keying (real express-rate-limit, trust proxy 1)", () => {
+describe("rate limiter keying (real express-rate-limit, the configured trust proxy)", () => {
   let server;
   let base;
 
   before(async () => {
     const app = express();
-    app.set("trust proxy", 1);
+    app.set("trust proxy", env.trustProxy);
     app.get("/limited", createLimiter({ windowMs: 60_000, max: 2, message: "slow" }), (req, res) => res.json({ ok: true }));
     await new Promise(resolve => { server = app.listen(0, "127.0.0.1", resolve); });
     base = `http://127.0.0.1:${server.address().port}`;
@@ -69,5 +72,112 @@ describe("rate limiter keying (real express-rate-limit, trust proxy 1)", () => {
     assert.equal(await hit("2606:4700::1", "2001:db8:aa00::1"), 200);
     assert.equal(await hit("2606:4700::1", "2001:db8:aa00::2"), 200);
     assert.equal(await hit("2606:4700::1", "2001:db8:aa00:ff::3"), 429);
+  });
+});
+
+// Stage 5.2b: the chain measured live on 2026-12-13 (addresses replaced by examples).
+// visitor → Cloudflare edge (172.68.x) → Render load balancer (10.27.x) → local proxy
+// (loopback, the test's own socket) → app. Cloudflare overwrites CF-Connecting-IP and
+// True-Client-IP, drops X-Real-IP, and keeps a forged X-Forwarded-For entry in front.
+describe("Render's real proxy chain", () => {
+  const EDGE = "172.68.10.20";
+  const RENDER_LB = "10.27.30.40";
+
+  function serve(trust) {
+    const app = express();
+    app.set("trust proxy", trust);
+    const limiter = createLimiter({ windowMs: 60_000, max: 2, message: "slow" });
+    app.get("/limited", limiter, (req, res) => res.json({ ip: req.ip, client: clientIp(req) }));
+    return new Promise(resolve => {
+      const server = app.listen(0, "127.0.0.1", () => resolve({ server, base: `http://127.0.0.1:${server.address().port}` }));
+    });
+  }
+  // What arrives at the app for a visitor, plus anything the visitor forged.
+  const viaRender = (base, visitor, { forgedXff, forgedHeaders = {}, edge = EDGE } = {}) =>
+    fetch(`${base}/limited`, { headers: {
+      ...forgedHeaders,
+      "X-Forwarded-For": [forgedXff, visitor, edge, RENDER_LB].filter(Boolean).join(", "),
+      "CF-Connecting-IP": visitor, "True-Client-IP": visitor
+    } });
+
+  let current;
+  before(async () => { current = await serve(env.trustProxy); });
+  after(() => new Promise(resolve => current.server.close(resolve)));
+
+  it("defaults to trusting only the loopback and private hops", () => {
+    const source = fs.readFileSync(path.join(__dirname, "..", "config", "env.js"), "utf8");
+    assert.match(source, /TRUST_PROXY: z\.string\(\)\.default\("loopback, uniquelocal"\)/);
+    if (process.env.TRUST_PROXY === undefined) assert.equal(env.trustProxy, "loopback, uniquelocal");
+  });
+
+  it("before the fix (trust proxy 1) every visitor shared Render's internal address", async () => {
+    const old = await serve(1);
+    try {
+      const a = await (await viaRender(old.base, "203.0.113.11")).json();
+      const b = await (await viaRender(old.base, "203.0.113.12")).json();
+      assert.equal(a.client, RENDER_LB);
+      assert.equal(b.client, RENDER_LB);
+    } finally {
+      await new Promise(resolve => old.server.close(resolve));
+    }
+  });
+
+  it("now sees the Cloudflare edge as the peer and the visitor as the client", async () => {
+    const body = await (await viaRender(current.base, "203.0.113.21")).json();
+    assert.deepEqual(body, { ip: EDGE, client: "203.0.113.21" });
+  });
+
+  it("counts each visitor separately, and the same visitor across edges together", async () => {
+    const s = v => viaRender(current.base, v).then(r => r.status);
+    assert.deepEqual([await s("203.0.113.31"), await s("203.0.113.31"), await s("203.0.113.31")], [200, 200, 429]);
+    assert.equal(await s("203.0.113.32"), 200);
+    assert.equal((await viaRender(current.base, "203.0.113.31", { edge: "104.16.9.9" })).status, 429);
+  });
+
+  it("ignores forged X-Forwarded-For entries, True-Client-IP and X-Real-IP", async () => {
+    const statuses = [];
+    for (let i = 0; i < 4; i += 1) {
+      const res = await viaRender(current.base, "203.0.113.41", {
+        forgedXff: `198.51.100.${i}`,
+        forgedHeaders: { "X-Real-IP": `198.51.100.${50 + i}` }
+      });
+      statuses.push(res.status);
+      if (i === 0) assert.equal((await res.json()).client, "203.0.113.41");
+    }
+    assert.deepEqual(statuses, [200, 200, 429, 429]);
+  });
+
+  it("ignores CF-Connecting-IP when the nearest public hop is not Cloudflare", async () => {
+    const statuses = [];
+    for (let i = 0; i < 4; i += 1) {
+      const res = await fetch(`${current.base}/limited`, { headers: {
+        "X-Forwarded-For": `198.51.100.99, ${RENDER_LB}`, "CF-Connecting-IP": `203.0.113.${60 + i}`, "True-Client-IP": `203.0.113.${70 + i}`
+      } });
+      statuses.push(res.status);
+      if (i === 0) assert.equal((await res.json()).client, "198.51.100.99");
+    }
+    assert.deepEqual(statuses, [200, 200, 429, 429]);
+  });
+
+  it("groups IPv6 visitors by /56 through the real chain", async () => {
+    const s = v => viaRender(current.base, v, { edge: "2606:4700::10" }).then(r => r.status);
+    assert.equal(await s("2001:db8:bb00::1"), 200);
+    assert.equal(await s("2001:db8:bb00::2"), 200);
+    assert.equal(await s("2001:db8:bb00:ff::3"), 429);
+    assert.equal(await s("2001:db8:cc00::1"), 200);
+  });
+});
+
+describe("rate limit values and windows are unchanged", () => {
+  it("global 600/15 min, auth 30/15 min, reset 20/15 min, upload 60/15 min, contact 10/hour", () => {
+    const source = fs.readFileSync(path.join(__dirname, "..", "middleware", "rateLimiters.js"), "utf8").replace(/\r\n/g, "\n");
+    const limits = [...source.matchAll(/const (\w+) = createLimiter\(\{\n\s+windowMs: ([^,]+),\n\s+max: (\d+),/g)].map(m => [m[1], m[2], Number(m[3])]);
+    assert.deepEqual(limits, [
+      ["globalLimiter", "15 * 60 * 1000", 600],
+      ["authLimiter", "15 * 60 * 1000", 30],
+      ["resetLimiter", "15 * 60 * 1000", 20],
+      ["uploadLimiter", "15 * 60 * 1000", 60],
+      ["contactLimiter", "60 * 60 * 1000", 10]
+    ]);
   });
 });

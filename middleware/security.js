@@ -40,8 +40,7 @@ function applySecurityMiddleware(app, { logger } = {}) {
     app.use(pinoHttp({
       ...(logger ? { logger } : {}),
       redact: ["req.headers.authorization", "req.headers.cookie"],
-      // The temporary /api/_ipcheck diagnostic (Stage 5.2b) is never logged.
-      autoLogging: { ignore: req => (req.method === "GET" && STATIC_ASSET.test(stripQuery(req.url))) || stripQuery(req.url) === "/api/_ipcheck" },
+      autoLogging: { ignore: req => req.method === "GET" && STATIC_ASSET.test(stripQuery(req.url)) },
       serializers: {
         req: req => ({ id: req.id, method: req.method, url: stripQuery(req.url), remoteAddress: req.remoteAddress }),
         res: res => ({ statusCode: res.statusCode })

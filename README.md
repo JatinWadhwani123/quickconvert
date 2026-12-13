@@ -101,14 +101,18 @@ QC_TEST_MONGO_URI=mongodb://127.0.0.1:27017/quickconvert_test npm test
 
 ### Client IP behind Cloudflare
 
-Keep `TRUST_PROXY=1`. Render's proxy then gives `req.ip` = the address that
-connected to Render, which is a Cloudflare edge server when the site is proxied.
+Use `TRUST_PROXY=loopback, uniquelocal` (the default). On Render a request passes
+Cloudflare's edge, Render's load balancer (a private 10.x address) and a local proxy
+(loopback); trusting only the loopback and private hops makes `req.ip` the Cloudflare
+edge server. With `TRUST_PROXY=1`, `req.ip` was Render's internal address, shared by
+every visitor (measured 2026-12-13).
 Rate limits use `CF-Connecting-IP` instead, **only** when that peer is inside
 Cloudflare's published ranges (`utils/clientIp.js`), so a client calling the
 `*.onrender.com` origin directly cannot forge it. If Cloudflare publishes new
 ranges, update the list or set `CLOUDFLARE_IP_RANGES`. To verify in production:
 temporarily log `req.ip` and `clientIp(req)` for one request and check the second
-matches your own public IP.
+matches your own public IP. Re-check after any change in front of Render (for example
+your own Cloudflare zone), because it adds a hop.
 
 ### Google sign-in
 

@@ -19,7 +19,6 @@ const contactRoutes = require("./routes/contact");
 const teamRoutes = require("./routes/team");
 const pageRoutes = require("./routes/pageRoutes");
 const toolRoutes = require("./routes/toolRoutes");
-const { ipcheck } = require("./routes/ipcheck");
 
 const PUBLIC_DIR = path.join(__dirname, "public");
 const PDFJS_DIR = path.dirname(require.resolve("pdfjs-dist/package.json"));
@@ -65,7 +64,6 @@ function createApp({ logger } = {}) {
   app.use(express.static(PUBLIC_DIR, staticOptions));
 
   app.use(globalLimiter);
-  app.use(ipcheck({ enabled: env.IPCHECK_ENABLED })); // TEMPORARY (Stage 5.2b)
   app.use(express.json({ limit: "100kb" }));
   app.use(express.urlencoded({ extended: false, limit: "100kb" }));
   app.use(passport.initialize());
