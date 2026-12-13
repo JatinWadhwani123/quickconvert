@@ -160,7 +160,7 @@ describe("Homepage quick convert: limits, large photos and Cancel (Stage 4.8)", 
     assert.equal(s.text, "Click or drop more images to convert again.");
   });
 
-  it("Cancel: stops the job once (even on a double click), says Cancelled, returns focus, and the next conversion works", async () => {
+  it("Cancel: stops the job once (even on a double click), says Canceled, returns focus, and the next conversion works", async () => {
     holdJobs();
     await open();
     const abortsBefore = aborts;
@@ -177,7 +177,7 @@ describe("Homepage quick convert: limits, large photos and Cancel (Stage 4.8)", 
       return { id: c.id, visible: c.matches(":focus-visible") && (st.outlineStyle !== "none" && parseFloat(st.outlineWidth) > 0 || st.boxShadow !== "none") }; })()`);
     assert.deepEqual(ring, { id: "quickUploadCancel", visible: true }, "Tab reaches Cancel, with a visible focus ring");
     await browser.evaluate(`(() => { const c = document.getElementById("quickUploadCancel"); c.click(); c.click(); return true; })()`);
-    await browser.waitFor(`document.getElementById("quickUploadTitle").textContent === "Cancelled"`, 10_000, "cancelled");
+    await browser.waitFor(`document.getElementById("quickUploadTitle").textContent === "Canceled"`, 10_000, "cancelled");
     await sleep(500);
     s = await state();
     assert.equal(s.text, "Nothing was converted. Click or drop images to try again.");
@@ -207,7 +207,7 @@ describe("Homepage quick convert: limits, large photos and Cancel (Stage 4.8)", 
       assert.ok(m.inside, "Cancel sits inside the upload card");
       assert.ok(m.height >= 44, `touch target ${m.height}px`);
       await browser.evaluate(`document.getElementById("quickUploadCancel").click(), true`);
-      await browser.waitFor(`document.getElementById("quickUploadTitle").textContent === "Cancelled"`, 10_000);
+      await browser.waitFor(`document.getElementById("quickUploadTitle").textContent === "Canceled"`, 10_000);
     });
   }
 });

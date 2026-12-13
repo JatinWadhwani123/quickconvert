@@ -4,6 +4,7 @@ const path = require("path");
 
 const env = require("./config/env");
 const applySecurityMiddleware = require("./middleware/security");
+const { canonicalHost } = require("./middleware/canonicalHost");
 const { globalLimiter, resetLimiter, contactLimiter } = require("./middleware/rateLimiters");
 const { notFoundHandler, errorHandler } = require("./middleware/errorHandler");
 const requireDb = require("./middleware/requireDb");
@@ -26,6 +27,7 @@ function createApp({ logger } = {}) {
   const app = express();
 
   applySecurityMiddleware(app, { logger });
+  app.use(canonicalHost({ enabled: env.isProduction && env.CANONICAL_REDIRECT }));
 
   // Health checks first: not rate limited, no body parsing.
   app.get("/health", (req, res) => res.json({ ok: true }));

@@ -3,7 +3,7 @@
 //   (file count and total size at submit; per-file size is covered in
 //   uploadInterface.test.js), with the same boundary as the server;
 // - Cancel stops an upload (throttled connection) or a job waiting on the server,
-//   announces "Cancelled" in the status line, returns focus to the file input, and
+//   announces "Canceled" in the status line, returns focus to the file input, and
 //   leaves the page usable; a double click sends one abort;
 // - the Cancel button is a real, keyboard-reachable button with a visible focus ring;
 // - the progress area with Cancel does not overflow at 360 px and 1280 px.
@@ -170,11 +170,11 @@ describe("upload limits and Cancel on the tool pages (Stage 4.2)", { skip, timeo
       await browser.waitFor(`document.querySelector(".qc-tool-status").textContent.trim() === "Uploading…"`, 10_000, "uploading");
       // Two clicks in the same moment: one abort, no stuck state.
       await browser.evaluate(`(() => { const b = document.querySelector(".qc-cancel"); b.click(); b.click(); return true; })()`);
-      await browser.waitFor(`document.querySelector(".qc-tool-status").textContent.trim().startsWith("Cancelled")`, 10_000, "cancelled");
+      await browser.waitFor(`document.querySelector(".qc-tool-status").textContent.trim().startsWith("Canceled")`, 10_000, "cancelled");
     } finally {
       await browser.send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
     }
-    assert.deepEqual(await status(), { kind: "info", text: "Cancelled. Your files are still selected." });
+    assert.deepEqual(await status(), { kind: "info", text: "Canceled. Your files are still selected." });
     const live = await browser.evaluate(`(() => { const el = document.querySelector(".qc-tool-status"); return [el.getAttribute("role"), el.getAttribute("aria-live")]; })()`);
     assert.deepEqual(live, ["status", "polite"], "announced through the existing live region");
     assert.deepEqual(await pageState(), { progressHidden: true, cancelHidden: true, submitEnabled: true, fileStatus: ["Ready"], focus: "fileInput" });
@@ -205,7 +205,7 @@ describe("upload limits and Cancel on the tool pages (Stage 4.2)", { skip, timeo
         await browser.waitFor(`document.querySelector(".qc-tool-status").textContent.trim() === "Uploading…"`, 10_000, "uploading");
         await sleep(500); // part of the file is on its way
         await browser.evaluate(`document.querySelector(".qc-cancel").click(), true`);
-        await browser.waitFor(`document.querySelector(".qc-tool-status").textContent.trim().startsWith("Cancelled")`, 10_000, "cancelled");
+        await browser.waitFor(`document.querySelector(".qc-tool-status").textContent.trim().startsWith("Canceled")`, 10_000, "cancelled");
       } finally {
         await browser.send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
       }
@@ -246,8 +246,8 @@ describe("upload limits and Cancel on the tool pages (Stage 4.2)", { skip, timeo
       assert.ok(ring.focusVisible && ring.style !== "none" && ring.width > 0, `visible focus ring: ${JSON.stringify(ring)}`);
 
       await key("Enter", "Enter", 13);
-      await browser.waitFor(`document.querySelector(".qc-tool-status").textContent.trim().startsWith("Cancelled")`, 10_000, "cancelled");
-      assert.deepEqual(await status(), { kind: "info", text: "Cancelled. Your files are still selected." });
+      await browser.waitFor(`document.querySelector(".qc-tool-status").textContent.trim().startsWith("Canceled")`, 10_000, "cancelled");
+      assert.deepEqual(await status(), { kind: "info", text: "Canceled. Your files are still selected." });
       assert.deepEqual(await pageState(), { progressHidden: true, cancelHidden: true, submitEnabled: true, fileStatus: ["Ready"], focus: "fileInput" });
       for (let i = 0; i < 30 && aborts === 0; i += 1) await sleep(100);
       assert.equal(aborts, 1, "the server aborted the job exactly once");
@@ -287,7 +287,7 @@ describe("upload limits and Cancel on the tool pages (Stage 4.2)", { skip, timeo
           assert.ok(m.inViewport && m.inCard, `${page} @${width}: Cancel inside the card and viewport ${JSON.stringify(m)}`);
           assert.ok(m.height >= 44, `${page} @${width}: Cancel is at least 44px tall (${m.height})`);
           await browser.evaluate(`document.querySelector(".qc-cancel").click(), true`);
-          await browser.waitFor(`document.querySelector(".qc-tool-status").textContent.trim().startsWith("Cancelled")`, 10_000, "cancelled");
+          await browser.waitFor(`document.querySelector(".qc-tool-status").textContent.trim().startsWith("Canceled")`, 10_000, "cancelled");
           assert.deepEqual(await settledUploads(), []);
         } finally {
           runJobsNormally();

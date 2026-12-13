@@ -65,7 +65,7 @@
     google_link_required: "An account with this email already exists. Log in with your password (or use “Forgot password”), then connect Google from your dashboard.",
     google_mismatch: "This QuickConvert account is connected to a different Google account. Sign in with that Google account or with your password.",
     google_state: "Your Google sign-in could not be verified (it may have expired or been started elsewhere). Please try again.",
-    google_cancelled: "Google sign-in was cancelled."
+    google_cancelled: "Google sign-in was canceled."
   };
 
   // Already signed in: go straight on.

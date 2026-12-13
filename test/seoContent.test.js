@@ -1,0 +1,102 @@
+// Stage 5.2: page titles, FAQ structured data, blog articles, Analytics coverage and
+// US spelling. File checks only (no server).
+require("./isolatedUploads"); // every test file runs with an isolated uploads folder (uploadsDir.test.js)
+const { describe, it } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("fs");
+const path = require("path");
+
+const PUBLIC = path.join(__dirname, "..", "public");
+const read = rel => fs.readFileSync(path.join(PUBLIC, rel), "utf8");
+const text = s => s.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+const jsonLd = h => [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
+
+function htmlFiles(dir = PUBLIC) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => {
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) return e.name === "vendor" ? [] : htmlFiles(full);
+    return e.name.endsWith(".html") && !e.name.startsWith("google") ? [path.relative(PUBLIC, full).replace(/\\/g, "/")] : [];
+  });
+}
+
+const ARTICLES = fs.readdirSync(path.join(PUBLIC, "blog")).filter(f => f.endsWith(".html")).map(f => `blog/${f}`);
+
+describe("SEO content", () => {
+  it("every title is at most 60 characters and ends with the one brand separator", () => {
+    for (const file of htmlFiles()) {
+      const title = text(read(file).match(/<title>([\s\S]*?)<\/title>/)[1]);
+      assert.ok(title.length <= 60, `${file}: ${title.length} characters`);
+      assert.match(title, /^[^|–]+ \| QuickConvert$/, `${file}: "${title}"`);
+      assert.doesNotMatch(title, / - /, `${file}: "${title}"`);
+    }
+  });
+
+  it("the homepage H1 names the main search term", () => {
+    assert.match(read("pages/index.html"), /<h1 id="heroTitle">Free online PDF and image tools<\/h1>/);
+  });
+
+  it("FAQ structured data says exactly what the visible FAQ says, on every tool page that has one", () => {
+    const pages = fs.readdirSync(path.join(PUBLIC, "pages")).filter(f => f.endsWith(".html") && f !== "index.html");
+    let checked = 0;
+    for (const page of pages) {
+      const h = read(`pages/${page}`);
+      const start = h.indexOf("Frequently Asked Questions");
+      const faq = jsonLd(h).find(x => x["@type"] === "FAQPage");
+      if (start < 0) {
+        assert.equal(faq, undefined, `${page}: schema without a visible FAQ`);
+        continue;
+      }
+      const visible = [...h.slice(start, h.indexOf("</div>", start)).matchAll(/<h4>([\s\S]*?)<\/h4>\s*<p>([\s\S]*?)<\/p>/g)].map(m => [text(m[1]), text(m[2])]);
+      assert.ok(faq, `${page}: visible FAQ without schema`);
+      assert.deepEqual(faq.mainEntity.map(q => [q.name, q.acceptedAnswer.text]), visible, page);
+      checked++;
+    }
+    assert.equal(checked, 14, "FAQ pages checked");
+    for (const page of ["merge-pdf", "pdf-to-jpg"]) assert.ok(jsonLd(read(`pages/${page}.html`)).some(x => x["@type"] === "FAQPage"), page);
+  });
+
+  it("PDF to JPG's FAQ is truthful: the PDF is not uploaded", () => {
+    const h = read("pages/pdf-to-jpg.html");
+    assert.match(h, /<h4>Is my PDF uploaded\?<\/h4>\s*<p>No\. Your PDF is turned into JPG images in your browser and is not uploaded to our server\.<\/p>/);
+    assert.doesNotMatch(h, /files are deleted automatically/);
+  });
+
+  it("every article has Article schema matching its H1, description and visible dates, plus links to two tools", () => {
+    assert.equal(ARTICLES.length, 6);
+    for (const file of ARTICLES) {
+      const h = read(file);
+      const article = jsonLd(h).find(x => x["@type"] === "Article");
+      assert.ok(article, `${file}: Article schema`);
+      assert.equal(article.headline, text(h.match(/<h1>([\s\S]*?)<\/h1>/)[1]), `${file}: headline`);
+      assert.equal(article.description, h.match(/<meta name="description" content="([^"]+)">/)[1], `${file}: description`);
+      assert.equal(article.mainEntityOfPage, h.match(/<link rel="canonical" href="([^"]+)">/)[1], `${file}: URL`);
+      const shown = [...h.match(/<p class="qip-article-date">([\s\S]*?)<\/p>/)[1].matchAll(/<time datetime="([\d-]+)">/g)].map(m => m[1]);
+      assert.deepEqual(shown, [article.datePublished, article.dateModified], `${file}: visible dates`);
+      assert.equal(article.datePublished, "2026-03-18", `${file}: first-commit date`);
+      const tools = h.match(/<p class="qip-article-tools">([\s\S]*?)<\/p>/)[1].match(/href="\/[a-z-]+"/g);
+      assert.equal(tools.length, 2, `${file}: two tool links`);
+      const description = h.match(/<meta name="description" content="([^"]+)">/)[1];
+      assert.ok(description.length <= 155, `${file}: description ${description.length} characters`);
+    }
+  });
+
+  it("the blog and the guide load the same Analytics snippet as the tool pages", () => {
+    const snippet = '<script async src="https://www.googletagmanager.com/gtag/js?id=G-P0J95EMTB3"></script>\n<script src="/js/core/analytics.js"></script>';
+    const norm = s => s.replace(/\r\n/g, "\n");
+    assert.ok(norm(read("pages/compress-pdf.html")).includes(snippet), "tool page reference");
+    for (const file of [...ARTICLES, "pdf-tools-guide.html"]) assert.ok(norm(read(file)).includes(snippet), file);
+  });
+
+  it("visible text uses US spelling", () => {
+    const BRITISH = /\b(Cancelled|cancelled\.|was cancelled|optimised|optimise\b|recognise|colours?\b|organise|behaviour|favourite|centre\b)/;
+    const files = [...htmlFiles(), ...["js/core", "js/pages", "js/tools"].flatMap(d => fs.readdirSync(path.join(PUBLIC, d)).map(f => `${d}/${f}`))];
+    const bad = [];
+    for (const file of files) {
+      // Comments, identifiers and search synonyms (data-keywords) are not visible text.
+      const body = read(file).replace(/data-keywords="[^"]*"/g, "").replace(/<!--[\s\S]*?-->/g, "").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+      const m = body.match(BRITISH);
+      if (m) bad.push(`${file}: ${m[0]}`);
+    }
+    assert.deepEqual(bad, []);
+  });
+});

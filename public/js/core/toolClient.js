@@ -81,7 +81,7 @@
   }
 
   // The error a cancelled request rejects with (no message is shown for it as a failure).
-  const cancelledError = () => Object.assign(new Error("Cancelled."), { name: "AbortError", cancelled: true });
+  const cancelledError = () => Object.assign(new Error("Canceled."), { name: "AbortError", cancelled: true });
 
   // POST a FormData; resolves { blob, filename, notice, stats }. With an AbortSignal,
   // aborting it cancels the request (upload or wait), which also stops the server job.
@@ -689,7 +689,7 @@
         fileState(form, "ready"); // the same files can be sent again
         if (err?.cancelled) {
           // Announced by the status line (role="status"); focus back to the upload area.
-          show(form, "Cancelled. Your files are still selected.", "info");
+          show(form, "Canceled. Your files are still selected.", "info");
           input?.focus();
         } else {
           failure(form, err);

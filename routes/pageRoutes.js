@@ -65,6 +65,21 @@ function redirectTo(target) {
   };
 }
 
+// One URL per page. Express matches routes case-insensitively and ignores a trailing
+// slash, so /Compress-PDF and /compress-pdf/ would otherwise answer 200 as copies.
+// Any such variant of a known path gets one 301 straight to its final clean URL.
+const CANONICAL = new Map();
+for (const route of Object.keys(PAGES)) CANONICAL.set(route, route);
+for (const [from, to] of Object.entries(REDIRECTS)) CANONICAL.set(from, to);
+for (const [route, file] of Object.entries(PAGES)) if (route !== "/") CANONICAL.set(`/pages/${file}`, route);
+
+router.use((req, res, next) => {
+  if (req.method !== "GET" && req.method !== "HEAD") return next();
+  const clean = req.path.replace(/\/+$/, "").toLowerCase() || "/";
+  if (clean === req.path || !CANONICAL.has(clean)) return next();
+  redirectTo(CANONICAL.get(clean))(req, res);
+});
+
 for (const [from, to] of Object.entries(REDIRECTS)) router.get(from, redirectTo(to));
 
 // /pages/<name>.html → clean URL (duplicate content otherwise).

@@ -2,6 +2,7 @@
 // without any database. mongo.test.js drops the database it is given, so the gate
 // must refuse anything that is not a local test database, and must decide that
 // from process.env alone: no process here may open the project's .env.
+require("./isolatedUploads"); // every test file runs with an isolated uploads folder (uploadsDir.test.js)
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");

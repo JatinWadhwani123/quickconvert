@@ -164,7 +164,7 @@
     in_use: ["That Google account is already connected to a different QuickConvert account.", false],
     mismatch: ["This account is already connected to a different Google account.", false],
     expired: ["Your session changed while connecting Google. Please try again.", false],
-    cancelled: ["Connecting Google was cancelled.", false],
+    cancelled: ["Connecting Google was canceled.", false],
     failed: ["Connecting Google failed. Please try again.", false]
   };
   const googleResult = new URLSearchParams(location.search).get("google");

@@ -227,7 +227,7 @@ describe("Image to PDF page order (Stage 4.3)", { timeout: 300_000 }, () => {
         assert.ok(started > before, "the server started the job");
         assert.ok((await rows()).every(r => !r.up && !r.down && !r.remove), "no reordering or removing during a job");
         await browser.evaluate(`document.querySelector(".qc-cancel").click(), true`);
-        await browser.waitFor(`document.querySelector(".qc-tool-status").textContent.trim().startsWith("Cancelled")`, 10_000, "cancelled");
+        await browser.waitFor(`document.querySelector(".qc-tool-status").textContent.trim().startsWith("Canceled")`, 10_000, "cancelled");
         assert.deepEqual(await rows(), [
           { badge: "1.", name: "a.png", up: false, down: true, remove: true },
           { badge: "2.", name: "c.png", up: true, down: true, remove: true },
