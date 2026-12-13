@@ -55,10 +55,13 @@ describe("SEO content", () => {
     for (const page of ["merge-pdf", "pdf-to-jpg"]) assert.ok(jsonLd(read(`pages/${page}.html`)).some(x => x["@type"] === "FAQPage"), page);
   });
 
-  it("PDF to JPG's FAQ is truthful: the PDF is not uploaded", () => {
+  it("PDF to JPG's and PDF to PNG's FAQs are truthful: the PDF is not uploaded", () => {
     const h = read("pages/pdf-to-jpg.html");
     assert.match(h, /<h4>Is my PDF uploaded\?<\/h4>\s*<p>No\. Your PDF is turned into JPG images in your browser and is not uploaded to our server\.<\/p>/);
     assert.doesNotMatch(h, /files are deleted automatically/);
+    const png = read("pages/pdf-to-png.html");
+    assert.match(png, /<h4>Is my file secure\?<\/h4>\s*<p>Yes\. Your PDF is turned into PNG images in your browser and is not uploaded to our server\.<\/p>/);
+    assert.doesNotMatch(png, /deleted after conversion/);
   });
 
   it("every article has Article schema matching its H1, description and visible dates, plus links to two tools", () => {
