@@ -23,7 +23,7 @@ const SITE = "https://quickconvert.online";
 // existing articles in its "Related Guides" list (11 → 13).
 const CONTENT = {
   "/about": { h1: "Making File Conversion Simple for Everyone", h2: 8, h3: 1, li: 9 }, // Stage 12: the founder role is an <h3> (was an <h4> skipping a level)
-  "/privacy": { h1: "Privacy Policy", h2: 11, h3: 0, li: 4 },
+  "/privacy": { h1: "Privacy Policy", h2: 16, h3: 0, li: 24 }, // Stage 5.4a: rewritten (Google ad/Analytics disclosures, cookies, services, rights)
   "/terms": { h1: "Terms & Conditions", h2: 13, h3: 0, li: 8 },
   "/disclaimer": { h1: "Disclaimer", h2: 9, h3: 0, li: 0 },
   "/contact": { h1: "Contact", h2: 0, h3: 0, li: 0 },
