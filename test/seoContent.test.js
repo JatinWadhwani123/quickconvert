@@ -51,7 +51,7 @@ describe("SEO content", () => {
       assert.deepEqual(faq.mainEntity.map(q => [q.name, q.acceptedAnswer.text]), visible, page);
       checked++;
     }
-    assert.equal(checked, 14, "FAQ pages checked");
+    assert.equal(checked, 17, "FAQ pages checked"); // 17 since Stage 5.6 (3 new pages)
     for (const page of ["merge-pdf", "pdf-to-jpg"]) assert.ok(jsonLd(read(`pages/${page}.html`)).some(x => x["@type"] === "FAQPage"), page);
   });
 

@@ -229,7 +229,8 @@ describe("Large photos are reduced in the browser before upload (Stage 4.5)", { 
       const html = fs.readFileSync(path.join(pages, name), "utf8");
       const loads = html.includes("/js/core/imageDownscale.js");
       const states = html.includes("<dt>Large photos</dt><dd>Over 16 megapixels: reduced to 16 megapixels in your browser before upload. You are told when this happens.</dd>");
-      const expected = name === "image-to-pdf.html" || name === "compress-image.html";
+      // jpg-to-pdf.html (Stage 5.6) is the Image to PDF tool on its own page, with the same rule.
+      const expected = name === "image-to-pdf.html" || name === "compress-image.html" || name === "jpg-to-pdf.html";
       if (name === "index.html") {
         assert.equal(loads, true, "index.html: loads the downscaler (Stage 4.8)");
         assert.ok(html.includes("Photos over 16 megapixels are reduced to 16 megapixels in your browser first."), "index.html: states the rule");

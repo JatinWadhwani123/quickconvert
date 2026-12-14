@@ -384,10 +384,11 @@
   function nextTool(filename) {
     const ext = (filename.split(".").pop() || "").toLowerCase();
     const here = location.pathname.replace(/\/+$/, "");
+    // A page for the same tool (e.g. /compress-pdf-to-100kb, Stage 5.6) does not suggest that tool again.
     const options = ext === "pdf" ? [NEXT.compressPdf, NEXT.mergePdf]
       : KINDS.image.exts.includes(ext) ? [NEXT.compressImage, NEXT.imageToPdf]
         : [];
-    return options.find(option => option.href !== here) || null;
+    return options.find(option => here !== option.href && !here.startsWith(`${option.href}-`)) || null;
   }
 
   const CHECK_ICON = '<svg viewBox="0 0 24 24" width="24" height="24" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -683,7 +684,8 @@
         fileState(form, "done");
         if (prepareNote) result.notice = [prepareNote, result.notice].filter(Boolean).join(" ");
         show(form, successText(result), "success");
-        outcome.show(result); // downloads automatically and keeps "Download again"
+        // config.facts(result, form): extra result lines from the page (e.g. a target size, Stage 5.6).
+        outcome.show(result, { facts: config.facts ? config.facts(result, form) || [] : [] }); // downloads automatically and keeps "Download again"
       } catch (err) {
         progress.done();
         fileState(form, "ready"); // the same files can be sent again

@@ -81,6 +81,14 @@ document.addEventListener("DOMContentLoaded", () => {
     href: link.getAttribute("href"),
     text: `${link.textContent} ${link.dataset.keywords || ""}`.toLowerCase()
   }));
+  // Search-only pages (Stage 5.6): found by search, not listed in the menus.
+  for (const [name, href, keywords] of [
+    ["JPG to PDF", "/jpg-to-pdf", "jpeg photo picture image scan convert"],
+    ["Compress PDF to 100 KB", "/compress-pdf-to-100kb", "100kb reduce shrink smaller size limit compressor"],
+    ["Compress PDF to 200 KB", "/compress-pdf-to-200kb", "200kb reduce shrink smaller size limit compressor"]
+  ]) {
+    if (!tools.some(tool => tool.href === href)) tools.push({ name, href, text: `${name} ${keywords}`.toLowerCase() });
+  }
   const resultLinks = () => [...results.querySelectorAll("a")];
   const hideResults = () => { results.hidden = true; results.replaceChildren(); status.textContent = ""; };
 

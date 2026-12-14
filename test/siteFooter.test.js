@@ -16,7 +16,9 @@ const TOOL_PAGES = [
   "/pdf-to-jpg", "/pdf-to-png", "/pdf-to-word", "/word-to-pdf", "/image-resizer",
   "/rotate-pdf", "/organize-pdf", "/add-page-numbers", "/add-watermark"
 ];
-const PAGES = ["/", ...TOOL_PAGES];
+// Stage 5.6: pages with the shared footer that are not footer links themselves.
+const NOT_LISTED = ["/jpg-to-pdf", "/compress-pdf-to-100kb", "/compress-pdf-to-200kb"];
+const PAGES = ["/", ...TOOL_PAGES, ...NOT_LISTED];
 const WIDTHS = [375, 768, 1024, 1280, 1440];
 
 const footerOf = html => {
