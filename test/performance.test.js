@@ -84,13 +84,13 @@ describe("performance (Stage 5.5)", () => {
       assert.doesNotMatch(analytics.replace("window.dataLayer = window.dataLayer || [];", ""), /dataLayer\s*=\s*\[/);
     });
 
-    it("nothing but analytics.js calls gtag() or touches dataLayer", () => {
+    it("nothing but analytics.js and consent.js calls gtag() or touches dataLayer", () => { // consent.js since Stage 5.4b-1
       const callers = [];
       const scan = dir => {
         for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
           const full = path.join(dir, e.name);
           if (e.isDirectory()) { if (e.name !== "vendor") scan(full); continue; }
-          if (!/\.(html|js|mjs)$/.test(e.name) || full.endsWith(path.join("core", "analytics.js"))) continue;
+          if (!/\.(html|js|mjs)$/.test(e.name) || full.endsWith(path.join("core", "analytics.js")) || full.endsWith(path.join("core", "consent.js"))) continue;
           const code = fs.readFileSync(full, "utf8").replace(/<!--[\s\S]*?-->/g, "").replace(/googletagmanager\.com\/gtag\/js/g, "");
           if (/\bgtag\b|dataLayer/.test(code)) callers.push(path.relative(PUBLIC, full));
         }

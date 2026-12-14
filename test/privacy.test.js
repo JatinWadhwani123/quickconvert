@@ -57,11 +57,13 @@ describe("privacy policy (Stage 5.4a)", () => {
 });
 
 describe("home page AdSense tag (Stage 5.4a)", () => {
-  it("is unchanged, first in <head>", () => {
+  it("is unchanged, and the first script in <head> after consent.js (Stage 5.4b-1)", () => {
     const home = read("index.html");
     const tag = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8808252580433469" crossorigin="anonymous"></script>';
     assert.equal(home.split(tag).length, 2, "exactly one AdSense tag");
     const head = home.slice(home.indexOf("<head>"), home.indexOf("</head>"));
-    assert.equal(head.match(/<script[^>]*>/)[0] + "</script>", tag, "the AdSense tag is the first script in <head>");
+    const scripts = [...head.matchAll(/<script[^>]*><\/script>/g)].map(m => m[0]);
+    assert.equal(scripts[0], "<script src=\"/js/core/consent.js?v=1\"></script>", "consent defaults come first");
+    assert.equal(scripts[1], tag, "the unchanged AdSense tag is the next script");
   });
 });
