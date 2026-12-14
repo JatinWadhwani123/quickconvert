@@ -12,8 +12,8 @@
     "sha256": "bba37f07cfb4e73fb4e53c2885074f7c24b9c7bfb09da1877d5266b75fc1ce36"
   },
   "/js/core/header.js": {
-    "v": "1",
-    "sha256": "476bad4e00e6140f946ed9dd446b35482251a6a07c5bded1c2ca5038db76be29"
+    "v": "2",
+    "sha256": "03d9a953b96d9c4200420d1ecd54689a93de8989dcd544ebfbf0e9a868e75f49"
   },
   "/js/core/icons.js": {
     "v": "1",
@@ -36,8 +36,8 @@
     "sha256": "baa34511f1f7d50dad941d45e79a0744a0a614142f59aa9d37afec567c4bec01"
   },
   "/js/core/toolClient.js": {
-    "v": "6",
-    "sha256": "4637a60291a2995512a5e4d78c7bfc679d83bab9d37e52c78e7d6280950f2521"
+    "v": "7",
+    "sha256": "edb20bbdb15d017d8ca1beeade8a021c96984c4ef0649d9d4c281a98714b7069"
   },
   "/js/pages/contact.js": {
     "v": "1",
@@ -88,8 +88,8 @@
     "sha256": "5b9a6105400bebc0b318d03e9a9e4323df3eea69cb230f2ef37cca54d6604955"
   },
   "/js/tools/pdfCompressor.js": {
-    "v": "2",
-    "sha256": "341bd42ecc16a7198ecada517d5280850a8c65181a9e47b74092ec7491c8f0a8"
+    "v": "3",
+    "sha256": "3db089fb41cf7be4cadb7ed9cc6a698bb66f2247e11ad7e958d6c1eb9a608c86"
   },
   "/js/tools/pdfToImages.mjs": {
     "v": "2",

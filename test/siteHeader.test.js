@@ -16,7 +16,9 @@ const TOOL_PAGES = [
   "/pdf-to-jpg", "/pdf-to-png", "/pdf-to-word", "/word-to-pdf", "/image-resizer",
   "/rotate-pdf", "/organize-pdf", "/add-page-numbers", "/add-watermark"
 ];
-const PAGES = ["/", ...TOOL_PAGES];
+// Stage 5.6: pages found by the header search but not listed in the menus (same header markup).
+const SEARCH_ONLY = ["/jpg-to-pdf", "/compress-pdf-to-100kb", "/compress-pdf-to-200kb"];
+const PAGES = ["/", ...TOOL_PAGES, ...SEARCH_ONLY];
 const WIDTHS = [375, 768, 1280];
 const MENU_OF = {
   "/image-to-pdf": "Convert", "/word-to-pdf": "Convert", "/pdf-to-word": "Convert", "/pdf-to-jpg": "Convert", "/pdf-to-png": "Convert",
@@ -167,8 +169,9 @@ describe("shared site header", { timeout: 300_000 }, () => {
             assert.ok(s.headerHeight <= 72, `${where}: compact header (${s.headerHeight}px)`);
           }
 
-          assert.deepEqual(s.current, [page], `${where}: aria-current marks only this page`);
-          assert.deepEqual(s.marked, page === "/" ? [] : [MENU_OF[page]], `${where}: the menu holding this page is marked`);
+          const listed = !SEARCH_ONLY.includes(page);
+          assert.deepEqual(s.current, listed ? [page] : [], `${where}: aria-current marks only this page`);
+          assert.deepEqual(s.marked, page === "/" || !listed ? [] : [MENU_OF[page]], `${where}: the menu holding this page is marked`);
 
           for (const t of s.targets) {
             assert.ok(t.h >= 44 && t.w >= 44, `${where}: ${t.name} is ${t.w}x${t.h}, under 44px`);
@@ -328,6 +331,14 @@ describe("shared site header", { timeout: 300_000 }, () => {
       await press("Enter");
       await sleep(200);
       assert.equal(await browser.evaluate("location.pathname"), "/word-to-pdf", "Enter with no match goes nowhere");
+
+      // Search-only pages (Stage 5.6) are found too, without being in the menus.
+      await browser.evaluate(`document.getElementById("siteSearch").value = ""; true`);
+      await type("100 kb");
+      assert.deepEqual((await results()).links, ["/compress-pdf-to-100kb"]);
+      await browser.evaluate(`document.getElementById("siteSearch").value = ""; true`);
+      await type("jpg to pdf");
+      assert.deepEqual((await results()).links, ["/image-to-pdf", "/pdf-to-jpg", "/jpg-to-pdf"]);
 
       await browser.evaluate(`document.getElementById("siteSearch").value = ""; true`);
       await type("split");

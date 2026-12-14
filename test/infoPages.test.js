@@ -89,8 +89,8 @@ describe("information, legal, contact, 404 and article pages", { timeout: 600_00
       assert.equal(h.match(/<footer\b/g).length, 1, `${page}: one <footer>`);
       assert.equal(h.match(/<main\b/g)?.length, 1, `${page}: one <main>`);
       assert.doesNotMatch(h, /class="navbar"|class="footer"/, `${page}: old header/footer gone`);
-      // Current versions: session.js and site.js were bumped by Security-1.
-      const order = [["session", 2], ["header", 1], ["site", 2]].map(([n, v]) => h.indexOf(`<script src="/js/core/${n}.js?v=${v}"></script>`));
+      // Current versions: session.js and site.js were bumped by Security-1, header.js by Stage 5.6.
+      const order = [["session", 2], ["header", 2], ["site", 2]].map(([n, v]) => h.indexOf(`<script src="/js/core/${n}.js?v=${v}"></script>`));
       assert.ok(order.every(i => i > 0) && order[0] < order[1] && order[1] < order[2], `${page}: session.js, header.js, site.js once, in order`);
       assert.match(h, /<link rel="stylesheet" href="\/css\/style\.css\?v=6">/, `${page}: absolute stylesheet link`);
     }

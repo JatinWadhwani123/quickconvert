@@ -17,7 +17,10 @@ const SERVER_PAGES = {
   "/image-to-pdf": "converter.js",
   "/split-pdf": "splitter.js",
   "/pdf-to-word": "pdfToWord.js",
-  "/word-to-pdf": "wordToPdf.js"
+  "/word-to-pdf": "wordToPdf.js",
+  "/jpg-to-pdf": "converter.js", // Stage 5.6
+  "/compress-pdf-to-100kb": "pdfCompressor.js",
+  "/compress-pdf-to-200kb": "pdfCompressor.js"
 };
 const BROWSER_PAGES = {
   "/pdf-to-jpg": /Converted in your browser – the PDF is not uploaded/,

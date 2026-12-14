@@ -16,7 +16,8 @@ const skip = findBrowser() ? false : "no Chromium-based browser installed";
 const TOOL_PAGES = [
   "/image-to-pdf", "/compress-pdf", "/compress-image", "/merge-pdf", "/split-pdf",
   "/pdf-to-jpg", "/pdf-to-png", "/pdf-to-word", "/word-to-pdf", "/image-resizer",
-  "/rotate-pdf", "/organize-pdf", "/add-page-numbers", "/add-watermark"
+  "/rotate-pdf", "/organize-pdf", "/add-page-numbers", "/add-watermark",
+  "/jpg-to-pdf", "/compress-pdf-to-100kb", "/compress-pdf-to-200kb" // Stage 5.6
 ];
 const WIDTHS = [375, 768, 1024, 1280];
 
