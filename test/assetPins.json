@@ -7,6 +7,10 @@
     "v": "3",
     "sha256": "49bb70876f4b134e52b7404311d2e37c6438fd96ccdf7d5c6275f30e7c58e143"
   },
+  "/js/core/consent.js": {
+    "v": "1",
+    "sha256": "bba37f07cfb4e73fb4e53c2885074f7c24b9c7bfb09da1877d5266b75fc1ce36"
+  },
   "/js/core/header.js": {
     "v": "1",
     "sha256": "476bad4e00e6140f946ed9dd446b35482251a6a07c5bded1c2ca5038db76be29"
