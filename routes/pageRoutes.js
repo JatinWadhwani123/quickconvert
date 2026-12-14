@@ -55,7 +55,10 @@ const REDIRECTS = {
   "/pages/compress-pdf.html": "/compress-pdf",
   "/pages/pdf-compressor.html": "/compress-pdf",
   "/pages/image-resizer.html": "/image-resizer",
-  "/pages/index.html": "/"
+  "/pages/index.html": "/",
+  // The blog index is served from public/blog/index.html at /blog/ (express.static;
+  // /blog gets one 301 to /blog/ from there).
+  "/blog/index.html": "/blog/"
 };
 
 function redirectTo(target) {

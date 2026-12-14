@@ -52,11 +52,11 @@ describe("shared site footer", { timeout: 300_000 }, () => {
     const links = [...footer.matchAll(/href="([^"]+)"/g)].map(m => m[1]);
     const tools = links.filter(href => TOOL_PAGES.includes(href));
     assert.deepEqual([...tools].sort(), [...TOOL_PAGES].sort(), "each tool exactly once");
-    for (const href of ["/about", "/contact", "/join-team", "/privacy", "/terms", "/disclaimer"]) {
+    for (const href of ["/about", "/blog/", "/contact", "/join-team", "/privacy", "/terms", "/disclaimer"]) { // /blog/ since Stage 5.4a-2
       assert.equal(links.filter(l => l === href).length, 1, `${href} once`);
     }
     for (const href of new Set(links)) {
-      assert.match(href, /^\/[a-z0-9-]*$/, `${href} is a site route`);
+      assert.match(href, /^\/[a-z0-9-]*$|^\/blog\/$/, `${href} is a site route`); // the blog index is a folder URL
       const res = await fetch(base + href, { redirect: "manual" });
       assert.equal(res.status, 200, `${href} answers 200`);
     }
@@ -112,7 +112,7 @@ describe("shared site footer", { timeout: 300_000 }, () => {
           assert.ok(s.scrollWidth <= s.innerWidth, `${where}: scrollWidth ${s.scrollWidth} > ${s.innerWidth}`);
           assert.equal(s.landmark, true, `${where}: the footer is a top-level landmark`);
           assert.equal(s.textAlign, "left", `${where}: old footer rules do not centre it`);
-          assert.equal(s.links.length, 21); // logo, 14 tools (Rotate PDF 4.4a, Organize PDF 4.4b, Add Page Numbers 4.4c, Add Watermark 4.4d), 3 company, 3 legal
+          assert.equal(s.links.length, 22); // logo, 14 tools (Rotate PDF 4.4a, Organize PDF 4.4b, Add Page Numbers 4.4c, Add Watermark 4.4d), 4 company (Blog 5.4a-2), 3 legal
           for (const l of s.links) {
             assert.ok(l.h >= 44, `${where}: ${l.href} is ${l.h}px tall`);
             assert.ok(l.w >= 44 || l.h >= 44, `${where}: ${l.href} is ${l.w}x${l.h}`);

@@ -19,7 +19,7 @@ function htmlFiles(dir = PUBLIC) {
   });
 }
 
-const ARTICLES = fs.readdirSync(path.join(PUBLIC, "blog")).filter(f => f.endsWith(".html")).map(f => `blog/${f}`);
+const ARTICLES = fs.readdirSync(path.join(PUBLIC, "blog")).filter(f => f.endsWith(".html") && f !== "index.html").map(f => `blog/${f}`); // index.html is the blog index (Stage 5.4a-2)
 
 describe("SEO content", () => {
   it("every title is at most 60 characters and ends with the one brand separator", () => {
