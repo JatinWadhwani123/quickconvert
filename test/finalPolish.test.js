@@ -21,7 +21,7 @@ const skip = findBrowser() ? false : "no Chromium-based browser installed";
 const PUBLIC = path.join(helpers.ROOT, "public");
 const CSS = fs.readFileSync(path.join(PUBLIC, "css", "style.css"), "utf8");
 const TOOLS = ["/compress-pdf", "/compress-image", "/merge-pdf", "/split-pdf", "/image-to-pdf", "/pdf-to-jpg", "/pdf-to-png", "/pdf-to-word", "/word-to-pdf", "/image-resizer", "/rotate-pdf", "/organize-pdf", "/add-page-numbers", "/add-watermark"];
-const BLOG = fs.readdirSync(path.join(PUBLIC, "blog")).map(f => "/blog/" + f);
+const BLOG = fs.readdirSync(path.join(PUBLIC, "blog")).map(f => (f === "index.html" ? "/blog/" : "/blog/" + f)); // the index is served at /blog/ (Stage 5.4a-2)
 const PAGES = ["/", ...TOOLS, "/login", "/register", "/about", "/contact", "/join-team", "/privacy", "/terms", "/disclaimer", "/no/such/page", ...BLOG, "/pdf-tools-guide.html"];
 
 // WCAG relative luminance contrast of two rgb() strings.

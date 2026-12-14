@@ -201,3 +201,40 @@ describe("homepage and the Word → PDF article describe Word conversion truthfu
     assert.match(text, /uploaded to our server for conversion and deleted after processing/);
   });
 });
+
+// Stage 5.4a-2: articles about server-processed tools must not describe them as browser-based or instant,
+// and the two expanded guides say where the file goes.
+describe("articles about server-processed tools describe processing truthfully", () => {
+  let base;
+  let close;
+  const text = {};
+  const ARTICLES = {
+    "/blog/compress-pdf-without-losing-quality.html": /Compress PDF runs on our server: your file is uploaded, compressed and then deleted automatically after processing\./,
+    "/blog/how-to-merge-pdf-files-online.html": /Merge PDF runs on our server\. Your files are uploaded, merged and then deleted automatically after processing\./,
+    "/blog/how-to-compress-pdf-for-email.html": null,
+    "/blog/reduce-pdf-size-for-gmail.html": null
+  };
+
+  before(async () => {
+    ({ base, close } = await startServer());
+    for (const page of [...Object.keys(ARTICLES), "/pdf-to-jpg"]) {
+      const res = await fetch(base + page);
+      assert.equal(res.status, 200, `${page} is served`);
+      text[page] = visibleText(await res.text());
+    }
+  });
+
+  after(async () => { await close?.(); });
+
+  it("no false browser or instant claims, and the expanded guides name server processing", () => {
+    for (const [page, statement] of Object.entries(ARTICLES)) {
+      for (const claim of [...FALSE_CLAIMS, /\binstant(ly)?\b/i]) assert.doesNotMatch(text[page], claim, `${page}: ${claim}`);
+      if (statement) assert.match(text[page], statement, `${page}: says where the file is processed`);
+    }
+  });
+
+  it("PDF to JPG makes no absolute security claim", () => {
+    assert.doesNotMatch(text["/pdf-to-jpg"], /100% secure/i);
+    assert.match(text["/pdf-to-jpg"], /✔ Free, and no account needed/);
+  });
+});
