@@ -17,7 +17,7 @@ const TOOL_PAGES = [
   "/rotate-pdf", "/organize-pdf", "/add-page-numbers", "/add-watermark"
 ];
 // Stage 5.6: pages with the shared footer that are not footer links themselves.
-const NOT_LISTED = ["/jpg-to-pdf", "/compress-pdf-to-100kb", "/compress-pdf-to-200kb"];
+const NOT_LISTED = ["/jpg-to-pdf", "/compress-pdf-to-100kb", "/compress-pdf-to-200kb", "/compress-image-to-20kb", "/compress-image-to-50kb", "/compress-image-to-100kb"]; // + Stage 5.7
 const PAGES = ["/", ...TOOL_PAGES, ...NOT_LISTED];
 const WIDTHS = [375, 768, 1024, 1280, 1440];
 

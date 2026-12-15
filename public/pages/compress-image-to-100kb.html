@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <!-- Google tag (gtag.js) -->
+<script src="/js/core/consent.js?v=1"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-P0J95EMTB3"></script>
+<script defer src="/js/core/analytics.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Compress Image to 100 KB | QuickConvert</title>
+<meta name="description" content="Bring a photo of a certificate, letter or other document under 100 KB in your browser. Saves a JPG and shows the exact final size.">
+
+<link rel="canonical" href="https://quickconvert.online/compress-image-to-100kb">
+
+<link rel="stylesheet" href="/css/style.css?v=6">
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<header class="qch" id="siteHeader">
+  <div class="qch-bar">
+    <a class="qch-brand" href="/" aria-label="QuickConvert home">
+      <img src="/images/logo-160.png" alt="" width="23" height="32">
+      <span>QuickConvert</span>
+    </a>
+
+    <button class="qch-menu-toggle" id="mobileMenuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="siteMenu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+
+    <div class="qch-panel" id="siteMenu">
+      <nav class="qch-nav" id="primaryNav" aria-label="Main">
+        <ul class="qch-links">
+          <li><a class="qch-link" href="/">Home</a></li>
+          <li class="qch-item">
+            <button class="qch-link qch-menu-button" type="button" aria-expanded="false" aria-controls="qchConvert">Convert <svg class="qch-chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <ul class="qch-menu" id="qchConvert" hidden>
+              <li><a href="/image-to-pdf" data-keywords="jpg jpeg png webp photo picture images convert">Image to PDF</a></li>
+              <li><a href="/word-to-pdf" data-keywords="docx doc document convert">Word to PDF</a></li>
+              <li><a href="/pdf-to-word" data-keywords="docx doc document editable text convert">PDF to Word</a></li>
+              <li><a href="/pdf-to-jpg" data-keywords="jpeg image picture photo convert">PDF to JPG</a></li>
+              <li><a href="/pdf-to-png" data-keywords="image picture convert">PDF to PNG</a></li>
+            </ul>
+          </li>
+          <li class="qch-item">
+            <button class="qch-link qch-menu-button" type="button" aria-expanded="false" aria-controls="qchOptimize">Optimize <svg class="qch-chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <ul class="qch-menu" id="qchOptimize" hidden>
+              <li><a href="/compress-pdf" data-keywords="reduce shrink smaller size compressor">Compress PDF</a></li>
+              <li><a href="/compress-image" data-keywords="jpg jpeg png webp photo picture reduce shrink smaller size compressor">Compress Image</a></li>
+              <li><a href="/image-resizer" data-keywords="resize dimensions width height pixels photo picture">Image Resizer</a></li>
+            </ul>
+          </li>
+          <li class="qch-item">
+            <button class="qch-link qch-menu-button" type="button" aria-expanded="false" aria-controls="qchOrganize">Organize <svg class="qch-chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <ul class="qch-menu" id="qchOrganize" hidden>
+              <li><a href="/merge-pdf" data-keywords="combine join pdfs">Merge PDF</a></li>
+              <li><a href="/split-pdf" data-keywords="extract pages separate">Split PDF</a></li>
+              <li><a href="/rotate-pdf" data-keywords="turn pages orientation landscape portrait sideways upside down">Rotate PDF</a></li>
+              <li><a href="/organize-pdf" data-keywords="organise reorder rearrange order sort delete remove pages">Organize PDF</a></li>
+              <li><a href="/add-page-numbers" data-keywords="page numbers numbering paginate footer header count">Add Page Numbers</a></li>
+              <li><a href="/add-watermark" data-keywords="watermark stamp draft confidential label text overlay">Add Watermark</a></li>
+            </ul>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="qch-search" role="search">
+        <label class="qch-sr-only" for="siteSearch">Search tools</label>
+        <svg class="qch-search-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2L17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <input class="qch-search-input" id="siteSearch" type="search" placeholder="Search tools" autocomplete="off" spellcheck="false" aria-describedby="siteSearchStatus">
+        <ul class="qch-results" id="siteSearchResults" aria-label="Matching tools" hidden></ul>
+        <p class="qch-sr-only" id="siteSearchStatus" aria-live="polite"></p>
+      </div>
+
+      <div class="qch-actions">
+        <a href="/login" id="loginBtn" class="qch-btn qch-btn-quiet">Login</a>
+        <a href="/register" id="signupBtn" class="qch-btn qch-btn-primary">Sign up</a>
+        <a href="/dashboard" id="profileBtn" class="qch-btn qch-btn-quiet" style="display:none">Dashboard</a>
+        <button id="logoutBtn" class="qch-btn qch-btn-quiet" type="button" style="display:none">Logout</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="qtp" id="main">
+
+  <section class="qtp-top" aria-labelledby="toolTitle">
+    <div class="qtp-wrap">
+      <nav class="qtp-crumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/">Home</a></li>
+          <li><a href="/#tools">All tools</a></li>
+          <li><span aria-current="page">Compress Image to 100 KB</span></li>
+        </ol>
+      </nav>
+
+      <div class="qtp-intro">
+        <p class="qtp-eyebrow">Optimize</p>
+        <h1 id="toolTitle">Compress Image to 100 KB</h1>
+        <p class="qtp-lead">Upload forms often accept a photo of a document, such as a certificate, a letter or a receipt, only up to 100 KB. This page produces a JPG under 100 KB in your browser and reports its size to the byte, so you can check it before you submit.</p>
+      </div>
+
+      <div class="qtp-work">
+        <div class="qtp-card">
+          <form id="targetForm" data-target-kb="100">
+
+                <label class="upload-area" id="uploadArea">
+                  <span class="qc-drop-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" focusable="false"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+
+                  <strong id="uploadText">
+                    Drag & drop image here
+                  </strong>
+
+                  <span id="uploadSub">
+                    or click to choose
+                  </span>
+
+                  <span class="qc-drop-button" aria-hidden="true">Choose file</span>
+                  <span class="qc-drop-formats">JPG, PNG or WebP</span>
+                  <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+
+                </label>
+
+                <button type="submit" class="primary-btn">
+                  Compress to 100 KB
+                </button>
+
+                <div id="loader" class="loader hidden"></div>
+
+                <div id="targetProgress" class="progress hidden">
+                  <div id="targetBar"></div>
+                </div>
+
+              </form>
+        </div>
+
+        <aside class="qtp-glance" aria-labelledby="glanceTitle">
+          <h2 id="glanceTitle">At a glance</h2>
+          <dl>
+            <div><dt>Input</dt><dd>One JPG, PNG or WebP image, up to 15 MB</dd></div>
+            <div><dt>Target</dt><dd>Under 100 KB (100,000 bytes), not guaranteed</dd></div>
+            <div><dt>Output</dt><dd>A JPG named like photo-100kb.jpg</dd></div>
+            <div><dt>Result</dt><dd>The exact size in KB and bytes, and the pixel size</dd></div>
+            <div><dt>Processed</dt><dd>In your browser. Your image is not uploaded.</dd></div>
+            <div><dt>Account</dt><dd>Not required</dd></div>
+          </dl>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="qtp-section" aria-labelledby="featuresTitle">
+    <div class="qtp-wrap">
+      <h2 id="featuresTitle">Document photos under 100 KB</h2>
+      <ul class="qtp-features">
+        <li><h3>One-page documents</h3><p>A single page photographed with a phone usually fits, with its text still readable.</p></li>
+        <li><h3>Certificates</h3><p>Fine print and seals need more pixels, so 100 KB suits them better than 20 or 50 KB.</p></li>
+        <li><h3>Several pages</h3><p>Each page needs its own image. To send them as one file, see JPG to PDF.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="qtp-section qtp-alt" aria-labelledby="howTitle">
+    <div class="qtp-wrap">
+      <h2 id="howTitle">Steps</h2>
+      <ol class="qtp-steps">
+        <li><h3>Photograph the page flat</h3><p>In daylight, straight from above, filling the frame.</p></li>
+        <li><h3>Choose it and select Compress to 100 KB</h3><p>Everything runs in your browser.</p></li>
+        <li><h3>Read the result</h3><p>Check the size line, then open the file and zoom in on the text.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="qtp-section" aria-labelledby="guideTitle">
+    <div class="qtp-wrap qtp-prose">
+      <h2 id="guideTitle">Keeping a document readable at 100 KB</h2>
+      <p>Text needs sharp edges, and sharp edges need pixels. When a document photo has to fit in 100 KB, the page first lowers the JPG quality and only then reduces the width and height, because a smaller page is what makes small print hard to read.</p>
+      <h3>Before you take the photo</h3>
+      <ul>
+      <li>Lay the page flat on a dark, plain surface.</li>
+      <li>Avoid shadows from your phone or hand.</li>
+      <li>Fill the frame with the page, so no table or floor is included.</li>
+      </ul>
+      <h3>Check the result before you submit</h3>
+      <p>Open the downloaded JPG and zoom in on the smallest text. If it is hard to read, crop the photo closer to the page and try again: a tighter crop leaves more of the 100 KB for the text.</p>
+      <h3>If the form wants a PDF</h3>
+      <p>Some forms ask for a PDF rather than an image. Turn the photo into a PDF with <a href="/jpg-to-pdf">JPG to PDF</a>, and if the PDF is too large, try <a href="/compress-pdf-to-100kb">Compress PDF to 100 KB</a>.</p>
+      <h3>Where your image goes</h3>
+      <p>Nowhere: the image is processed on your own device and never sent to us. Camera details and location data from the original are left out of the new JPG, unless the JPG was already under 100 KB and is returned unchanged.</p>
+
+      <h3>Frequently Asked Questions</h3>
+      <h4>Will the text in my document stay readable?</h4>
+      <p>Usually, for a single page photographed clearly. Very small print may blur if the image has to be reduced a lot, so zoom in on the result before you submit it.</p>
+      <h4>Can you guarantee 100 KB?</h4>
+      <p>No. The page shows the exact final size and tells you plainly when 100 KB was out of reach.</p>
+      <h4>Does 100 KB mean 100,000 or 102,400 bytes?</h4>
+      <p>This page aims for under 100,000 bytes. Forms that count a kilobyte as 1,024 bytes allow up to 102,400, so the result fits either way.</p>
+      <h4>What happens to a JPG that is already under 100 KB?</h4>
+      <p>It is returned unchanged, and the result says so.</p>
+    </div>
+  </section>
+
+  <section class="qtp-section qtp-alt" aria-labelledby="relatedTitle">
+    <div class="qtp-wrap">
+      <h2 id="relatedTitle">Related tools</h2>
+      <ul class="qtp-related">
+        <li><a href="/compress-image">Compress Image</a></li>
+        <li><a href="/compress-image-to-50kb">Compress Image to 50 KB</a></li>
+        <li><a href="/jpg-to-pdf">JPG to PDF</a></li>
+        <li><a href="/compress-pdf-to-100kb">Compress PDF to 100 KB</a></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="qcf">
+  <div class="qcf-inner">
+    <div class="qcf-main">
+      <div class="qcf-brand">
+        <a class="qcf-logo" href="/" aria-label="QuickConvert home">
+          <img src="/images/logo-160.png" alt="" width="23" height="32" loading="lazy">
+          <span>QuickConvert</span>
+        </a>
+        <p>Online tools for converting, compressing, merging, splitting and resizing PDF and image files.</p>
+      </div>
+
+      <nav class="qcf-tools" aria-label="Footer tools">
+        <div class="qcf-group">
+          <h2 class="qcf-heading">Convert</h2>
+          <ul class="qcf-list">
+            <li><a href="/image-to-pdf">Image to PDF</a></li>
+            <li><a href="/word-to-pdf">Word to PDF</a></li>
+            <li><a href="/pdf-to-word">PDF to Word</a></li>
+            <li><a href="/pdf-to-jpg">PDF to JPG</a></li>
+            <li><a href="/pdf-to-png">PDF to PNG</a></li>
+          </ul>
+        </div>
+        <div class="qcf-group">
+          <h2 class="qcf-heading">Optimize</h2>
+          <ul class="qcf-list">
+            <li><a href="/compress-pdf">Compress PDF</a></li>
+            <li><a href="/compress-image">Compress Image</a></li>
+            <li><a href="/image-resizer">Image Resizer</a></li>
+          </ul>
+        </div>
+        <div class="qcf-group">
+          <h2 class="qcf-heading">Organize</h2>
+          <ul class="qcf-list">
+            <li><a href="/merge-pdf">Merge PDF</a></li>
+            <li><a href="/split-pdf">Split PDF</a></li>
+            <li><a href="/rotate-pdf">Rotate PDF</a></li>
+            <li><a href="/organize-pdf">Organize PDF</a></li>
+            <li><a href="/add-page-numbers">Add Page Numbers</a></li>
+            <li><a href="/add-watermark">Add Watermark</a></li>
+          </ul>
+        </div>
+      </nav>
+
+      <nav class="qcf-company" aria-label="Company">
+        <h2 class="qcf-heading">Company</h2>
+        <ul class="qcf-list">
+          <li><a href="/about">About Us</a></li>
+          <li><a href="/blog/">Blog</a></li>
+          <li><a href="/contact">Contact</a></li>
+          <li><a href="/join-team">Join the Team</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="qcf-bottom">
+      <p class="qcf-copy">© 2026 QuickConvert.online — All Rights Reserved</p>
+      <nav aria-label="Legal">
+        <ul class="qcf-legal">
+          <li><a href="/privacy">Privacy Policy</a></li>
+          <li><a href="/terms">Terms &amp; Conditions</a></li>
+          <li><a href="/disclaimer">Disclaimer</a></li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+</footer>
+<!-- AUTH SCRIPT -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Will the text in my document stay readable?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Usually, for a single page photographed clearly. Very small print may blur if the image has to be reduced a lot, so zoom in on the result before you submit it."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can you guarantee 100 KB?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The page shows the exact final size and tells you plainly when 100 KB was out of reach."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does 100 KB mean 100,000 or 102,400 bytes?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "This page aims for under 100,000 bytes. Forms that count a kilobyte as 1,024 bytes allow up to 102,400, so the result fits either way."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What happens to a JPG that is already under 100 KB?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It is returned unchanged, and the result says so."
+      }
+    }
+  ]
+}
+</script>
+<script src="/js/core/toolClient.js?v=7"></script>
+<script src="/js/tools/imageToTarget.js?v=1"></script>
+
+<script src="/js/core/session.js?v=2"></script>
+<script src="/js/core/header.js?v=3"></script>
+<script src="/js/core/site.js?v=2"></script>
+</body>
+</html>

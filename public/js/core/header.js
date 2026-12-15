@@ -81,11 +81,14 @@ document.addEventListener("DOMContentLoaded", () => {
     href: link.getAttribute("href"),
     text: `${link.textContent} ${link.dataset.keywords || ""}`.toLowerCase()
   }));
-  // Search-only pages (Stage 5.6): found by search, not listed in the menus.
+  // Search-only pages (Stage 5.6, 5.7): found by search, not listed in the menus.
   for (const [name, href, keywords] of [
     ["JPG to PDF", "/jpg-to-pdf", "jpeg photo picture image scan convert"],
     ["Compress PDF to 100 KB", "/compress-pdf-to-100kb", "100kb reduce shrink smaller size limit compressor"],
-    ["Compress PDF to 200 KB", "/compress-pdf-to-200kb", "200kb reduce shrink smaller size limit compressor"]
+    ["Compress PDF to 200 KB", "/compress-pdf-to-200kb", "200kb reduce shrink smaller size limit compressor"],
+    ["Compress Image to 20 KB", "/compress-image-to-20kb", "20kb jpg jpeg png webp photo picture signature reduce smaller size limit form"],
+    ["Compress Image to 50 KB", "/compress-image-to-50kb", "50kb jpg jpeg png webp photo picture signature reduce smaller size limit form"],
+    ["Compress Image to 100 KB", "/compress-image-to-100kb", "100kb jpg jpeg png webp photo picture signature reduce smaller size limit form"]
   ]) {
     if (!tools.some(tool => tool.href === href)) tools.push({ name, href, text: `${name} ${keywords}`.toLowerCase() });
   }
