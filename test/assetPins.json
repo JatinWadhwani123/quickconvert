@@ -52,8 +52,8 @@
     "sha256": "e7e1caed3bfae75bbc1b62473c013a28494e8268cc77b5e834f0bb5548099767"
   },
   "/js/pages/join-team.js": {
-    "v": "1",
-    "sha256": "0bc3be793ac24a470ed181a3e3c765ea536cba4f8513ad164d765cb732cbde22"
+    "v": "2",
+    "sha256": "dfc782113889b9f048c675ca2dc2894dbcf684ae869f9d90fd6aee72c807c15b"
   },
   "/js/pages/login.js": {
     "v": "3",

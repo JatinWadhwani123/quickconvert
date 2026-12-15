@@ -209,7 +209,9 @@ describe("information, legal, contact, 404 and article pages", { timeout: 600_00
     it("join team: without a token, and signed out with one, the page explains and offers sign-in — nothing is joined", async () => {
       await open("/join-team");
       await b.waitFor(`document.getElementById("status").textContent !== "Please wait…"`, 10_000);
-      assert.equal(await b.evaluate(`document.getElementById("status").textContent`), "This invite link is incomplete. Ask the team owner to send it again.");
+      // Stage 7.4: without a token the page explains where invites come from; signed out: Log in and Home.
+      assert.equal(await b.evaluate(`document.getElementById("status").textContent`), "Team invites come as a link from a team owner. Open the full link you were sent, or ask the owner for a new one.");
+      assert.deepEqual(await b.evaluate(`[...document.querySelectorAll("#actions a")].map(a => [a.getAttribute("href"), a.textContent])`), [["/login", "Log in"], ["/", "Home"]]);
       const before = posts("/api/team/join").length;
       await open("/join-team?token=" + "a".repeat(64));
       await b.waitFor(`document.getElementById("status").textContent.startsWith("Log in (or create an account)")`, 10_000);

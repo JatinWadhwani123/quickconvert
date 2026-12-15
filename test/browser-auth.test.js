@@ -182,6 +182,16 @@ describe("sign-in in a real browser", { skip: browserPath ? false : "no Edge/Chr
     await b.waitFor(`document.getElementById("status").textContent.includes("Verify your email address")`);
   });
 
+  it("Stage 7.4: /join-team without a token, signed in, explains and links to the teams section", async () => {
+    const before = b.events.filter(e => e.method === "Network.requestWillBeSent" && new URL(e.params.request.url).pathname === "/api/team/join").length;
+    await b.navigate(`${base}/join-team`);
+    await b.waitFor(`document.querySelector("#actions a") !== null`, 10000, await text("status"));
+    assert.equal(await text("status"), "Team invites come as a link from a team owner. Open the full link you were sent, or ask the owner for a new one.");
+    assert.deepEqual(await b.evaluate(`[...document.querySelectorAll("#actions a")].map(a => [a.getAttribute("href"), a.textContent])`), [["/dashboard#teams", "Go to your teams"]]);
+    const after = b.events.filter(e => e.method === "Network.requestWillBeSent" && new URL(e.params.request.url).pathname === "/api/team/join").length;
+    assert.equal(after, before, "nothing is joined without a token");
+  });
+
   it("Security-1: a login token left in localStorage by the old site is deleted and signs nobody in", async () => {
     await b.send("Network.clearBrowserCookies");
     const user = fakeDb.users().find(u => u.email === owner);
