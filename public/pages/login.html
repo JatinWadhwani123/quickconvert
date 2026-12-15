@@ -77,9 +77,20 @@
           <input id="otpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
         </div>
 
-        <div class="field qc-field">
+        <div class="field qc-field qc-field-toggle">
           <label for="newPass">New password</label>
-          <input id="newPass" type="password" autocomplete="new-password">
+          <span class="qc-input-wrap">
+            <input id="newPass" type="password" autocomplete="new-password" minlength="8" aria-describedby="newPassHint">
+            <button id="toggleNewPassBtn" class="qc-eye" type="button" aria-label="Show new passwords" aria-pressed="false" aria-controls="newPass newPassConfirm">
+              <i data-lucide="eye"></i>
+            </button>
+          </span>
+          <p id="newPassHint" class="qc-field-hint">Use 8 to 128 characters.</p>
+        </div>
+
+        <div class="field qc-field">
+          <label for="newPassConfirm">Confirm new password</label>
+          <input id="newPassConfirm" type="password" autocomplete="new-password">
         </div>
 
         <button id="resetBtn" class="qc-auth-submit" type="button">Reset password</button>
@@ -118,6 +129,6 @@
   </main>
 
   <script src="/js/core/session.js?v=2"></script>
-  <script src="/js/pages/login.js?v=2"></script>
+  <script src="/js/pages/login.js?v=3"></script>
 </body>
 </html>

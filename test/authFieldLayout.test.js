@@ -14,7 +14,7 @@ const skip = findBrowser() ? false : "no Chromium-based browser installed";
 const WIDTHS = [375, 768, 1280];
 const VIEWS = [
   { name: "login: sign in", path: "/login", ids: ["email", "password"] },
-  { name: "login: password reset", path: "/login", open: "forgotBtn", ids: ["otpEmail", "otpCode", "newPass"] },
+  { name: "login: password reset", path: "/login", open: "forgotBtn", ids: ["otpEmail", "otpCode", "newPass", "newPassConfirm"] },
   { name: "login: two-factor", path: "/login?mfa=1", ids: ["mfaCode"] },
   { name: "register", path: "/register", ids: ["email", "password"] }
 ];
