@@ -9,8 +9,13 @@
     try { sessionStorage.setItem("qc_next", location.pathname + location.search); } catch { /* storage disabled */ }
   };
 
+  // Opened without an invite (Stage 7.4): explain where invites come from and offer a
+  // useful next step instead of a dead end.
   if (!invite) {
-    status.textContent = "This invite link is incomplete. Ask the team owner to send it again.";
+    status.textContent = "Team invites come as a link from a team owner. Open the full link you were sent, or ask the owner for a new one.";
+    const session = await window.QCSession.load();
+    if (session.signedIn) actions.append(link("/dashboard#teams", "Go to your teams"));
+    else actions.append(link("/login", "Log in"), " ", link("/", "Home"));
     return;
   }
 

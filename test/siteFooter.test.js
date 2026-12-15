@@ -42,6 +42,23 @@ describe("shared site footer", { timeout: 300_000 }, () => {
     await close?.();
   });
 
+  // Stage 7.4: /join-team is only the landing page for invite links (?token=…); a plain
+  // link to it from any page led to "This invite link is incomplete".
+  it("no page or template links to /join-team", () => {
+    const fs = require("fs");
+    const path = require("path");
+    const found = [];
+    const walk = dir => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const file = path.join(dir, entry.name);
+        if (entry.isDirectory()) walk(file);
+        else if (file.endsWith(".html") && /href="\/join-team/.test(fs.readFileSync(file, "utf8"))) found.push(file);
+      }
+    };
+    for (const dir of ["public", "views"]) walk(path.join(__dirname, "..", dir));
+    assert.deepEqual(found, []);
+  });
+
   it("every page in scope has the same footer markup", async () => {
     for (const page of PAGES) {
       const html = await (await fetch(base + page)).text();
@@ -54,7 +71,7 @@ describe("shared site footer", { timeout: 300_000 }, () => {
     const links = [...footer.matchAll(/href="([^"]+)"/g)].map(m => m[1]);
     const tools = links.filter(href => TOOL_PAGES.includes(href));
     assert.deepEqual([...tools].sort(), [...TOOL_PAGES].sort(), "each tool exactly once");
-    for (const href of ["/about", "/blog/", "/contact", "/join-team", "/privacy", "/terms", "/disclaimer"]) { // /blog/ since Stage 5.4a-2
+    for (const href of ["/about", "/blog/", "/contact", "/privacy", "/terms", "/disclaimer"]) { // /blog/ since Stage 5.4a-2; /join-team removed in Stage 7.4
       assert.equal(links.filter(l => l === href).length, 1, `${href} once`);
     }
     for (const href of new Set(links)) {
@@ -114,7 +131,7 @@ describe("shared site footer", { timeout: 300_000 }, () => {
           assert.ok(s.scrollWidth <= s.innerWidth, `${where}: scrollWidth ${s.scrollWidth} > ${s.innerWidth}`);
           assert.equal(s.landmark, true, `${where}: the footer is a top-level landmark`);
           assert.equal(s.textAlign, "left", `${where}: old footer rules do not centre it`);
-          assert.equal(s.links.length, 22); // logo, 14 tools (Rotate PDF 4.4a, Organize PDF 4.4b, Add Page Numbers 4.4c, Add Watermark 4.4d), 4 company (Blog 5.4a-2), 3 legal
+          assert.equal(s.links.length, 21); // logo, 14 tools (Rotate PDF 4.4a, Organize PDF 4.4b, Add Page Numbers 4.4c, Add Watermark 4.4d), 3 company (Blog 5.4a-2; Join the Team removed 7.4), 3 legal
           for (const l of s.links) {
             assert.ok(l.h >= 44, `${where}: ${l.href} is ${l.h}px tall`);
             assert.ok(l.w >= 44 || l.h >= 44, `${where}: ${l.href} is ${l.w}x${l.h}`);
