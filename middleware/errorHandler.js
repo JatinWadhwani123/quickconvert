@@ -87,6 +87,10 @@ function errorHandler(err, req, res, next) {
 
   req.log?.error({ err }, "Unhandled request error");
   if (!req.log) console.error(err);
+  // Stage 8.2: tell the owner (never waits, never throws; no visitor data is sent).
+  req.app?.locals?.alerts?.alert("UNHANDLED_ERROR", {
+    errorName: err?.name, code: err?.code, status: 500, route: req.originalUrl, requestId: req.id
+  }).catch?.(() => {});
 
   // Never leak internal messages, stack traces or file paths to clients.
   return sendServerError(req, res, 500, "INTERNAL_SERVER_ERROR", "Something went wrong. Please try again.");
