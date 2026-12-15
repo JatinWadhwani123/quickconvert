@@ -234,7 +234,7 @@ async function compressPdf({ inputs: [input], options, workDir }) {
       path: await writeOutput(workDir, ".pdf", inputBytes),
       filename: name,
       contentType: "application/pdf",
-      notice: ["This PDF is already well optimised, so the original file was returned unchanged.", skippedNotice].filter(Boolean).join(" "),
+      notice: ["This PDF is already well optimized, so the original file was returned unchanged.", skippedNotice].filter(Boolean).join(" "),
       stats: { inputBytes: inputBytes.length, outputBytes: inputBytes.length, engine }
     };
   }

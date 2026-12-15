@@ -179,7 +179,7 @@ async function compressImageUnguarded({ inputs: [input], options, workDir }) {
       path: await writeOutput(workDir, info.ext, await fs.promises.readFile(input.path)),
       filename: name,
       contentType: info.mime,
-      notice: "This image is already well optimised. The original file was returned unchanged.",
+      notice: "This image is already well optimized. The original file was returned unchanged.",
       stats: { inputBytes: inputSize, outputBytes: inputSize }
     };
   }
