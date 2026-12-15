@@ -1,5 +1,6 @@
 const crypto = require("crypto");
 const express = require("express");
+const mongoose = require("mongoose");
 
 const env = require("../config/env");
 const User = require("../models/user");
@@ -159,13 +160,18 @@ router.post("/api/auth/google/link", authLimiter, requireDb, authMiddleware, (re
   res.json({ url: authorizeUrl(state) });
 });
 
-router.get("/auth/google/callback", requireDb, (req, res, next) => {
+// The browser navigates here (Google's redirect back), so every outcome is a redirect to
+// a page that explains it, never a JSON error body. Unexpected errors are logged (name,
+// code and index key pattern only: an E11000 message can contain document values).
+router.get("/auth/google/callback", (req, res, next) => {
   if (!configurePassport()) return res.redirect("/login?error=google_unavailable");
   const state = takeState(req, res);
   if (!state) return res.redirect("/login?error=google_state");
 
   const linking = Boolean(state.link);
   const fail = code => res.redirect(linking ? `/dashboard?google=${code}` : `/login?error=${code}`);
+  // Accounts need the database; without it, say so instead of a JSON 503.
+  if (mongoose.connection.readyState !== 1) return fail(linking ? "failed" : "google_unavailable");
   if (req.query.error) return fail(linking ? "cancelled" : "google_cancelled");
   if (typeof req.query.code !== "string" || !req.query.code || req.query.code.length > 2048) {
     return fail(linking ? "failed" : "google_failed");
@@ -190,7 +196,10 @@ router.get("/auth/google/callback", requireDb, (req, res, next) => {
       await sessions.startSession(req, res, outcome.user);
       return res.redirect("/auth-success.html");
     } catch (error) {
-      return next(error);
+      req.log?.error({ err: { name: error?.name, code: error?.code, codeName: error?.codeName, keyPattern: error?.keyPattern } },
+        "Google sign-in failed unexpectedly");
+      if (res.headersSent) return next(error);
+      return fail(linking ? "failed" : "google_failed");
     }
   })(req, res, next);
 });

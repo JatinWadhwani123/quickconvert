@@ -6,15 +6,29 @@ const env = require("../config/env");
 const { HttpError } = require("../utils/httpError");
 
 const NOT_FOUND_PAGE = path.join(__dirname, "..", "public", "pages", "404.html");
+// Self-contained page for server errors on page loads (no scripts, analytics or ads).
+const ERROR_PAGE = path.join(__dirname, "..", "views", "error.html");
+
+// A browser loading a page (not an API call or a script's fetch for JSON).
+const wantsHtml = req => req.method === "GET" && req.accepts(["html", "json"]) === "html" && !req.path.startsWith("/api/");
 
 function sendError(res, status, code, message, extra = {}) {
   // "msg" is kept as an alias for pages cached before the response format was unified.
   return res.status(status).json({ error: { code, message, ...extra }, msg: message });
 }
 
+// Server errors (5xx) on a page load: the error page instead of a JSON body. Never
+// cached and never indexed. API requests keep their JSON errors.
+function sendServerError(req, res, status, code, message) {
+  if (!wantsHtml(req)) return sendError(res, status, code, message);
+  res.status(status).set({ "Cache-Control": "no-store", "X-Robots-Tag": "noindex" });
+  return res.sendFile(ERROR_PAGE, err => {
+    if (err && !res.headersSent) sendError(res, status, code, message);
+  });
+}
+
 function notFoundHandler(req, res) {
-  const wantsHtml = req.method === "GET" && req.accepts(["html", "json"]) === "html" && !req.path.startsWith("/api/");
-  if (wantsHtml) {
+  if (wantsHtml(req)) {
     res.status(404).set("X-Robots-Tag", "noindex");
     return res.sendFile(NOT_FOUND_PAGE);
   }
@@ -60,6 +74,7 @@ function errorHandler(err, req, res, next) {
       req.log?.warn({ code: err.code }, err.message);
     }
     // Only status, code and the fixed user-facing message reach the client.
+    if (err.status >= 500) return sendServerError(req, res, err.status, err.code, err.message);
     return sendError(res, err.status, err.code, err.message);
   }
 
@@ -74,7 +89,7 @@ function errorHandler(err, req, res, next) {
   if (!req.log) console.error(err);
 
   // Never leak internal messages, stack traces or file paths to clients.
-  return sendError(res, 500, "INTERNAL_SERVER_ERROR", "Something went wrong. Please try again.");
+  return sendServerError(req, res, 500, "INTERNAL_SERVER_ERROR", "Something went wrong. Please try again.");
 }
 
 module.exports = {

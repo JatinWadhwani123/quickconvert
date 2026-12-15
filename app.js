@@ -12,6 +12,7 @@ const { csrfGuard, LEGACY_AUTH_PATHS } = require("./middleware/csrf");
 const { passport } = require("./config/passport");
 const { getPool } = require("./services/jobPool");
 const { readAssetVersions, isCurrentVersion } = require("./utils/assetVersions");
+const { indexStatus } = require("./utils/indexCheck");
 
 const authRoutes = require("./routes/auth");
 const googleAuthRoutes = require("./routes/googleAuth");
@@ -37,10 +38,13 @@ function createApp({ logger } = {}) {
   app.get("/health/ready", (req, res) => {
     // Not ready when the database is down or the conversion workers keep failing
     // to start (Render then restarts the instance). Pool internals are not exposed.
+    // "indexes" is the cached startup index check (utils/indexCheck.js: pending, ok,
+    // mismatch or error). It is reported, not part of "ok": a mismatch needs a person
+    // to look at it, and a restart would not fix it.
     const dbReady = mongoose.connection.readyState === 1;
     const processing = getPool().stats().healthy;
     const ok = dbReady && processing;
-    res.status(ok ? 200 : 503).json({ ok, database: dbReady ? "up" : "down", processing: processing ? "up" : "down" });
+    res.status(ok ? 200 : 503).json({ ok, database: dbReady ? "up" : "down", processing: processing ? "up" : "down", indexes: indexStatus() });
   });
 
   // Clean URLs and 301s for duplicates must win over the raw static files.

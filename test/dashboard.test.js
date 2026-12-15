@@ -21,6 +21,34 @@ const SECTIONS = ["overview", "profile", "security", "teams", "activity", "setti
 const TITLES = ["Overview", "Profile", "Security", "Teams", "Activity", "Settings", "Plans"];
 const TOOLS = ["/image-to-pdf", "/word-to-pdf", "/pdf-to-word", "/pdf-to-jpg", "/pdf-to-png", "/compress-pdf", "/compress-image", "/image-resizer", "/merge-pdf", "/split-pdf", "/rotate-pdf", "/organize-pdf", "/add-page-numbers", "/add-watermark"];
 const EMAIL = "dashboard@example.com";
+// Invented figures the dashboard must never show (the old fake "11 tools" count among them).
+const INVENTED = /Available tools|Account status|\b11\b|Upgrade options/;
+// The Security section lists each signed-in device as "Signed in <date, time> · last active <date, time>".
+// Those are real dates and times, so on the 11th of a month or between 11:00 and 11:59 they contain an
+// honest "11". Only that exact line is removed before the INVENTED check; every other "11" still fails it.
+const STAMP = String.raw`[A-Z][a-z]{2} \d{1,2}, \d{4}, \d{1,2}:\d{2}\s?[AP]M`;
+const SESSION_TIMES = new RegExp(`Signed in ${STAMP}(?: · last active ${STAMP})?`, "g");
+const withoutSessionTimes = text => text.replace(SESSION_TIMES, "");
+
+describe("the invented-figures check ignores only the device sign-in times", () => {
+  it("an invented 11 still fails, with or without a session time next to it", () => {
+    for (const text of [
+      "Overview 11",
+      "You have 11 tools",
+      "Available tools",
+      "Signed in Dec 11, 2026, 11:18 AM · last active Dec 11, 2026, 11:18 AM 11 tools"
+    ]) assert.match(withoutSessionTimes(text), INVENTED, text);
+  });
+
+  it("a real sign-in date or time containing 11 passes", () => {
+    for (const text of [
+      "Signed in Dec 11, 2026, 11:18 AM",
+      "Edge on Windows (this browser) Signed in Dec 15, 2026, 11:18 AM · last active Dec 15, 2026, 11:18 AMSign out",
+      "Signed in Nov 11, 2026, 11:11\u202fPM · last active Nov 11, 2026, 11:59 PM",
+      "Signed in as dashboard@example.com."
+    ]) assert.doesNotMatch(withoutSessionTimes(text), INVENTED, text);
+  });
+});
 
 describe("dashboard in a real browser", { skip, timeout: 300_000 }, () => {
   let base;
@@ -94,7 +122,7 @@ describe("dashboard in a real browser", { skip, timeout: 300_000 }, () => {
       plans: { text: plansSection.textContent.replace(/\\s+/g, " "), controls: plansSection.querySelectorAll("button, input, select, textarea, form, a").length }
     })`);
     assert.equal(s.metrics, 0);
-    assert.doesNotMatch(s.page, /Available tools|Account status|\b11\b|Upgrade options/);
+    assert.doesNotMatch(withoutSessionTimes(s.page), INVENTED);
     assert.match(s.activity.text, /Not available/);
     assert.match(s.activity.text, /does not save a history of the files you convert/);
     assert.equal(s.activity.controls, 0, "Activity has nothing that looks usable");
