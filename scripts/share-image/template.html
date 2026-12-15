@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<!--
+  Share-preview image (og:image), Stage 5.8. Not served and not linked from any page.
+  Output: public/images/share/quickconvert-share-v1.png, 1200 x 630 PNG without alpha.
+  To make a new version: change this file, render it at exactly 1200 x 630 CSS pixels
+  (device scale 1) with the fonts and logo below loaded, save it under a NEW name
+  (quickconvert-share-v2.png) and update og:image on every public page, so crawlers
+  that cached v1 fetch the new file.
+  Fonts: Noto Sans (SIL Open Font License, assets/fonts/OFL.txt). Logo: public/images/logo-160.png.
+  Text must stay true and inside the central 1080 x 520 px (X and WhatsApp crop the edges).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>QuickConvert share image</title>
+<style>
+  @font-face { font-family: "Noto Sans"; font-weight: 400; src: url("../../assets/fonts/NotoSans-Regular.ttf"); }
+  @font-face { font-family: "Noto Sans"; font-weight: 700; src: url("../../assets/fonts/NotoSans-Bold.ttf"); }
+  html, body { margin: 0; padding: 0; }
+  body { width: 1200px; height: 630px; overflow: hidden; background: #F7F5F0; font-family: "Noto Sans", sans-serif; color: #14181F; }
+  .frame { position: relative; box-sizing: border-box; width: 1200px; height: 630px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; }
+  .band { position: absolute; left: 0; top: 0; width: 1200px; height: 14px; background: #0B6B6D; }
+  .accent { width: 96px; height: 8px; border-radius: 4px; background: #F4B740; margin: 30px 0 30px; }
+  .brand { display: flex; align-items: center; gap: 30px; }
+  /* logo-160.png is the 113 x 113 orange mark above a white strip: show only the mark */
+  .mark { width: 140px; height: 140px; overflow: hidden; border-radius: 10px; flex: none; }
+  .mark img { display: block; width: 140px; height: 198px; }
+  .brand span { font-weight: 700; font-size: 112px; letter-spacing: -2px; line-height: 1; }
+  .tagline { font-weight: 700; font-size: 60px; color: #0B6B6D; line-height: 1.1; }
+  .tools { font-weight: 400; font-size: 40px; color: #3A4250; line-height: 1.2; margin-top: 16px; }
+  .domain { position: absolute; bottom: 52px; font-size: 26px; color: #5A6270; letter-spacing: 0.5px; }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="band"></div>
+    <div class="brand"><div class="mark"><img src="../../public/images/logo-160.png" alt=""></div><span>QuickConvert</span></div>
+    <div class="accent"></div>
+    <div class="tagline">Free PDF and image tools</div>
+    <div class="tools">Compress · Convert · Merge · Resize</div>
+    <div class="domain">quickconvert.online</div>
+  </div>
+</body>
+</html>

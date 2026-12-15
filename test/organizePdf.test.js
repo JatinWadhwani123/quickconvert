@@ -154,7 +154,7 @@ describe("Organize PDF (Stage 4.4b)", { timeout: 300_000 }, () => {
       assert.ok(description.length >= 70 && description.length <= 160, `description length ${description.length}`);
       assert.match(html, /<link rel="canonical" href="https:\/\/quickconvert\.online\/organize-pdf">/);
       for (const [property, value] of [["og:title", /Organize PDF/], ["og:description", /not uploaded/], ["og:type", /^website$/],
-        ["og:url", /^https:\/\/quickconvert\.online\/organize-pdf$/], ["og:image", /^https:\/\/quickconvert\.online\/logo\.png$/]]) {
+        ["og:url", /^https:\/\/quickconvert\.online\/organize-pdf$/], ["og:image", /^https:\/\/quickconvert\.online\/images\/share\/quickconvert-share-v1\.png$/]]) {
         assert.match((html.match(new RegExp(`<meta property="${property}" content="([^"]+)">`)) || [])[1] || "", value, property);
       }
       const faq = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1])).find(d => d["@type"] === "FAQPage");

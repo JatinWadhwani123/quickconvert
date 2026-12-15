@@ -113,7 +113,7 @@ describe("Rotate PDF (Stage 4.4a)", { timeout: 300_000 }, () => {
       assert.match(description, /in your browser/);
       assert.match(html, /<link rel="canonical" href="https:\/\/quickconvert\.online\/rotate-pdf">/);
       for (const [property, value] of [["og:title", /Rotate PDF/], ["og:description", /not uploaded/], ["og:type", /^website$/],
-        ["og:url", /^https:\/\/quickconvert\.online\/rotate-pdf$/], ["og:image", /^https:\/\/quickconvert\.online\/logo\.png$/]]) {
+        ["og:url", /^https:\/\/quickconvert\.online\/rotate-pdf$/], ["og:image", /^https:\/\/quickconvert\.online\/images\/share\/quickconvert-share-v1\.png$/]]) {
         const content = (html.match(new RegExp(`<meta property="${property}" content="([^"]+)">`)) || [])[1];
         assert.match(content || "", value, property);
       }
