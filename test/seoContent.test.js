@@ -102,4 +102,42 @@ describe("SEO content", () => {
     }
     assert.deepEqual(bad, []);
   });
+
+  // Stage 5.7 Part A: messages the server sends back are visible text too.
+  it("server messages use US spelling", () => {
+    const BRITISH = /\b(Cancelled|cancelled\.|was cancelled|optimised|optimise\b|recognised?|colours?\b|organise|behaviour|favourite|centre\b)/;
+    const ROOT = path.join(__dirname, "..");
+    const files = ["services", "services/processors", "routes", "middleware", "utils"].flatMap(d =>
+      fs.readdirSync(path.join(ROOT, d)).filter(n => n.endsWith(".js")).map(n => `${d}/${n}`));
+    const bad = [];
+    for (const file of files) {
+      const code = fs.readFileSync(path.join(ROOT, file), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+      for (const [literal] of code.matchAll(/"(?:[^"\\\n]|\\.)*"|`[^`]*`/g)) {
+        const m = literal.match(BRITISH);
+        if (m) bad.push(`${file}: ${m[0]}`);
+      }
+    }
+    assert.deepEqual(bad, []);
+  });
+
+  it("every Image Compressor link opens the image compressor", () => {
+    const wrong = [];
+    for (const file of htmlFiles()) {
+      for (const m of read(file).matchAll(/<a href="([^"]*)"[^>]*>\s*Image Compressor\s*<\/a>/g)) {
+        if (m[1] !== "/compress-image") wrong.push(`${file}: ${m[1]}`);
+      }
+    }
+    assert.deepEqual(wrong, []);
+  });
+
+  it("PDF to PNG and PDF to JPG don't promise transparency: both draw pages on white", () => {
+    // pdf.js paints a white background before drawing each page (public/js/tools/pdfToImages.mjs).
+    const png = text(read("pages/pdf-to-png.html"));
+    const jpg = text(read("pages/pdf-to-jpg.html"));
+    for (const [name, t] of [["pdf-to-png", png], ["pdf-to-jpg", jpg]]) {
+      assert.doesNotMatch(t, /preserves? transparency|if you need transparency|edges and transparency/i, name);
+    }
+    assert.match(png, /white page background \(transparent areas in the PDF become white\)/);
+    assert.match(jpg, /PDF to PNG does the same, so neither keeps transparency\./);
+  });
 });
