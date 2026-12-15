@@ -288,7 +288,8 @@ describe("performance (Stage 5.5)", () => {
     });
 
     it("the icon pages build the same <svg> Lucide did", async () => {
-      for (const [route, count] of [["/", 19], ["/login", 4], ["/register", 4]]) {
+      // /login: 5 since Stage 7.3 (the reset panel's show/hide eye).
+      for (const [route, count] of [["/", 19], ["/login", 5], ["/register", 4]]) {
         await browser.navigate(base + route);
         await browser.waitFor("document.readyState === 'complete' && document.querySelectorAll('svg.lucide').length > 0");
         const icons = await browser.evaluate(`[...document.querySelectorAll("svg.lucide")].map(svg => ({

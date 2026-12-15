@@ -314,7 +314,7 @@ describe("pre-registration attack, end to end", () => {
     // The victim resets the password from their mailbox.
     await json(base, "POST", "/api/reset/send-otp", { email: "target@gmail.com" });
     const otp = sent[sent.length - 1].html.match(/>(\d{6})</)[1];
-    const reset = await json(base, "POST", "/api/reset/verify-reset", { email: "target@gmail.com", otp, newPassword: "victim pass 99" });
+    const reset = await json(base, "POST", "/api/reset/verify-reset", { email: "target@gmail.com", otp, newPassword: "victim pass 99", confirmPassword: "victim pass 99" });
     assert.equal(reset.status, 200);
 
     assert.equal((await json(base, "GET", "/api/me", null, attackerToken)).status, 401, "attacker session revoked");

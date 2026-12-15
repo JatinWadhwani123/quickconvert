@@ -147,12 +147,12 @@ describe("real MongoDB", { skip: skip || false }, () => {
     await json(base, "POST", "/api/reset/send-otp", { email: address });
     const otp = lastCode(address);
     const results = await Promise.all(Array.from({ length: 20 }, () =>
-      json(base, "POST", "/api/reset/verify-reset", { email: address, otp: wrongOf(otp), newPassword: "new pass 1234" })));
+      json(base, "POST", "/api/reset/verify-reset", { email: address, otp: wrongOf(otp), newPassword: "new pass 1234", confirmPassword: "new pass 1234" })));
     assert.ok(results.every(r => r.status === 400));
     const user = await User.findOne({ email: address }).lean();
     assert.ok(user.otpAttempts <= 5, `attempts ${user.otpAttempts}`);
     assert.equal(user.resetOTP, null);
-    assert.equal((await json(base, "POST", "/api/reset/verify-reset", { email: address, otp, newPassword: "new pass 1234" })).status, 400);
+    assert.equal((await json(base, "POST", "/api/reset/verify-reset", { email: address, otp, newPassword: "new pass 1234", confirmPassword: "new pass 1234" })).status, 400);
   });
 
   it("password reset: the right code sent 10 times in parallel works exactly once and ends every session", async () => {
@@ -161,11 +161,38 @@ describe("real MongoDB", { skip: skip || false }, () => {
     await json(base, "POST", "/api/reset/send-otp", { email: address });
     const otp = lastCode(address);
     const results = await Promise.all(Array.from({ length: 10 }, (_, i) =>
-      json(base, "POST", "/api/reset/verify-reset", { email: address, otp, newPassword: `parallel pass ${i}00` })));
+      json(base, "POST", "/api/reset/verify-reset", { email: address, otp, newPassword: `parallel pass ${i}00`, confirmPassword: `parallel pass ${i}00` })));
     assert.equal(results.filter(r => r.status === 200).length, 1, results.map(r => r.status).join(","));
     const user = await User.findOne({ email: address });
     assert.equal(await Session.countDocuments({ user: user._id }), 0, "session rows deleted");
     assert.equal((await json(base, "GET", "/api/me", null, browser)).status, 401);
+  });
+
+  // Stage 7.3: the whole reset round trip on the real database. Before this, only the
+  // simulated database checked that the new password signs in after a reset.
+  it("password reset: the new password signs in, the old one no longer does, and a mismatch changes nothing", async () => {
+    const address = email("reset-login");
+    await register(address);
+    await json(base, "POST", "/api/reset/send-otp", { email: address });
+    const otp = lastCode(address);
+
+    const mismatch = await json(base, "POST", "/api/reset/verify-reset", { email: address, otp, newPassword: "fresh pass 2026", confirmPassword: "fresh pass 2027" });
+    assert.equal(mismatch.status, 400);
+    assert.equal(mismatch.data.error.code, "PASSWORD_MISMATCH");
+    const untouched = await User.findOne({ email: address }).lean();
+    assert.ok(untouched.resetOTP, "a mismatch does not consume the code");
+    assert.equal(untouched.otpAttempts || 0, 0, "a mismatch does not use up an attempt");
+    assert.equal((await json(base, "POST", "/api/login", { email: address, password: "correct horse 1" }, client())).status, 200, "old password still works after a mismatch");
+
+    const ok = await json(base, "POST", "/api/reset/verify-reset", { email: address, otp, newPassword: "fresh pass 2026", confirmPassword: "fresh pass 2026" });
+    assert.equal(ok.status, 200, JSON.stringify(ok.data));
+    const fresh = await json(base, "POST", "/api/login", { email: address, password: "fresh pass 2026" }, client());
+    assert.equal(fresh.status, 200, JSON.stringify(fresh.data));
+    const old = await json(base, "POST", "/api/login", { email: address, password: "correct horse 1" }, client());
+    assert.equal(old.status, 400);
+    assert.equal(old.data.error.code, "INVALID_CREDENTIALS");
+    const after = await User.findOne({ email: address }).lean();
+    assert.equal(after.resetOTP, null, "the code is used up");
   });
 
   it("email verification codes are single use under parallel requests", async () => {

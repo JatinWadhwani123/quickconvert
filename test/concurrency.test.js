@@ -58,12 +58,12 @@ describe("password reset under concurrency", () => {
     await json(base, "POST", "/api/reset/send-otp", { email });
     const otp = lastCode(email);
     const results = await Promise.all(Array.from({ length: 20 }, () =>
-      json(base, "POST", "/api/reset/verify-reset", { email, otp: wrongOf(otp), newPassword: "new pass 1234" })));
+      json(base, "POST", "/api/reset/verify-reset", { email, otp: wrongOf(otp), newPassword: "new pass 1234", confirmPassword: "new pass 1234" })));
     assert.ok(results.every(r => r.status === 400));
     const user = fakeDb.users().find(u => u.email === email);
     assert.ok(user.otpAttempts <= 5, `attempts recorded: ${user.otpAttempts}`);
     assert.equal(user.resetOTP, null, "code destroyed");
-    const late = await json(base, "POST", "/api/reset/verify-reset", { email, otp, newPassword: "new pass 1234" });
+    const late = await json(base, "POST", "/api/reset/verify-reset", { email, otp, newPassword: "new pass 1234", confirmPassword: "new pass 1234" });
     assert.equal(late.status, 400, "the right code no longer works");
   });
 
@@ -73,7 +73,7 @@ describe("password reset under concurrency", () => {
     await json(base, "POST", "/api/reset/send-otp", { email });
     const otp = lastCode(email);
     const results = await Promise.all(Array.from({ length: 10 }, (_, i) =>
-      json(base, "POST", "/api/reset/verify-reset", { email, otp, newPassword: `parallel pass ${i}00` })));
+      json(base, "POST", "/api/reset/verify-reset", { email, otp, newPassword: `parallel pass ${i}00`, confirmPassword: `parallel pass ${i}00` })));
     const winners = results.filter(r => r.status === 200);
     assert.equal(winners.length, 1, results.map(r => r.status).join(","));
     const index = results.indexOf(winners[0]);

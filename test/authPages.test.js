@@ -258,6 +258,104 @@ describe("login and register pages in a real browser", { skip, timeout: 300_000 
       { login: false, focused: "email", message: "" });
   });
 
+  /* ------------------------------------------- password reset (Stage 7.3) */
+
+  const openReset = async (width = 1280) => {
+    await open("/login", width);
+    await b.evaluate(`document.getElementById("forgotBtn").click(), true`);
+  };
+
+  it("reset: one eye shows and hides both new-password boxes and says which it will do", async () => {
+    await openReset();
+    await fill("newPass", "first-value");
+    await fill("newPassConfirm", "second-value");
+    const state = async () => b.evaluate(`(() => { const btn = document.getElementById("toggleNewPassBtn");
+      return { a: document.getElementById("newPass").type, b: document.getElementById("newPassConfirm").type,
+        pressed: btn.getAttribute("aria-pressed"), label: btn.getAttribute("aria-label"), controls: btn.getAttribute("aria-controls") }; })()`);
+    assert.deepEqual(await state(), { a: "password", b: "password", pressed: "false", label: "Show new passwords", controls: "newPass newPassConfirm" });
+    await b.evaluate(`document.getElementById("toggleNewPassBtn").focus(), true`);
+    await key("Enter", "Enter", 13);
+    assert.deepEqual(await state(), { a: "text", b: "text", pressed: "true", label: "Hide new passwords", controls: "newPass newPassConfirm" });
+    await key(" ", "Space", 32);
+    assert.deepEqual(await state(), { a: "password", b: "password", pressed: "false", label: "Show new passwords", controls: "newPass newPassConfirm" });
+    assert.deepEqual([await $("newPass", "value"), await $("newPassConfirm", "value")], ["first-value", "second-value"], "values are kept");
+  });
+
+  it("reset: both fields are labelled and the rule matches the server (8 to 128 characters)", async () => {
+    await openReset();
+    const s = await b.evaluate(`(() => {
+      const a = document.getElementById("newPass"), c = document.getElementById("newPassConfirm");
+      return { a: a.labels[0]?.textContent.trim(), c: c.labels[0]?.textContent.trim(), hint: document.getElementById(a.getAttribute("aria-describedby"))?.textContent.trim(),
+        auto: [a.autocomplete, c.autocomplete] };
+    })()`);
+    assert.deepEqual(s, { a: "New password", c: "Confirm new password", hint: "Use 8 to 128 characters.", auto: ["new-password", "new-password"] });
+  });
+
+  it("reset: a short password or two different passwords are explained, marked and focused, and nothing is sent", async () => {
+    await openReset();
+    const before = posts("/api/reset/verify-reset");
+    await fill("otpEmail", "someone@example.com");
+    await fill("otpCode", "123456");
+    const attempt = () => b.evaluate(`(document.getElementById("resetBtn").click(), {
+      text: document.getElementById("errorBox").textContent, role: document.getElementById("errorBox").getAttribute("role"),
+      a: document.getElementById("newPass").getAttribute("aria-invalid"), c: document.getElementById("newPassConfirm").getAttribute("aria-invalid"),
+      focused: document.activeElement.id })`);
+
+    await fill("newPass", "short");
+    await fill("newPassConfirm", "short");
+    assert.deepEqual(await attempt(), { text: "Use 8 to 128 characters.", role: "alert", a: "true", c: null, focused: "newPass" });
+
+    await fill("newPass", "x".repeat(129));
+    await fill("newPassConfirm", "x".repeat(129));
+    assert.equal((await attempt()).text, "Use 8 to 128 characters.");
+
+    await fill("newPass", "long enough 1");
+    await fill("newPassConfirm", "long enough 2");
+    assert.deepEqual(await attempt(), { text: "The two passwords don't match. Type the same new password in both boxes.", role: "alert", a: null, c: "true", focused: "newPassConfirm" });
+
+    await fill("newPassConfirm", "");
+    assert.deepEqual(await attempt(), { text: "Fill in all password reset fields.", role: "alert", a: null, c: "true", focused: "newPassConfirm" });
+    await sleep(200);
+    assert.equal(posts("/api/reset/verify-reset"), before, "no request was sent");
+  });
+
+  it("reset: the full flow in the browser, then the new password signs in", async () => {
+    // The test server has no email service (Send OTP answers 503 here; sending the code is
+    // covered in auth.test.js), so the test sets a known code the way the server stores
+    // codes: a SHA-256 hash, a 10-minute expiry and no attempts used.
+    const { sha256 } = require("../utils/tokens");
+    await signOut();
+    const address = "reset-flow@example.com";
+    assert.equal((await helpers.json(base, "POST", "/api/register", { email: address, password: "old password 1" }, helpers.client())).status, 201);
+    await openReset();
+    await fill("otpEmail", address);
+    fakeDb.updateUser(address, { resetOTP: sha256("246810"), otpExpiry: new Date(Date.now() + 600_000), otpAttempts: 0 });
+    await fill("otpCode", "246810");
+    await fill("newPass", "new password 22");
+    await fill("newPassConfirm", "new password 22");
+    await b.evaluate(`document.getElementById("resetBtn").click(), true`);
+    for (let i = 0; i < 50 && await $("loginPanel", "hidden"); i += 1) await sleep(100);
+    assert.deepEqual(await b.evaluate(`({ login: document.getElementById("loginPanel").hidden, email: document.getElementById("email").value,
+      text: document.getElementById("errorBox").textContent, kind: document.getElementById("errorBox").dataset.kind })`),
+      { login: false, email: address, text: "Password reset. You can log in now.", kind: "success" });
+    const lastReset = b.events.filter(e => e.method === "Network.requestWillBeSent" && new URL(e.params.request.url).pathname === "/api/reset/verify-reset").pop();
+    assert.deepEqual(Object.keys(JSON.parse(lastReset.params.request.postData)).sort(), ["confirmPassword", "email", "newPassword", "otp"]);
+    assert.equal((await helpers.json(base, "POST", "/api/login", { email: address, password: "new password 22" }, helpers.client())).status, 200);
+    assert.equal((await helpers.json(base, "POST", "/api/login", { email: address, password: "old password 1" }, helpers.client())).status, 400);
+  });
+
+  it("reset: Tab moves through the reset panel in reading order with visible focus", async () => {
+    await openReset();
+    await b.evaluate(`document.activeElement?.blur(); window.getSelection().removeAllRanges(); document.getElementById("otpPanel").querySelector("h2").setAttribute("tabindex", "-1"); document.getElementById("otpPanel").querySelector("h2").focus(); true`);
+    const order = [];
+    for (let i = 0; i < 8; i += 1) {
+      await tab();
+      order.push(await b.evaluate(`(() => { const el = document.activeElement; const st = getComputedStyle(el); return { name: el.id, visible: st.outlineStyle !== "none" || st.boxShadow !== "none" }; })()`));
+    }
+    assert.deepEqual(order.map(o => o.name), ["otpEmail", "sendOtpBtn", "otpCode", "newPass", "toggleNewPassBtn", "newPassConfirm", "resetBtn", "backBtn"]);
+    assert.deepEqual(order.filter(o => !o.visible), [], "every stop shows focus");
+  });
+
   /* ---------------------------------------------------------------- keyboard */
 
   it("login: Tab moves through the page in reading order with visible focus", async () => {

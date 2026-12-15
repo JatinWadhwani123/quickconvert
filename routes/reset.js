@@ -40,12 +40,20 @@ router.post("/send-otp", async (req, res) => {
 });
 
 router.post("/verify-reset", async (req, res) => {
+  // The new password must be typed twice (Stage 7.3). Checked before the code, so a
+  // mismatch saves nothing and does not use up one of the code's attempts.
+  const confirm = req.body?.confirmPassword;
+  if (typeof confirm !== "string" || !confirm) throw badRequest("Confirm your new password.", "CONFIRM_REQUIRED");
+  if (typeof req.body?.newPassword === "string" && confirm !== req.body.newPassword) {
+    throw badRequest("The two passwords don't match. Type the same new password in both boxes.", "PASSWORD_MISMATCH");
+  }
+
   const parsed = z.object({
     email: emailSchema,
     otp: z.string().trim().regex(/^\d{6}$/),
     newPassword: z.string().min(8).max(128)
   }).safeParse(req.body ?? {});
-  if (!parsed.success) throw badRequest("Enter your email, the 6-digit code and a new password of at least 8 characters.", "VALIDATION_FAILED");
+  if (!parsed.success) throw badRequest("Enter your email, the 6-digit code and a new password of 8 to 128 characters.", "VALIDATION_FAILED");
 
   const { email, otp, newPassword } = parsed.data;
   const invalid = () => badRequest("The code is incorrect or has expired. Request a new one.", "INVALID_OTP");

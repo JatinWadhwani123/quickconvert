@@ -203,7 +203,7 @@ describe("password reset", () => {
     assert.equal(sent.length, before + 1);
     assert.equal(sent[sent.length - 1].to, "gina@example.com");
 
-    const res = await json(base, "POST", "/api/reset/verify-reset", { email: "gina@example.com", otp: lastOtp(), newPassword: "reset pass 123" });
+    const res = await json(base, "POST", "/api/reset/verify-reset", { email: "gina@example.com", otp: lastOtp(), newPassword: "reset pass 123", confirmPassword: "reset pass 123" });
     assert.equal(res.status, 200);
     assert.equal((await json(base, "GET", "/api/me", null, oldToken)).status, 401);
     assert.equal((await json(base, "GET", "/api/me", null, other)).status, 401);
@@ -230,10 +230,33 @@ describe("password reset", () => {
     const otp = lastOtp();
     const wrong = otp === "000000" ? "111111" : "000000";
     for (let i = 0; i < 5; i += 1) {
-      assert.equal((await json(base, "POST", "/api/reset/verify-reset", { email: "ivy@example.com", otp: wrong, newPassword: "new pass 1234" })).status, 400);
+      assert.equal((await json(base, "POST", "/api/reset/verify-reset", { email: "ivy@example.com", otp: wrong, newPassword: "new pass 1234", confirmPassword: "new pass 1234" })).status, 400);
     }
-    const res = await json(base, "POST", "/api/reset/verify-reset", { email: "ivy@example.com", otp, newPassword: "new pass 1234" });
+    const res = await json(base, "POST", "/api/reset/verify-reset", { email: "ivy@example.com", otp, newPassword: "new pass 1234", confirmPassword: "new pass 1234" });
     assert.equal(res.status, 400, "correct code no longer works after lockout");
+  });
+
+  // Stage 7.3: the new password is typed twice; the server checks both are present and equal.
+  it("requires the confirmation: missing or different saves nothing and keeps the code usable", async () => {
+    await registerAndLogin("jill@example.com");
+    await json(base, "POST", "/api/reset/send-otp", { email: "jill@example.com" });
+    const otp = lastOtp();
+    const missing = await json(base, "POST", "/api/reset/verify-reset", { email: "jill@example.com", otp, newPassword: "new pass 1234" });
+    assert.equal(missing.status, 400);
+    assert.equal(missing.data.error.code, "CONFIRM_REQUIRED");
+    assert.equal(missing.data.error.message, "Confirm your new password.");
+    const different = await json(base, "POST", "/api/reset/verify-reset", { email: "jill@example.com", otp, newPassword: "new pass 1234", confirmPassword: "new pass 1235" });
+    assert.equal(different.status, 400);
+    assert.equal(different.data.error.code, "PASSWORD_MISMATCH");
+    assert.equal(different.data.error.message, "The two passwords don't match. Type the same new password in both boxes.");
+    // Nothing changed: the old password still signs in, and the same code still works once.
+    assert.equal((await login("jill@example.com")).res.status, 200);
+    const user = fakeDb.users().find(u => u.email === "jill@example.com");
+    assert.equal(user.otpAttempts || 0, 0, "a mismatch does not use up a code attempt");
+    const ok = await json(base, "POST", "/api/reset/verify-reset", { email: "jill@example.com", otp, newPassword: "new pass 1234", confirmPassword: "new pass 1234" });
+    assert.equal(ok.status, 200);
+    assert.equal((await login("jill@example.com", "new pass 1234")).res.status, 200);
+    assert.equal((await login("jill@example.com")).res.status, 400, "the old password no longer works");
   });
 });
 

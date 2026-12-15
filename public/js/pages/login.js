@@ -84,6 +84,13 @@
     $("togglePassBtn").setAttribute("aria-pressed", String(reveal));
     $("togglePassBtn").setAttribute("aria-label", reveal ? "Hide password" : "Show password");
   });
+  // One eye shows or hides both new-password boxes, so they can be compared.
+  $("toggleNewPassBtn").addEventListener("click", () => {
+    const reveal = $("newPass").type === "password";
+    for (const id of ["newPass", "newPassConfirm"]) $(id).type = reveal ? "text" : "password";
+    $("toggleNewPassBtn").setAttribute("aria-pressed", String(reveal));
+    $("toggleNewPassBtn").setAttribute("aria-label", reveal ? "Hide new passwords" : "Show new passwords");
+  });
   $("forgotBtn").addEventListener("click", () => {
     $("otpEmail").value = $("email").value.trim();
     panel("reset");
@@ -153,13 +160,25 @@
     const email = $("otpEmail").value.trim();
     const otp = $("otpCode").value.trim();
     const newPassword = $("newPass").value;
-    if (!email || !otp || !newPassword) {
+    const confirmPassword = $("newPassConfirm").value;
+    if (!email || !otp || !newPassword || !confirmPassword) {
       show("Fill in all password reset fields.");
-      return missing("otpEmail", "otpCode", "newPass");
+      return missing("otpEmail", "otpCode", "newPass", "newPassConfirm");
+    }
+    // The same rule the server enforces (8 to 128 characters, nothing trimmed).
+    if (newPassword.length < 8 || newPassword.length > 128) {
+      show("Use 8 to 128 characters.");
+      $("newPass").setAttribute("aria-invalid", "true");
+      return $("newPass").focus();
+    }
+    if (newPassword !== confirmPassword) {
+      show("The two passwords don't match. Type the same new password in both boxes.");
+      $("newPassConfirm").setAttribute("aria-invalid", "true");
+      return $("newPassConfirm").focus();
     }
     busy($("resetBtn"), true);
     try {
-      await api("/api/reset/verify-reset", { email, otp, newPassword });
+      await api("/api/reset/verify-reset", { email, otp, newPassword, confirmPassword });
       $("email").value = email;
       panel("login");
       show("Password reset. You can log in now.", "success");
