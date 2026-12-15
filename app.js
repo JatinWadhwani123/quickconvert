@@ -27,8 +27,10 @@ const PUBLIC_DIR = path.join(__dirname, "public");
 const VERSIONED_ASSET = /\.(?:js|mjs|css|png|jpe?g|webp|svg|ico|woff2?)$/i;
 const PDFJS_DIR = path.dirname(require.resolve("pdfjs-dist/package.json"));
 
-function createApp({ logger } = {}) {
+function createApp({ logger, alerts } = {}) {
   const app = express();
+  // Stage 8.2: alert emails for real server faults (utils/alerts.js; off without ALERT_EMAIL).
+  app.locals.alerts = alerts || require("./utils/alerts").getAlerts(logger);
 
   applySecurityMiddleware(app, { logger });
   app.use(canonicalHost({ enabled: env.isProduction && env.CANONICAL_REDIRECT }));

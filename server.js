@@ -7,9 +7,20 @@ const { createApp } = require("./app");
 const { getPool } = require("./services/jobPool");
 const { settled: toolCleanupSettled, heldJobs, unfinishedEngines } = require("./services/fileToolsService");
 const { cleanupAtBoot, startUploadCleanupJob } = require("./utils/fileCleanup");
-const { runIndexCheck } = require("./utils/indexCheck");
+const { runIndexCheck, STATUS: INDEX_STATUS } = require("./utils/indexCheck");
+const { getAlerts, indexFindingNames, installCrashHandlers } = require("./utils/alerts");
+const { createDbWatch } = require("./utils/dbWatch");
 
 const logger = pino({ level: process.env.LOG_LEVEL || "info" });
+// Stage 8.2: alert emails for real faults (off unless ALERT_EMAIL is set on the host).
+const alerts = getAlerts(logger);
+const dbWatch = createDbWatch({
+  connection: mongoose.connection,
+  onDown: ({ downForMs }) => {
+    logger.error({ downForSeconds: Math.round(downForMs / 1000) }, "MongoDB unreachable");
+    alerts.alert("DATABASE_UNREACHABLE", { details: [`unreachable for ${Math.round(downForMs / 1000)} s`] });
+  }
+});
 const SHUTDOWN_GRACE_MS = 25_000;
 
 // Connect in the background with retries. File tools work without the database;
@@ -19,10 +30,15 @@ async function connectWithRetry(attempt = 1) {
   try {
     await mongoose.connect(env.MONGO_URI, { serverSelectionTimeoutMS: 10_000 });
     logger.info("MongoDB connected");
+    dbWatch.up();
     // Once per start: compare the live indexes with the models (read-only, cached for
     // /health/ready). See utils/indexCheck.js for the 2026-12-14 incident behind it.
-    runIndexCheck({ logger }).catch(() => {});
+    runIndexCheck({ logger }).then(result => {
+      // Stage 8.2: names only the collection and index (no documents, no key values).
+      if (result?.status === INDEX_STATUS.MISMATCH) alerts.alert("INDEX_MISMATCH", { details: indexFindingNames(result.findings) });
+    }).catch(() => {});
   } catch (err) {
+    dbWatch.down();
     const delay = Math.min(30_000, 1000 * 2 ** Math.min(attempt, 5));
     logger.error({ err: { name: err.name, message: err.message }, attempt, retryInMs: delay }, "MongoDB connection failed");
     if (!shuttingDown) setTimeout(() => connectWithRetry(attempt + 1), delay).unref();
@@ -32,13 +48,21 @@ async function connectWithRetry(attempt = 1) {
 let shuttingDown = false;
 
 async function start() {
-  const app = createApp({ logger });
+  const app = createApp({ logger, alerts });
+  mongoose.connection.on("disconnected", () => { if (!shuttingDown) dbWatch.down(); });
+  mongoose.connection.on("reconnected", () => dbWatch.up());
+  mongoose.connection.on("connected", () => dbWatch.up());
   // Removes folders of QuickConvert processes that are proven dead (crash, forced
   // exit); never another live process's files (utils/uploadOwner.js).
   await cleanupAtBoot(logger).catch(err => logger.warn({ err }, "Startup upload cleanup failed"));
   const cleanupTask = startUploadCleanupJob(logger);
 
-  const server = app.listen(env.PORT, () => logger.info(`QuickConvert running on port ${env.PORT}`));
+  const server = app.listen(env.PORT, () => {
+    logger.info(`QuickConvert running on port ${env.PORT}`);
+    logger.info({ alerts: alerts.enabled ? "on" : "off" }, "Alert emails"); // never the address
+    // ALERT_TEST=1 on the host: one test email at this start; then remove the setting.
+    if (env.ALERT_TEST === "1") alerts.alert("TEST");
+  });
   // Lets the operator confirm on the real host what memory limit Node detected
   // and which processing limits are in force (no secrets in here).
   const container = createContainerMemory().read();
@@ -127,19 +151,16 @@ async function start() {
   // Memory that stays above the limit with nothing running would make every job
   // fail; exit gracefully (code 1) so the platform restarts a clean process.
   getPool().onMemoryStuck = () => shutdown("MEMORY_STUCK", 1);
+  // Stage 8.2: one structured line per job instead of pdf-lib's plain-text warnings.
+  getPool().onParserWarnings = info => logger.info(info, "PDF parser warnings");
 
   process.on("SIGTERM", () => shutdown("SIGTERM"));
   process.on("SIGINT", () => shutdown("SIGINT"));
 }
 
-process.on("unhandledRejection", reason => {
-  logger.error({ err: reason }, "Unhandled promise rejection");
-});
-
-process.on("uncaughtException", err => {
-  logger.fatal({ err }, "Uncaught exception; exiting");
-  process.exit(1);
-});
+// Stage 8.2: log as before, alert, and on an uncaught exception wait at most 3 s for
+// the email before exiting with code 1 (utils/alerts.js).
+installCrashHandlers({ logger, alerts });
 
 start().catch(err => {
   logger.fatal({ err }, "Failed to start QuickConvert");

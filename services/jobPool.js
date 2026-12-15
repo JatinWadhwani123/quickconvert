@@ -196,6 +196,8 @@ class JobPool {
     this.lastKillBytes = 0;
     this.stuckAfterMs = stuckAfterMs;
     this.onMemoryStuck = onMemoryStuck;
+    // Stage 8.2: set by server.js to log pdf-lib parser warnings as one structured line.
+    this.onParserWarnings = null;
     this.stuckTimer = null;
     this.admissionDelays = 0;
     this.pumpTimer = null;
@@ -298,6 +300,12 @@ class JobPool {
       const job = slot.job;
       if (!job || message.id !== job.id || slot.worker !== worker) return;
       slot.failures = 0;
+      // Stage 8.2: pdf-lib's plain-text warnings, counted in the worker (services/worker.js).
+      if (message.parserWarnings) {
+        const info = { tool: job.tool, count: message.parserWarnings };
+        if (this.onParserWarnings) this.onParserWarnings(info);
+        else this.logger.info?.(info, "PDF parser warnings");
+      }
       this.finish(slot, job, message.ok ? null : deserializeError(message.error), message.result);
     });
 

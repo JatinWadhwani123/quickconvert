@@ -72,6 +72,11 @@ const envSchema = z.object({
   MAIL_FROM: optionalString,
   MAIL_TO: optionalString,
   EMAIL_USER: optionalString,
+  // Stage 8.2: where alert emails go. Optional; without it alerts are off (logs only).
+  // Set only in the host's settings, never in the repository.
+  ALERT_EMAIL: optionalString,
+  // "1": send one "alerts are on" email at the next start, to test the setup.
+  ALERT_TEST: optionalString,
   GOOGLE_CLIENT_ID: optionalString,
   GOOGLE_CLIENT_SECRET: optionalString,
 
@@ -159,6 +164,7 @@ module.exports = {
   // The keys that encrypt 2FA secrets (validated above; read by utils/secretBox.js).
   twoFactorKeys,
   mailEnabled: Boolean(env.RESEND_API_KEY && env.MAIL_FROM),
+  alertsEnabled: Boolean(env.RESEND_API_KEY && env.MAIL_FROM && env.ALERT_EMAIL && env.ALERT_EMAIL.includes("@")),
   // Existing behaviour: contact mail goes to EMAIL_USER. MAIL_TO is only a fallback.
   contactRecipient: env.EMAIL_USER || env.MAIL_TO
 };

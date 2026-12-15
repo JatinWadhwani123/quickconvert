@@ -10,7 +10,7 @@ process.env.JOB_QUEUE_LIMIT = process.env.JOB_QUEUE_LIMIT || "10";
 process.env.MAX_UPLOAD_MB = process.env.MAX_UPLOAD_MB || "5";
 process.env.MAX_TOTAL_UPLOAD_MB = process.env.MAX_TOTAL_UPLOAD_MB || "12";
 // TWOFA_*: tests always use the fixed test-only key in utils/secretKey.js.
-for (const key of ["RESEND_API_KEY", "MAIL_FROM", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "EMAIL_USER", "MAIL_TO", "TWOFA_ENCRYPTION_KEY", "TWOFA_ENCRYPTION_KEY_OLD"]) {
+for (const key of ["RESEND_API_KEY", "MAIL_FROM", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "EMAIL_USER", "MAIL_TO", "TWOFA_ENCRYPTION_KEY", "TWOFA_ENCRYPTION_KEY_OLD", "ALERT_EMAIL", "ALERT_TEST"]) {
   delete process.env[key];
 }
 // Every test process works in its own temporary uploads folder (QC_UPLOADS_DIR),
@@ -270,9 +270,9 @@ function installFakeDb() {
 
 /* ------------------------------------------------------------ HTTP helpers */
 
-async function startServer() {
+async function startServer(options = {}) {
   const { createApp } = require("../app");
-  const app = createApp();
+  const app = createApp(options);
   const server = await new Promise(resolve => {
     const s = app.listen(0, "127.0.0.1", () => resolve(s));
   });
