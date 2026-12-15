@@ -95,6 +95,52 @@ describe("real MongoDB", { skip: skip || false }, () => {
     assert.ok(sessionIndexes.some(i => i.key.expiresAt === 1 && i.expireAfterSeconds === 0), "TTL on expiresAt");
   });
 
+  // Stage 5.2c: the 2026-12-14 outage on a real server. Production's sessions collection had
+  // a legacy UNIQUE index on tokenHash; rows without tokenHash all count as null, so only
+  // one session could exist. utils/indexCheck.js must report it (and a non-TTL expiresAt_1).
+  it("reproduces the legacy unique tokenHash outage, and the startup index check reports it", async () => {
+    const { runIndexCheck } = require("../utils/indexCheck");
+    const models = [User, Team, Session];
+    const clean = await runIndexCheck({ models });
+    assert.equal(clean.status, "ok", JSON.stringify(clean.findings));
+
+    await Session.deleteMany({});
+    await Session.collection.createIndex({ tokenHash: 1 }, { unique: true, name: "tokenHash_1" });
+    const address = email("legacy");
+    try {
+      await register(address); // the first session takes the one "null" slot
+      const second = await json(base, "POST", "/api/login", { email: address, password: "correct horse 1" }, client());
+      assert.equal(second.status, 500, "a second sign-in fails with E11000, as in production");
+      assert.equal(await Session.countDocuments(), 1);
+
+      const found = await runIndexCheck({ models });
+      assert.equal(found.status, "mismatch");
+      assert.deepEqual(found.findings, [{ collection: "sessions", kind: "unexpected", name: "tokenHash_1", key: { tokenHash: 1 }, unique: true }]);
+    } finally {
+      await Session.collection.dropIndex("tokenHash_1");
+    }
+
+    for (let i = 0; i < 2; i += 1) {
+      const again = await json(base, "POST", "/api/login", { email: address, password: "correct horse 1" }, client());
+      assert.equal(again.status, 200, "sign-in works once the index is gone");
+    }
+    assert.equal((await runIndexCheck({ models })).status, "ok");
+  });
+
+  it("the index check reports an expiresAt_1 index without TTL as an options mismatch", async () => {
+    const { runIndexCheck } = require("../utils/indexCheck");
+    await Session.collection.dropIndex("expiresAt_1");
+    await Session.collection.createIndex({ expiresAt: 1 }, { name: "expiresAt_1" });
+    try {
+      const found = await runIndexCheck({ models: [Session] });
+      assert.deepEqual(found.findings, [{ collection: "sessions", kind: "options", name: "expiresAt_1", key: { expiresAt: 1 }, expected: { expireAfterSeconds: 0 }, actual: { expireAfterSeconds: null } }]);
+    } finally {
+      await Session.collection.dropIndex("expiresAt_1");
+      await Session.collection.createIndex({ expiresAt: 1 }, { name: "expiresAt_1", expireAfterSeconds: 0 });
+    }
+    assert.equal((await runIndexCheck({ models: [Session] })).status, "ok");
+  });
+
   it("password reset: 20 parallel wrong guesses check at most 5 and destroy the code", async () => {
     const address = email("reset");
     await register(address);

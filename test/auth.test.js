@@ -304,7 +304,8 @@ describe("database outage", () => {
     const res = await fetch(`${base}/health/ready`);
     const body = await res.json();
     assert.equal(res.status, 200);
-    assert.deepEqual(body, { ok: true, database: "up", processing: "up" });
+    // "indexes" is the cached startup index check (utils/indexCheck.js); it has not run here.
+    assert.deepEqual(body, { ok: true, database: "up", processing: "up", indexes: "pending" });
   });
 
   it("keeps tools and pages up while account routes return 503", async () => {

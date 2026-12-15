@@ -41,7 +41,11 @@ const UPLOADS = isolatedUploads.dir; // this test process's isolated uploads fol
 //    respect to concurrent requests (as a single-document update is in MongoDB);
 //  * save() of an existing document writes only the modified paths ($set), like
 //    Mongoose, so it never overwrites fields changed atomically elsewhere;
-//  * unique indexes on User.email and the sparse User.googleId.
+//  * unique indexes on User.email and the sparse User.googleId;
+//  * extra "live" indexes a test adds with addIndex() (e.g. a legacy unique index left
+//    over in production, incident 2026-12-14): listed by Model.collection.indexes() and,
+//    when unique, enforced on every insert and update with MongoDB's rule that a missing
+//    field counts as null (unless sparse). Model.init() resolves at once.
 const comparable = value => {
   if (value instanceof Date) return value.getTime();
   if (value && typeof value === "object" && value._bsontype === "ObjectId") return String(value);
@@ -109,6 +113,10 @@ function applyUpdate(raw, update) {
 function installFakeDb() {
   const stores = new Map();
   const restore = [];
+  // Per model: indexes added by the test, in MongoDB's listIndexes format.
+  const extraIndexes = new Map();
+  const indexName = key => Object.entries(key).map(([field, dir]) => `${field}_${dir}`).join("_");
+  const sameKey = (a, b) => JSON.stringify(Object.entries(a)) === JSON.stringify(Object.entries(b));
   const storeFor = Model => {
     if (!stores.has(Model.modelName)) stores.set(Model.modelName, new Map());
     return stores.get(Model.modelName);
@@ -131,11 +139,20 @@ function installFakeDb() {
     };
     const duplicate = () => Object.assign(new Error("E11000 duplicate key"), { code: 11000 });
     const assertUnique = raw => {
-      if (Model.modelName !== "User") return;
       for (const other of store.values()) {
         if (String(other._id) === String(raw._id)) continue;
-        if (other.email === raw.email) throw duplicate();
-        if (!isNil(raw.googleId) && other.googleId === raw.googleId) throw duplicate();
+        if (Model.modelName === "User") {
+          if (other.email === raw.email) throw duplicate();
+          if (!isNil(raw.googleId) && other.googleId === raw.googleId) throw duplicate();
+        }
+        for (const index of extraIndexes.get(Model.modelName) || []) {
+          if (!index.unique) continue;
+          const fields = Object.keys(index.key);
+          if (index.sparse && fields.every(field => isNil(raw[field]))) continue;
+          if (fields.every(field => same(raw[field], other[field]))) {
+            throw Object.assign(duplicate(), { keyPattern: index.key });
+          }
+        }
       }
     };
     const findRaw = q => [...store.values()].find(doc => matches(doc, q));
@@ -163,6 +180,16 @@ function installFakeDb() {
       return this;
     });
     patch(Model, "create", async data => new Model(data).save());
+    patch(Model, "init", async () => {});
+    // The declared indexes as MongoDB would list them, with any index the test added
+    // (an added index with the same key pattern replaces the declared one).
+    patch(Model.collection, "indexes", async () => {
+      const extras = extraIndexes.get(Model.modelName) || [];
+      const declared = Model.schema.indexes()
+        .filter(([key]) => !extras.some(extra => sameKey(extra.key, key)))
+        .map(([key, options]) => ({ v: 2, key, name: indexName(key), ...options }));
+      return [{ v: 2, key: { _id: 1 }, name: "_id_" }, ...declared, ...extras.map(extra => ({ ...extra }))];
+    });
     patch(Model, "findById", id => query(mongoose.isValidObjectId(id) ? hydrate(store.get(String(id))) : null));
     patch(Model, "findOne", q => query(hydrate(findRaw(q))));
     patch(Model, "find", q => query([...store.values()].filter(doc => matches(doc, q)).map(hydrate)));
@@ -230,6 +257,12 @@ function installFakeDb() {
       const store = storeFor(require("../models/user"));
       for (const [id, doc] of store) if (doc.email === email) store.set(id, { ...doc, ...fields });
     },
+    // Adds an index to a collection as if it existed in the database (e.g. a legacy one).
+    addIndex: (modelName, key, options = {}) => {
+      const list = extraIndexes.get(modelName) || [];
+      extraIndexes.set(modelName, [...list, { v: 2, key, name: options.name || indexName(key), ...options }]);
+    },
+    clearIndexes: () => extraIndexes.clear(),
     reset: () => stores.forEach(store => store.clear()),
     restore: () => restore.reverse().forEach(fn => fn())
   };

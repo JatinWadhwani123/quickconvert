@@ -7,6 +7,7 @@ const { createApp } = require("./app");
 const { getPool } = require("./services/jobPool");
 const { settled: toolCleanupSettled, heldJobs, unfinishedEngines } = require("./services/fileToolsService");
 const { cleanupAtBoot, startUploadCleanupJob } = require("./utils/fileCleanup");
+const { runIndexCheck } = require("./utils/indexCheck");
 
 const logger = pino({ level: process.env.LOG_LEVEL || "info" });
 const SHUTDOWN_GRACE_MS = 25_000;
@@ -18,6 +19,9 @@ async function connectWithRetry(attempt = 1) {
   try {
     await mongoose.connect(env.MONGO_URI, { serverSelectionTimeoutMS: 10_000 });
     logger.info("MongoDB connected");
+    // Once per start: compare the live indexes with the models (read-only, cached for
+    // /health/ready). See utils/indexCheck.js for the 2026-12-14 incident behind it.
+    runIndexCheck({ logger }).catch(() => {});
   } catch (err) {
     const delay = Math.min(30_000, 1000 * 2 ** Math.min(attempt, 5));
     logger.error({ err: { name: err.name, message: err.message }, attempt, retryInMs: delay }, "MongoDB connection failed");

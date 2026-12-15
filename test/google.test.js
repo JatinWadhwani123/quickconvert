@@ -328,3 +328,50 @@ describe("pre-registration attack, end to end", () => {
     assert.equal((await callback({ code: "target", state: link.state, cookie: link.cookie })).location, "/dashboard?google=linked");
   });
 });
+
+// Stage 5.2c. The browser navigates to the callback, so every failure must end on a page
+// that explains it. Before, an unexpected error showed raw JSON (the 2026-12-14 outage:
+// {"error":{"code":"INTERNAL_SERVER_ERROR",...}} after Google sign-in).
+describe("callback failures end on a page, never on a JSON body", () => {
+  it("a session write that fails (the legacy unique tokenHash index) redirects to /login?error=google_failed", async () => {
+    fakeDb.addIndex("Session", { tokenHash: 1 }, { unique: true });
+    try {
+      const result = await googleLogin("newbie");
+      assert.equal(result.status, 302);
+      assert.equal(result.location, "/login?error=google_failed");
+      assert.equal(result.cookies.find(c => c.name === "qc_sid" || c.name === "__Host-qc_sid"), undefined, "no session cookie");
+    } finally {
+      fakeDb.clearIndexes();
+    }
+    assert.equal((await googleLogin("newbie")).location, "/auth-success.html", "works again once the index is gone");
+  });
+
+  it("an unexpected error while connecting Google redirects to /dashboard?google=failed", async () => {
+    const browser = await register("link-error@example.com");
+    const link = await startLink(browser);
+    assert.equal(link.status, 200);
+    const User = require("../models/user");
+    const original = User.findOne;
+    User.findOne = () => { throw new Error("simulated database failure"); };
+    try {
+      const result = await callback({ code: "attacker", state: link.state, cookie: link.cookie });
+      assert.equal(result.status, 302);
+      assert.equal(result.location, "/dashboard?google=failed");
+    } finally {
+      User.findOne = original;
+    }
+  });
+
+  it("with the database down, sign-in redirects to /login?error=google_unavailable instead of a JSON 503", async () => {
+    const mongoose = require("mongoose");
+    const { state, cookie } = await startLogin();
+    Object.defineProperty(mongoose.connection, "readyState", { configurable: true, get: () => 0 });
+    try {
+      const result = await callback({ code: "newbie", state, cookie });
+      assert.equal(result.status, 302);
+      assert.equal(result.location, "/login?error=google_unavailable");
+    } finally {
+      Object.defineProperty(mongoose.connection, "readyState", { configurable: true, get: () => 1 });
+    }
+  });
+});
