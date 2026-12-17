@@ -17,7 +17,7 @@ const TOOL_PAGES = [
   "/rotate-pdf", "/organize-pdf", "/add-page-numbers", "/add-watermark"
 ];
 // Stage 5.6: pages found by the header search but not listed in the menus (same header markup).
-const SEARCH_ONLY = ["/jpg-to-pdf", "/compress-pdf-to-100kb", "/compress-pdf-to-200kb", "/compress-image-to-20kb", "/compress-image-to-50kb", "/compress-image-to-100kb"]; // + Stage 5.7
+const SEARCH_ONLY = ["/compress-image-to-20kb", "/compress-image-to-50kb", "/compress-image-to-100kb"]; // + Stage 5.7
 const PAGES = ["/", ...TOOL_PAGES, ...SEARCH_ONLY];
 const WIDTHS = [375, 768, 1280];
 const MENU_OF = {
@@ -335,10 +335,10 @@ describe("shared site header", { timeout: 300_000 }, () => {
       // Search-only pages (Stage 5.6) are found too, without being in the menus.
       await browser.evaluate(`document.getElementById("siteSearch").value = ""; true`);
       await type("100 kb");
-      assert.deepEqual((await results()).links, ["/compress-pdf-to-100kb", "/compress-image-to-100kb"]); // Stage 5.7
+      assert.deepEqual((await results()).links, ["/compress-pdf#target-100kb", "/compress-image-to-100kb"]); // Stage 6.2
       await browser.evaluate(`document.getElementById("siteSearch").value = ""; true`);
       await type("jpg to pdf");
-      assert.deepEqual((await results()).links, ["/image-to-pdf", "/pdf-to-jpg", "/jpg-to-pdf"]);
+      assert.deepEqual((await results()).links, ["/image-to-pdf", "/pdf-to-jpg"]);
 
       await browser.evaluate(`document.getElementById("siteSearch").value = ""; true`);
       await type("split");

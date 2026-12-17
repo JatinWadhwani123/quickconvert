@@ -18,9 +18,7 @@ const SERVER_PAGES = {
   "/split-pdf": "splitter.js",
   "/pdf-to-word": "pdfToWord.js",
   "/word-to-pdf": "wordToPdf.js",
-  "/jpg-to-pdf": "converter.js", // Stage 5.6
-  "/compress-pdf-to-100kb": "pdfCompressor.js",
-  "/compress-pdf-to-200kb": "pdfCompressor.js"
+  "/compress-pdf": "pdfCompressor.js"
 };
 const BROWSER_PAGES = {
   "/pdf-to-jpg": /Converted in your browser – the PDF is not uploaded/,
@@ -214,8 +212,7 @@ describe("articles about server-processed tools describe processing truthfully",
   const ARTICLES = {
     "/blog/compress-pdf-without-losing-quality.html": /Compress PDF runs on our server: your file is uploaded, compressed and then deleted automatically after processing\./,
     "/blog/how-to-merge-pdf-files-online.html": /Merge PDF runs on our server\. Your files are uploaded, merged and then deleted automatically after processing\./,
-    "/blog/how-to-compress-pdf-for-email.html": null,
-    "/blog/reduce-pdf-size-for-gmail.html": null
+    "/blog/how-to-compress-pdf-for-email.html": /Compress PDF runs on our server\. Your PDF is uploaded, compressed and then deleted automatically after processing\./
   };
 
   before(async () => {
@@ -292,8 +289,7 @@ describe("Home and About name every tool under the place it really runs", () => 
   it("both groups are found, and the duplicate pages run where their main page does", async () => {
     assert.equal(runsIn.server.length, 8, runsIn.server.join(", "));
     assert.equal(runsIn.browser.length, 7, runsIn.browser.join(", "));
-    for (const [page, place] of [["/jpg-to-pdf", "server"], ["/compress-pdf-to-100kb", "server"], ["/compress-pdf-to-200kb", "server"],
-      ["/compress-image-to-50kb", "browser"], ["/compress-image-to-100kb", "browser"]]) {
+    for (const [page, place] of [["/compress-image-to-50kb", "browser"], ["/compress-image-to-100kb", "browser"]]) {
       assert.equal(placeOf(await (await fetch(base + page)).text(), page), place, page);
     }
   });
@@ -344,8 +340,7 @@ describe("sitemap pages: limits match the code, and withdrawn claims stay out", 
       const text = visibleText(html);
       for (const [, n] of text.matchAll(/up to (\d+) MB(?! (?:in total )?per email)/gi)) { checked += 1; assert.equal(Number(n), limit("MAX_UPLOAD_MB"), `${url}: up to ${n} MB`); }
       for (const [, n] of text.matchAll(/up to (\d+) (?:PDF )?(?:files|images)/gi)) { checked += 1; assert.equal(Number(n), limit("MAX_UPLOAD_FILES"), `${url}: up to ${n} files`); }
-      for (const [, n] of text.matchAll(/(\d+) MB (?:in total\.|per conversion in total)/gi)) {
-        if (url.includes("gmail")) continue; // Gmail's own limit
+      for (const [, n] of text.matchAll(/(?<!comfortably under )\b(\d+) MB (?:in total\.|per conversion in total)/gi)) { // "comfortably under": Gmail's own limit
         checked += 1; assert.equal(Number(n), limit("MAX_TOTAL_UPLOAD_MB"), `${url}: ${n} MB in total`);
       }
     }
@@ -364,8 +359,8 @@ describe("sitemap pages: limits match the code, and withdrawn claims stay out", 
   it("what compression keeps is described so that it is true with and without Ghostscript", () => {
     const source = fs.readFileSync(path.join(ROOT, "services", "processors", "pdf.js"), "utf8");
     assert.match(source, /compressWithGhostscript\(input\.path, workDir, level\)/, "both paths still exist");
-    const compressPages = ["/compress-pdf", "/compress-pdf-to-100kb", "/compress-pdf-to-200kb", "/pdf-tools-guide.html",
-      "/blog/how-to-compress-pdf-for-email.html", "/blog/reduce-pdf-size-for-gmail.html", "/blog/compress-pdf-without-losing-quality.html"];
+    const compressPages = ["/compress-pdf", "/pdf-tools-guide.html",
+      "/blog/how-to-compress-pdf-for-email.html", "/blog/compress-pdf-without-losing-quality.html"];
     for (const url of compressPages) {
       const text = visibleText(pages[url]);
       for (const claim of [/(text|fonts|graphics|drawings)[^.]{0,60}(not changed|unchanged|kept as (it is|they are))/i, /text does not change/i, /\d,\d00 pixels/]) {
@@ -382,6 +377,71 @@ describe("sitemap pages: limits match the code, and withdrawn claims stay out", 
       }
     }
     assert.doesNotMatch(visibleText(pages["/pdf-to-png"]), /upload your PDF|removed after conversion|store or share your files/i);
+  });
+
+  // Stage 6.2: what happens to each image format and to large photos, against the code.
+  it("large photos: the 16 and 60 megapixel statements match the limits in the browser and on the server", () => {
+    const browser = fs.readFileSync(path.join(ROOT, "public", "js", "core", "imageDownscale.js"), "utf8");
+    const server = fs.readFileSync(path.join(ROOT, "services", "processors", "image.js"), "utf8");
+    assert.match(browser, /const MAX_PIXELS = 16_000_000;/);
+    assert.match(browser, /const SERVER_MAX_PIXELS = 60_000_000;/);
+    assert.match(server, /const MAX_INPUT_PIXELS = 60_000_000;/);
+    // "normally": a device with little memory or an older browser sends the original.
+    assert.match(browser, /if \(lowMemory\(\)\) return \{ file, fallback: "low-memory" \}/);
+    const rule = "Over 16 megapixels: normally reduced to 16 megapixels in your browser before upload, and you are told when this happens. Over 60 megapixels: not accepted.";
+    for (const url of ["/image-to-pdf", "/compress-image"]) assert.ok(visibleText(pages[url]).includes(rule), url);
+    assert.ok(visibleText(pages["/"]).includes("Photos over 16 megapixels are normally reduced to 16 megapixels in your browser first."));
+    for (const [url, html] of Object.entries(pages)) {
+      assert.doesNotMatch(html, /over 16 megapixels(:| are) reduced/i, url);
+      if (/over 16 megapixels/i.test(html)) assert.ok(html.includes("/js/core/imageDownscale.js"), `${url}: uses the downscaler`);
+    }
+  });
+
+  it("Image to PDF: upright JPGs are embedded as they are, sideways ones are turned, WebP becomes JPG or PNG", async () => {
+    const text = visibleText(pages["/image-to-pdf"]);
+    for (const statement of [
+      "A JPG that is already upright and no larger than 16 megapixels normally goes into the PDF without being saved again. A photo that your phone stored sideways is turned upright and saved again at high quality.",
+      "A PNG of up to 16 megapixels stays in a lossless format",
+      "It becomes a high-quality JPG, or a PNG if it has transparent areas."
+    ]) assert.ok(text.includes(statement), statement);
+    for (const [url, html] of Object.entries(pages)) {
+      for (const claim of [/most JPG photos/i, /PNG:?(<\/strong>)? stays lossless/i, /keeps every image as it is/i]) assert.doesNotMatch(html, claim, `${url}: ${claim}`);
+    }
+
+    const sharp = require("sharp");
+    const { PDFDocument } = require("pdf-lib");
+    const { imagesToPdf } = require("../services/processors/image");
+    const dir = fs.mkdtempSync(path.join(require("os").tmpdir(), "qc-claims-"));
+    try {
+      const base = channels => sharp({ create: { width: 60, height: 40, channels, background: channels === 4 ? { r: 200, g: 40, b: 40, alpha: 0.5 } : "#c82828" } });
+      const convert = async (name, data) => {
+        const file = path.join(dir, name);
+        fs.writeFileSync(file, data);
+        const out = fs.readFileSync((await imagesToPdf({ inputs: [{ path: file, originalName: name }], options: {}, workDir: dir })).path);
+        const { width, height } = (await PDFDocument.load(out)).getPage(0).getSize();
+        return { out, size: [width, height], jpg: out.includes("/DCTDecode") };
+      };
+      const upright = await base(3).jpeg().toBuffer();
+      let r = await convert("upright.jpg", upright);
+      assert.ok(r.out.includes(upright), "the JPG's own bytes are in the PDF");
+      const sideways = await base(3).jpeg().withMetadata({ orientation: 6 }).toBuffer();
+      r = await convert("sideways.jpg", sideways);
+      assert.ok(!r.out.includes(sideways) && r.jpg, "saved again as JPG");
+      assert.deepEqual(r.size, [40, 60], "turned upright");
+      assert.equal((await convert("a.png", await base(3).png().toBuffer())).jpg, false, "PNG does not become JPG");
+      assert.equal((await convert("opaque.webp", await base(3).webp().toBuffer())).jpg, true, "WebP becomes JPG");
+      assert.equal((await convert("clear.webp", await base(4).webp().toBuffer())).jpg, false, "WebP with transparency does not");
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("the merged pages do not repeat the old pages' unmeasured claims", () => {
+    for (const url of ["/image-to-pdf", "/compress-pdf", "/blog/how-to-compress-pdf-for-email.html"]) {
+      for (const claim of [/is often enough/i, /a few pages can reach/i, /government portals/i, /nearly identical/i, /in seconds|a few seconds/i, /attachments are often preferred/i, /guaranteed(?<!not guaranteed)/i]) {
+        assert.doesNotMatch(pages[url], claim, `${url}: ${claim}`);
+      }
+    }
   });
 
   it("every FAQ answer in structured data is shown on its page", () => {

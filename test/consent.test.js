@@ -111,7 +111,7 @@ describe("consent defaults (Stage 5.4b-1)", () => {
       assert.equal(scripts[0] + "</script>", TAG, `${name}: consent.js first`);
       assert.equal(html.split(TAG).length, 2, `${name}: exactly once`);
     }
-    assert.equal(withTag, 35); // 35 since Stage 5.7 (3 more pages)
+    assert.equal(withTag, 31); // 31 since Stage 6.2 (4 pages merged)
   });
 
   describe("in the test browser", { timeout: 120_000 }, () => {
