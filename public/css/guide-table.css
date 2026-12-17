@@ -1,0 +1,15 @@
+/* Comparison table of /pdf-tools-guide.html. Below 700px each row becomes a labeled block,
+   so nothing scrolls sideways; the ARIA roles in the markup keep it a table for screen readers. */
+.tool-table { width: 100%; margin: 0 0 var(--space-5); border-collapse: collapse; font-size: var(--font-size-sm); line-height: 1.5; }
+.tool-table th, .tool-table td { padding: var(--space-3); border-bottom: 1px solid var(--color-border); text-align: left; vertical-align: top; }
+.tool-table thead th { background: var(--color-surface-muted); color: var(--text-primary); }
+.tool-table td:nth-child(3) { white-space: nowrap; }
+.tool-table tbody th { width: 32%; color: var(--text-primary); font-weight: var(--font-weight-semibold); }
+@media (max-width: 699px) {
+  .tool-table, .tool-table tbody, .tool-table tr, .tool-table th, .tool-table td { display: block; }
+  .tool-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .tool-table thead tr, .tool-table thead th { width: 1px; padding: 0; border: 0; overflow: hidden; }
+  .tool-table tbody tr { padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border); }
+  .tool-table tbody th, .tool-table td { width: auto; padding: 2px 0; border: 0; }
+  .tool-table td::before { content: attr(data-label) ": "; color: var(--text-primary); font-weight: var(--font-weight-semibold); }
+}

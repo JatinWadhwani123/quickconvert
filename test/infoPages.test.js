@@ -22,12 +22,12 @@ const SITE = "https://quickconvert.online";
 // Recorded from the pages before the redesign. The guide's list gained two links to
 // existing articles in its "Related Guides" list (11 → 13).
 const CONTENT = {
-  "/about": { h1: "Making File Conversion Simple for Everyone", h2: 8, h3: 1, li: 9 }, // Stage 12: the founder role is an <h3> (was an <h4> skipping a level)
+  "/about": { h1: "About QuickConvert", h2: 6, h3: 1, li: 5 }, // Stage 6.3: rewritten. Stage 12: the founder role is an <h3> (was an <h4> skipping a level)
   "/privacy": { h1: "Privacy Policy", h2: 16, h3: 0, li: 24 }, // Stage 5.4a: rewritten (Google ad/Analytics disclosures, cookies, services, rights)
   "/terms": { h1: "Terms & Conditions", h2: 13, h3: 0, li: 8 },
   "/disclaimer": { h1: "Disclaimer", h2: 9, h3: 0, li: 0 },
-  "/contact": { h1: "Contact", h2: 0, h3: 0, li: 0 },
-  "/pdf-tools-guide.html": { h1: "Complete Guide to PDF Tools", h2: 8, h3: 6, li: 12 },
+  "/contact": { h1: "Contact", h2: 4, h3: 0, li: 11 }, // Stage 6.3: help sections added
+  "/pdf-tools-guide.html": { h1: "Which tool do I need?", h2: 5, h3: 5, li: 13 }, // Stage 6.3: comparison table
   "/blog/best-image-size-for-website-seo.html": { h1: "Best Image Size for Website SEO (Complete Guide)", h2: 9, h3: 7, li: 22 },
   "/blog/compress-pdf-without-losing-quality.html": { h1: "How to Compress PDF Without Losing Quality", h2: 7, h3: 0, li: 19 }, // Stage 5.4a-2: rewritten (accurate, expanded)
   "/blog/convert-word-to-pdf-without-losing-formatting.html": { h1: "How to Convert Word to PDF Without Losing Formatting", h2: 7, h3: 10, li: 13 },
