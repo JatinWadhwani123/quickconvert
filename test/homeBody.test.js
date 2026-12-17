@@ -61,7 +61,7 @@ describe("homepage body", { timeout: 300_000 }, () => {
       const res = await fetch(base + href, { redirect: "manual" });
       assert.equal(res.status, 200, `${href} answers 200`);
     }
-    assert.ok(links.filter(l => /^\/blog\/|guide/.test(l)).length >= 7, "the guides are linked");
+    assert.ok(links.filter(l => /^\/blog\/|guide/.test(l)).length >= 6, "the guides are linked"); // 6 since Stage 6.2 (the Gmail article was merged)
   });
 
   it("has unique ids, and every label and ARIA reference points to an existing id", () => {

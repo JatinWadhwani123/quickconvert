@@ -27,14 +27,13 @@ const CONTENT = {
   "/terms": { h1: "Terms & Conditions", h2: 13, h3: 0, li: 8 },
   "/disclaimer": { h1: "Disclaimer", h2: 9, h3: 0, li: 0 },
   "/contact": { h1: "Contact", h2: 0, h3: 0, li: 0 },
-  "/pdf-tools-guide.html": { h1: "Complete Guide to PDF Tools", h2: 8, h3: 6, li: 13 },
-  "/blog/best-image-size-for-website-seo.html": { h1: "Best Image Size for Website SEO (Complete Guide)", h2: 9, h3: 7, li: 23 },
+  "/pdf-tools-guide.html": { h1: "Complete Guide to PDF Tools", h2: 8, h3: 6, li: 12 },
+  "/blog/best-image-size-for-website-seo.html": { h1: "Best Image Size for Website SEO (Complete Guide)", h2: 9, h3: 7, li: 22 },
   "/blog/compress-pdf-without-losing-quality.html": { h1: "How to Compress PDF Without Losing Quality", h2: 7, h3: 0, li: 19 }, // Stage 5.4a-2: rewritten (accurate, expanded)
-  "/blog/convert-word-to-pdf-without-losing-formatting.html": { h1: "How to Convert Word to PDF Without Losing Formatting", h2: 7, h3: 10, li: 14 },
-  "/blog/how-to-compress-pdf-for-email.html": { h1: "How to Compress PDF for Email (Step-by-Step Guide)", h2: 9, h3: 6, li: 17 },
-  "/blog/how-to-merge-pdf-files-online.html": { h1: "How to Merge PDF Files Online (Simple Step-by-Step Guide)", h2: 8, h3: 8, li: 17 }, // Stage 5.4a-2: expanded
-  "/blog/reduce-pdf-size-for-gmail.html": { h1: "How to Reduce PDF Size for Gmail (Fast & Easy Guide)", h2: 9, h3: 6, li: 12 },
-  "/blog/": { h1: "QuickConvert Blog", h2: 6, h3: 0, li: 0 } // Stage 5.4a-2: blog index (public/blog/index.html)
+  "/blog/convert-word-to-pdf-without-losing-formatting.html": { h1: "How to Convert Word to PDF Without Losing Formatting", h2: 7, h3: 10, li: 13 },
+  "/blog/how-to-compress-pdf-for-email.html": { h1: "How to Compress a PDF for Email and Gmail", h2: 10, h3: 8, li: 19 },
+  "/blog/how-to-merge-pdf-files-online.html": { h1: "How to Merge PDF Files Online (Simple Step-by-Step Guide)", h2: 8, h3: 8, li: 16 }, // Stage 5.4a-2: expanded
+  "/blog/": { h1: "QuickConvert Blog", h2: 5, h3: 0, li: 0 } // Stage 5.4a-2: blog index (public/blog/index.html)
 };
 const PAGES = Object.keys(CONTENT);
 const ARTICLES = PAGES.filter(p => (p.startsWith("/blog/") && p !== "/blog/") || p === "/pdf-tools-guide.html");
@@ -89,8 +88,8 @@ describe("information, legal, contact, 404 and article pages", { timeout: 600_00
       assert.equal(h.match(/<footer\b/g).length, 1, `${page}: one <footer>`);
       assert.equal(h.match(/<main\b/g)?.length, 1, `${page}: one <main>`);
       assert.doesNotMatch(h, /class="navbar"|class="footer"/, `${page}: old header/footer gone`);
-      // Current versions: session.js and site.js were bumped by Security-1, header.js by Stage 5.7.
-      const order = [["session", 2], ["header", 3], ["site", 2]].map(([n, v]) => h.indexOf(`<script src="/js/core/${n}.js?v=${v}"></script>`));
+      // Current versions: session.js and site.js were bumped by Security-1, header.js by Stage 6.2.
+      const order = [["session", 2], ["header", 4], ["site", 2]].map(([n, v]) => h.indexOf(`<script src="/js/core/${n}.js?v=${v}"></script>`));
       assert.ok(order.every(i => i > 0) && order[0] < order[1] && order[1] < order[2], `${page}: session.js, header.js, site.js once, in order`);
       assert.match(h, /<link rel="stylesheet" href="\/css\/style\.css\?v=6">/, `${page}: absolute stylesheet link`);
     }

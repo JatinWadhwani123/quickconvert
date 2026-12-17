@@ -43,7 +43,7 @@ for (const file of htmlFiles()) {
 
 describe("share previews (Stage 5.8)", () => {
   it("every sitemap page has the full tag set exactly once, copied from the page itself", () => {
-    assert.equal(sitemap.length, 34);
+    assert.equal(sitemap.length, 30);
     for (const url of sitemap) {
       const rel = byCanonical.get(url);
       assert.ok(rel, `${url}: page file`);
@@ -68,9 +68,9 @@ describe("share previews (Stage 5.8)", () => {
     }
   });
 
-  it("the 6 blog articles are og:type article, every other page website", () => {
+  it("the 5 blog articles are og:type article, every other page website", () => {
     const articles = sitemap.filter(url => shareTags(fs.readFileSync(path.join(PUBLIC, byCanonical.get(url)), "utf8")).some(([k, v]) => k === "og:type" && v === "article"));
-    assert.equal(articles.length, 6);
+    assert.equal(articles.length, 5);
     assert.ok(articles.every(url => /\/blog\/[a-z0-9-]+\.html$/.test(url)), articles.join(" "));
   });
 

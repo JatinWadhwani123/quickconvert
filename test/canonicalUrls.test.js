@@ -5,24 +5,31 @@
 //   the same path on https://quickconvert.online; health checks answer on every host.
 const { describe, it, before, after } = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("fs");
 const http = require("http");
+const path = require("path");
 const express = require("express");
 
 const { startServer } = require("./helpers");
-const { PAGES } = require("../routes/pageRoutes");
+const { PAGES, REDIRECTS } = require("../routes/pageRoutes");
 const { canonicalHost, CANONICAL_ORIGIN } = require("../middleware/canonicalHost");
 
 // A raw request, so the Host header can be set.
-function request(base, { method = "GET", path = "/", host } = {}) {
+function rawRequest(base, { method = "GET", path = "/", host } = {}) {
   const url = new URL(base);
   return new Promise((resolve, reject) => {
     const req = http.request({ hostname: url.hostname, port: url.port, method, path, headers: host ? { Host: host } : {} }, res => {
       res.resume();
-      res.on("end", () => resolve({ status: res.statusCode, location: res.headers.location }));
+      res.on("end", () => resolve({ status: res.statusCode, location: res.headers.location, cache: res.headers["cache-control"] }));
     });
     req.on("error", reject);
     req.end();
   });
+}
+
+async function request(base, options) {
+  const { status, location } = await rawRequest(base, options);
+  return { status, location };
 }
 
 describe("page URL variants (full app)", () => {
@@ -61,6 +68,68 @@ describe("page URL variants (full app)", () => {
     // Only GET and HEAD are redirected.
     assert.deepEqual(await request(base, { method: "HEAD", path: "/rotate-pdf/" }), { status: 301, location: "/rotate-pdf" });
     assert.notEqual((await request(base, { method: "POST", path: "/Compress-PDF/" })).status, 301);
+  });
+
+  // Stage 6.2: four pages merged into three others.
+  const MERGED = {
+    "/jpg-to-pdf": "/image-to-pdf",
+    "/compress-pdf-to-100kb": "/compress-pdf#target-100kb",
+    "/compress-pdf-to-200kb": "/compress-pdf#target-200kb"
+  };
+  const GMAIL = "/blog/reduce-pdf-size-for-gmail";
+  const EMAIL = "/blog/how-to-compress-pdf-for-email.html";
+
+  it("every form of a merged page's old URL is one 301 to the final page, kept for an hour at most", async () => {
+    const forms = Object.entries(MERGED).flatMap(([from, to]) => [from, `${from}.html`, `/pages${from}.html`].map(f => [f, to]));
+    forms.push([GMAIL, EMAIL], [`${GMAIL}.html`, EMAIL]);
+    for (const [from, to] of forms) {
+      for (const variant of [from, `${from}/`, from.toUpperCase(), `${from.toUpperCase()}/`]) {
+        const res = await rawRequest(base, { path: variant });
+        assert.deepEqual(res, { status: 301, location: to, cache: "public, max-age=3600" }, variant);
+      }
+      const [page, fragment] = to.split("#");
+      const query = await request(base, { path: `${from}?from=mail&x=1` });
+      assert.equal(query.location, `${page}?from=mail&x=1${fragment ? `#${fragment}` : ""}`, "the query goes before the fragment");
+      assert.equal((await request(base, { path: page })).status, 200, `${page} answers`);
+    }
+  });
+
+  it("no redirect leads to another redirect, so there are no chains or loops", async () => {
+    for (const [from, to] of Object.entries(REDIRECTS)) {
+      const page = to.split("#")[0];
+      assert.ok(!(page in REDIRECTS), `${from} → ${to}`);
+      assert.equal((await request(base, { path: page })).status, 200, `${from} → ${page}`);
+    }
+  });
+
+  it("no page, script or sitemap entry links to a redirected URL", async () => {
+    const root = path.join(__dirname, "..");
+    const files = [];
+    (function walk(dir) {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) { if (entry.name !== "vendor") walk(full); } else if (/\.(html|js|mjs|xml|json|txt)$/.test(entry.name)) files.push(full);
+      }
+    })(path.join(root, "public"));
+    files.push(path.join(root, "views", "error.html"));
+    const links = new Map();
+    for (const file of files) {
+      const source = fs.readFileSync(file, "utf8");
+      const found = [
+        ...source.matchAll(/(?:href|content)="(?:https:\/\/quickconvert\.online)?(\/[^"?#\s]*)/g),
+        ...source.matchAll(/<loc>https:\/\/quickconvert\.online([^<]*)/g),
+        ...source.matchAll(/"https:\/\/quickconvert\.online(\/[^"?#]*)/g),
+        ...(/\.m?js$/.test(file) ? source.matchAll(/(?:href: |", )"(\/[^"?#]*)/g) : [])
+      ];
+      // Not pages: the API calls of the scripts, and Google sign-in, which redirects to Google.
+      for (const [, url] of found) if (url && !/^\/(api|auth)\//.test(url) && !/\.(css|js|mjs|png|ico|svg|webmanifest)$/.test(url)) links.set(url, path.relative(root, file));
+    }
+    assert.ok(links.size >= 30, `${links.size} different links`);
+    for (const [url, file] of links) {
+      const res = await request(base, { path: url });
+      assert.ok(res.status !== 301 && res.status !== 302, `${file} links to ${url}, which redirects to ${res.location}`);
+      assert.notEqual(res.status, 404, `${file} links to ${url}`);
+    }
   });
 
   it("outside production the host redirect is off (local and test servers keep working)", async () => {

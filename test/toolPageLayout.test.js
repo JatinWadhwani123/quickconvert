@@ -17,7 +17,6 @@ const TOOL_PAGES = [
   "/image-to-pdf", "/compress-pdf", "/compress-image", "/merge-pdf", "/split-pdf",
   "/pdf-to-jpg", "/pdf-to-png", "/pdf-to-word", "/word-to-pdf", "/image-resizer",
   "/rotate-pdf", "/organize-pdf", "/add-page-numbers", "/add-watermark",
-  "/jpg-to-pdf", "/compress-pdf-to-100kb", "/compress-pdf-to-200kb", // Stage 5.6
   "/compress-image-to-20kb", "/compress-image-to-50kb", "/compress-image-to-100kb" // Stage 5.7
 ];
 const WIDTHS = [375, 768, 1024, 1280];

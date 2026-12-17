@@ -1,6 +1,8 @@
 // PDF compressor: recompresses images inside the PDF; text stays sharp.
-// A page with data-target-kb on the form (Compress PDF to 100 KB / 200 KB, Stage 5.6) also
-// says whether the result is under that size. 1 KB = 1,024 bytes, as in the shown sizes.
+// With data-target-kb on the form the result also says whether the PDF is under that size.
+// 1 KB = 1,024 bytes, as in the shown sizes. /compress-pdf#target-100kb and #target-200kb
+// (the old 100 KB and 200 KB pages redirect there) set the target and the starting level;
+// the user can still choose any level.
 QCTools.init({
   form: "compressForm",
   url: "/compress-pdf-file",
@@ -22,3 +24,41 @@ QCTools.init({
     return lines;
   }
 });
+
+(() => {
+  const TARGETS = {
+    "#target-100kb": { kb: 100, level: "extreme", hint: "Extreme is selected because 100 KB is a small limit. You can choose any level." },
+    "#target-200kb": { kb: 200, level: "recommended", hint: "Recommended is selected because it keeps images clearer than Extreme. You can choose any level." }
+  };
+  const form = document.getElementById("compressForm");
+  const level = form.querySelector("#level");
+  const hint = form.querySelector("#levelHint");
+
+  function setTarget(hash) {
+    const target = TARGETS[hash];
+    if (!target) return false;
+    form.dataset.targetKb = target.kb;
+    level.value = target.level;
+    hint.textContent = target.hint;
+    hint.hidden = false;
+    return true;
+  }
+  // Chosen on this page: show the tool below the sticky header and focus the level, whose
+  // description is the hint. Arriving from another page changes neither focus nor scroll.
+  function showTool() {
+    form.style.scrollMarginTop = `${(document.getElementById("siteHeader")?.offsetHeight || 0) + 16}px`;
+    form.scrollIntoView({ block: "start" });
+    level.focus({ preventScroll: true });
+  }
+
+  setTarget(location.hash);
+  window.addEventListener("hashchange", () => { if (setTarget(location.hash)) showTool(); });
+  // The same link again: the address does not change, so there is no hashchange.
+  document.addEventListener("click", event => {
+    const link = event.target.closest?.("a[href]");
+    if (link && link.pathname === location.pathname && link.hash === location.hash && setTarget(link.hash)) {
+      event.preventDefault();
+      showTool();
+    }
+  });
+})();

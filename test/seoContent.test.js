@@ -51,7 +51,7 @@ describe("SEO content", () => {
       assert.deepEqual(faq.mainEntity.map(q => [q.name, q.acceptedAnswer.text]), visible, page);
       checked++;
     }
-    assert.equal(checked, 20, "FAQ pages checked"); // 20 since Stage 5.7 (3 more pages)
+    assert.equal(checked, 17, "FAQ pages checked"); // 17 since Stage 6.2 (3 tool pages merged)
     for (const page of ["merge-pdf", "pdf-to-jpg"]) assert.ok(jsonLd(read(`pages/${page}.html`)).some(x => x["@type"] === "FAQPage"), page);
   });
 
@@ -65,7 +65,7 @@ describe("SEO content", () => {
   });
 
   it("every article has Article schema matching its H1, description and visible dates, plus links to two tools", () => {
-    assert.equal(ARTICLES.length, 6);
+    assert.equal(ARTICLES.length, 5);
     for (const file of ARTICLES) {
       const h = read(file);
       const article = jsonLd(h).find(x => x["@type"] === "Article");

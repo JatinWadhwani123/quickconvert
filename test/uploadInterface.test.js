@@ -254,8 +254,13 @@ describe("tool-page upload interface in a real browser", { skip, timeout: 420_00
     assert.equal((await area()).border, primary, "hover border is the primary teal");
     await browser.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 1, y: 1 });
 
-    // Keyboard: Tab from the heading reaches the file input, and the drop area shows focus.
+    // Keyboard: Tab from the heading goes through the two size links of the intro (Stage 6.2)
+    // to the file input, and the drop area shows focus.
     await browser.evaluate(`document.getElementById("toolTitle").setAttribute("tabindex", "-1"); document.getElementById("toolTitle").focus(); true`);
+    for (const href of ["#compress-pdf-to-100kb", "#compress-pdf-to-200kb"]) {
+      await tab();
+      assert.equal(await browser.evaluate(`document.activeElement.getAttribute("href")`), href);
+    }
     await tab();
     assert.equal(await browser.evaluate("document.activeElement.id"), "fileInput");
     await sleep(250);
