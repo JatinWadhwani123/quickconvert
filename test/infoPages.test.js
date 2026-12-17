@@ -31,9 +31,9 @@ const CONTENT = {
   "/blog/best-image-size-for-website-seo.html": { h1: "Best Image Size for Website SEO (Complete Guide)", h2: 9, h3: 7, li: 23 },
   "/blog/compress-pdf-without-losing-quality.html": { h1: "How to Compress PDF Without Losing Quality", h2: 7, h3: 0, li: 19 }, // Stage 5.4a-2: rewritten (accurate, expanded)
   "/blog/convert-word-to-pdf-without-losing-formatting.html": { h1: "How to Convert Word to PDF Without Losing Formatting", h2: 7, h3: 10, li: 14 },
-  "/blog/how-to-compress-pdf-for-email.html": { h1: "How to Compress PDF for Email (Step-by-Step Guide)", h2: 9, h3: 6, li: 16 },
+  "/blog/how-to-compress-pdf-for-email.html": { h1: "How to Compress PDF for Email (Step-by-Step Guide)", h2: 9, h3: 6, li: 17 },
   "/blog/how-to-merge-pdf-files-online.html": { h1: "How to Merge PDF Files Online (Simple Step-by-Step Guide)", h2: 8, h3: 8, li: 17 }, // Stage 5.4a-2: expanded
-  "/blog/reduce-pdf-size-for-gmail.html": { h1: "How to Reduce PDF Size for Gmail (Fast & Easy Guide)", h2: 9, h3: 6, li: 13 },
+  "/blog/reduce-pdf-size-for-gmail.html": { h1: "How to Reduce PDF Size for Gmail (Fast & Easy Guide)", h2: 9, h3: 6, li: 12 },
   "/blog/": { h1: "QuickConvert Blog", h2: 6, h3: 0, li: 0 } // Stage 5.4a-2: blog index (public/blog/index.html)
 };
 const PAGES = Object.keys(CONTENT);
