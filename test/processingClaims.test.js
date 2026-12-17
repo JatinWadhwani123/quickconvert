@@ -304,7 +304,7 @@ describe("Home and About name every tool under the place it really runs", () => 
       const sentences = decode(`${blocks} ${faq}`).replace(/\s+/g, " ").split(/(?<=\.)\s/);
       const server = sentences.filter(s => /upload your files to our server, which/.test(s));
       const browser = sentences.filter(s => /so those files are not uploaded|Tools that run in your browser:/.test(s));
-      const expected = page === "/" ? [3, 3] : [1, 2]; // Home: card, FAQ and FAQ data; About: text (and a list item)
+      const expected = page === "/" ? [3, 3] : [1, 1]; // Home: card, FAQ and FAQ data; About: text
       assert.deepEqual([server.length, browser.length], expected, `${page}: statements found`);
       for (const s of server) assert.deepEqual(named(s), runsIn.server, s);
       for (const s of browser) assert.deepEqual(named(s), runsIn.browser, s);
@@ -441,6 +441,76 @@ describe("sitemap pages: limits match the code, and withdrawn claims stay out", 
       for (const claim of [/is often enough/i, /a few pages can reach/i, /government portals/i, /nearly identical/i, /in seconds|a few seconds/i, /attachments are often preferred/i, /guaranteed(?<!not guaranteed)/i]) {
         assert.doesNotMatch(pages[url], claim, `${url}: ${claim}`);
       }
+    }
+  });
+
+  // Stage 6.3: the comparison table of the tools guide, against the code.
+  it("the guide's table lists every tool page once, with where it runs and its real limits", () => {
+    const source = (...parts) => fs.readFileSync(path.join(ROOT, ...parts), "utf8");
+    const number = (text, re) => { const m = text.match(re); assert.ok(m, String(re)); return Number(m[1].replace(/_/g, "")); };
+    const mb = limit("MAX_UPLOAD_MB");
+    const many = `${mb} MB each, ${limit("MAX_TOTAL_UPLOAD_MB")} MB together`;
+    const image = source("services", "processors", "image.js");
+    const inputMp = number(image, /const MAX_INPUT_PIXELS = ([\d_]+);/) / 1e6;
+    const outputMp = number(image, /const MAX_OUTPUT_PIXELS = ([\d_]+);/) / 1e6;
+    const target = source("public", "js", "tools", "imageToTarget.js");
+    const targetMp = number(target, /maxPixels: ([\d_]+),/) / 1e6;
+    assert.equal(number(target, /maxFileBytes: (\d+) \* 1024 \* 1024/), mb);
+    const parts = number(source("services", "processors", "pdf.js"), /const MAX_SPLIT_OUTPUTS = (\d+);/);
+    const chars = number(source("public", "js", "tools", "watermark.js"), /const MAX_CHARS = (\d+);/);
+    const browserPdf = script => {
+      const js = source("public", "js", "tools", script);
+      assert.doesNotMatch(js, /maxFileBytes/, `${script}: no file size limit to mention`);
+      return `One PDF, up to ${number(js, /const MAX_PAGES = (\d+);/)} pages`;
+    };
+    const expected = {
+      "/image-to-pdf": `Up to ${limit("MAX_UPLOAD_FILES")} images; ${many}`,
+      "/word-to-pdf": `One DOCX file, up to ${mb} MB`,
+      "/pdf-to-word": `One PDF, up to ${mb} MB; keeps the text only`,
+      "/pdf-to-jpg": browserPdf("pdfToImages.mjs"),
+      "/pdf-to-png": browserPdf("pdfToImages.mjs"),
+      "/compress-pdf": `One PDF, up to ${mb} MB`,
+      "/compress-image": `One image, up to ${mb} MB and ${inputMp} megapixels`,
+      "/compress-image-to-20kb": `One image, up to ${mb} MB and ${targetMp} megapixels`,
+      "/compress-image-to-50kb": `One image, up to ${mb} MB and ${targetMp} megapixels`,
+      "/compress-image-to-100kb": `One image, up to ${mb} MB and ${targetMp} megapixels`,
+      "/image-resizer": `One image, up to ${mb} MB; the result can have up to ${outputMp} megapixels`,
+      "/merge-pdf": `Up to ${limit("MAX_UPLOAD_FILES")} PDFs; ${many}`,
+      "/split-pdf": `One PDF, up to ${mb} MB; at most ${parts} parts`,
+      "/organize-pdf": browserPdf("organizePdf.js"),
+      "/rotate-pdf": browserPdf("rotatePdf.js"),
+      "/add-page-numbers": browserPdf("pageNumbers.js"),
+      "/add-watermark": `${browserPdf("watermark.js")}; text up to ${chars} characters`
+    };
+    const toolPages = Object.keys(pages).filter(url => /src="\/js\/tools\//.test(pages[url])).sort();
+    assert.deepEqual(Object.keys(expected).sort(), toolPages, "every tool page in the sitemap");
+    const shown = {};
+    for (const [, row] of pages["/pdf-tools-guide.html"].match(/<tbody[\s\S]*?<\/tbody>/)[0].matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/g)) {
+      const cells = [...row.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/g)].map(m => m[1]);
+      assert.equal(cells.length, 3, row);
+      for (const [, href] of cells[0].matchAll(/href="([^"]+)"/g)) {
+        assert.ok(!(href in shown), `${href} is listed once`);
+        shown[href] = cells[2];
+        const script = fs.readFileSync(path.join(TOOLS, pages[href].match(/src="\/js\/tools\/([\w.]+)/)[1]), "utf8");
+        assert.equal(cells[1], /\burl:\s*"\//.test(script) ? "Our server" : "Your browser", href);
+      }
+    }
+    assert.deepEqual(shown, expected);
+  });
+
+  it("About and Contact: the founder data matches the page, the message limit matches the code, no address is published", () => {
+    const about = pages["/about"];
+    const data = JSON.parse(about.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    assert.equal(data["@type"], "AboutPage");
+    assert.deepEqual(data.mainEntity.founder, { "@type": "Person", name: "Jatin Wadhwani", jobTitle: "Software developer", image: "https://quickconvert.online/images/founder-240.jpg" });
+    assert.match(about, /<h3 class="founder-role[^"]*">Jatin Wadhwani, founder and software developer<\/h3>/);
+    assert.match(about, /<img src="\/images\/founder-240\.jpg" alt="Jatin Wadhwani"/);
+    const max = Number(fs.readFileSync(path.join(ROOT, "routes", "contact.js"), "utf8").match(/message: z\.string\(\)\.trim\(\)\.min\(1\)\.max\((\d+)\)/)[1]);
+    assert.ok(visibleText(pages["/contact"]).includes(`up to ${max.toLocaleString("en-US")} characters`));
+    for (const [url, html] of Object.entries(pages)) {
+      assert.doesNotMatch(html, /How to Compress PDF for Email|Complete Guide to PDF Tools/, `${url}: old names`);
+      // No support address until it is confirmed to receive mail.
+      if (url === "/about" || url === "/contact") assert.doesNotMatch(html, /[\w.+-]+@[\w-]+\.[a-z]{2,}|mailto:/i, `${url}: no email address`);
     }
   });
 
