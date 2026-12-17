@@ -92,8 +92,9 @@ describe("homepage body", { timeout: 300_000 }, () => {
     const text = decode(main.replace(/<[^>]+>/g, " ").replace(/\s+/g, " "));
     assert.doesNotMatch(text, /tools run from your browser/i, "the old claim that all tools run in the browser is gone");
     assert.doesNotMatch(text, /instantly|never (leave|uploaded|stored)|private by design|100% secure|encrypt/i, "no unsupported speed or privacy promise");
-    assert.match(text, /PDF to JPG and PDF to PNG run in your browser/);
-    assert.match(text, /Every tool except PDF to JPG and PDF to PNG uploads your files to our server/);
+    // Which tools those are is checked against their scripts in test/processingClaims.test.js.
+    assert.match(text, /Split PDF upload your files to our server, which processes them and deletes them after processing/);
+    assert.doesNotMatch(text, /Every tool except/);
     assert.match(text, /Your images are uploaded to our server to create the PDF and deleted after processing/);
     assert.match(text, /Up to 20 images at a time/, "matches home.js's 20-image limit");
   });

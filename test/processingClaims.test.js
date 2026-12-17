@@ -1,5 +1,5 @@
 // Phase 3 P0-5: tool pages must describe where files are processed truthfully.
-// Six tools upload the file to the server (their script posts it with QCTools to an
+// Eight tools upload the file to the server (their script posts it with QCTools to an
 // API endpoint), so their visible text must not claim browser-side processing or that
 // files are never stored. PDF → JPG / PNG really do run in the browser (pdf.js in
 // pdfToImages.mjs, nothing uploaded), so their accurate wording must stay.
@@ -239,5 +239,162 @@ describe("articles about server-processed tools describe processing truthfully",
   it("PDF to JPG makes no absolute security claim", () => {
     assert.doesNotMatch(text["/pdf-to-jpg"], /100% secure/i);
     assert.match(text["/pdf-to-jpg"], /✔ Free, and no account needed/);
+  });
+});
+
+// Stage 6.1: processing, limit and number claims are checked against the code. Where a tool
+// runs is read from the script its page loads: a server tool posts to an upload route of
+// routes/toolRoutes.js; a browser tool names no such route and sends no request itself.
+describe("Home and About name every tool under the place it really runs", () => {
+  const TOOL_PAGES = {
+    "Image to PDF": "/image-to-pdf", "Word to PDF": "/word-to-pdf", "PDF to Word": "/pdf-to-word",
+    "Compress PDF": "/compress-pdf", "Compress Image": "/compress-image", "Image Resizer": "/image-resizer",
+    "Merge PDF": "/merge-pdf", "Split PDF": "/split-pdf", "PDF to JPG": "/pdf-to-jpg", "PDF to PNG": "/pdf-to-png",
+    "Rotate PDF": "/rotate-pdf", "Organize PDF": "/organize-pdf", "Add Page Numbers": "/add-page-numbers",
+    "Add Watermark": "/add-watermark", "Compress Image to 20 KB, 50 KB and 100 KB": "/compress-image-to-20kb"
+  };
+  const uploadRoutes = [...fs.readFileSync(path.join(ROOT, "routes", "toolRoutes.js"), "utf8")
+    .matchAll(/router\.post\((\[[^\]]*\]|"[^"]*")/g)].flatMap(m => [...m[1].matchAll(/"([^"]+)"/g)].map(r => r[1]));
+  const decode = s => s.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+  const named = sentence => Object.keys(TOOL_PAGES)
+    .filter(label => label === "Compress Image" ? /Compress Image(?! to)/.test(sentence) : sentence.includes(label)).sort();
+
+  const runsIn = { server: [], browser: [] };
+  let base;
+  let close;
+
+  function placeOf(html, page) {
+    const scripts = [...html.matchAll(/src="\/js\/tools\/([\w.]+)/g)].map(m => m[1]);
+    assert.equal(scripts.length, 1, `${page} loads one tool script`);
+    const source = fs.readFileSync(path.join(TOOLS, scripts[0]), "utf8");
+    const url = (source.match(/\burl:\s*"(\/[^"]+)"/) || [])[1];
+    if (url) {
+      assert.ok(uploadRoutes.includes(url), `${page} posts to ${url}, an upload route`);
+      return "server";
+    }
+    assert.doesNotMatch(source, /\bfetch\(|XMLHttpRequest|sendBeacon|QCTools\.(send|init)\(/, `${page}: ${scripts[0]} sends nothing`);
+    return "browser";
+  }
+
+  before(async () => {
+    ({ base, close } = await startServer());
+    for (const [label, page] of Object.entries(TOOL_PAGES)) {
+      const res = await fetch(base + page);
+      assert.equal(res.status, 200, page);
+      runsIn[placeOf(await res.text(), page)].push(label);
+    }
+    runsIn.server.sort();
+    runsIn.browser.sort();
+  });
+
+  after(async () => { await close?.(); });
+
+  it("both groups are found, and the duplicate pages run where their main page does", async () => {
+    assert.equal(runsIn.server.length, 8, runsIn.server.join(", "));
+    assert.equal(runsIn.browser.length, 7, runsIn.browser.join(", "));
+    for (const [page, place] of [["/jpg-to-pdf", "server"], ["/compress-pdf-to-100kb", "server"], ["/compress-pdf-to-200kb", "server"],
+      ["/compress-image-to-50kb", "browser"], ["/compress-image-to-100kb", "browser"]]) {
+      assert.equal(placeOf(await (await fetch(base + page)).text(), page), place, page);
+    }
+  });
+
+  for (const page of ["/", "/about"]) {
+    it(`${page} lists exactly the server tools as uploading and the browser tools as not uploading`, async () => {
+      const html = await (await fetch(base + page)).text();
+      const faq = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]))
+        .filter(d => d["@type"] === "FAQPage").flatMap(d => d.mainEntity.map(q => q.acceptedAnswer.text)).join(" ");
+      const blocks = html.replace(/<head[\s\S]*?<\/head>/i, "").replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, "")
+        .replace(/<\/(p|li|h\d|div)>/gi, ". ").replace(/<[^>]+>/g, " ");
+      const sentences = decode(`${blocks} ${faq}`).replace(/\s+/g, " ").split(/(?<=\.)\s/);
+      const server = sentences.filter(s => /upload your files to our server, which/.test(s));
+      const browser = sentences.filter(s => /so those files are not uploaded|Tools that run in your browser:/.test(s));
+      const expected = page === "/" ? [3, 3] : [1, 2]; // Home: card, FAQ and FAQ data; About: text (and a list item)
+      assert.deepEqual([server.length, browser.length], expected, `${page}: statements found`);
+      for (const s of server) assert.deepEqual(named(s), runsIn.server, s);
+      for (const s of browser) assert.deepEqual(named(s), runsIn.browser, s);
+      assert.doesNotMatch(sentences.join(" "), /every tool except|the other tools (upload|process)/i);
+    });
+  }
+});
+
+describe("sitemap pages: limits match the code, and withdrawn claims stay out", () => {
+  // The production defaults: the test server itself runs with smaller limits (test/helpers.js).
+  const envSource = fs.readFileSync(path.join(ROOT, "config", "env.js"), "utf8");
+  const limit = name => Number(envSource.match(new RegExp(`${name}: .*default\\((\\d+)\\)`))[1]);
+  const pages = {};
+  let close;
+
+  before(async () => {
+    let base;
+    ({ base, close } = await startServer());
+    const sitemap = fs.readFileSync(path.join(ROOT, "public", "sitemap.xml"), "utf8");
+    for (const [, url] of sitemap.matchAll(/<loc>https:\/\/quickconvert\.online([^<]*)<\/loc>/g)) {
+      const res = await fetch(base + url);
+      assert.equal(res.status, 200, url);
+      pages[url] = await res.text();
+    }
+    assert.ok(Object.keys(pages).length > 20);
+  });
+
+  after(async () => { await close?.(); });
+
+  it("a tool's \"up to N MB / pages / files\" is the enforced limit", () => {
+    let checked = 0;
+    for (const [url, html] of Object.entries(pages)) {
+      const text = visibleText(html);
+      for (const [, n] of text.matchAll(/up to (\d+) MB(?! (?:in total )?per email)/gi)) { checked += 1; assert.equal(Number(n), limit("MAX_UPLOAD_MB"), `${url}: up to ${n} MB`); }
+      for (const [, n] of text.matchAll(/up to (\d+) (?:PDF )?(?:files|images)/gi)) { checked += 1; assert.equal(Number(n), limit("MAX_UPLOAD_FILES"), `${url}: up to ${n} files`); }
+      for (const [, n] of text.matchAll(/(\d+) MB (?:in total\.|per conversion in total)/gi)) {
+        if (url.includes("gmail")) continue; // Gmail's own limit
+        checked += 1; assert.equal(Number(n), limit("MAX_TOTAL_UPLOAD_MB"), `${url}: ${n} MB in total`);
+      }
+    }
+    assert.ok(checked >= 15, `${checked} limit statements checked`);
+    for (const script of ["pdfToImages.mjs", "rotatePdf.js", "organizePdf.js", "pageNumbers.js", "watermark.js"]) {
+      const max = Number((fs.readFileSync(path.join(TOOLS, script), "utf8").match(/MAX_PAGES = (\d+)/) || [])[1]);
+      const users = Object.entries(pages).filter(([, html]) => html.includes(`/js/tools/${script}`));
+      assert.ok(users.length, script);
+      for (const [url, html] of users) for (const [, n] of visibleText(html).matchAll(/up to (\d+) pages/gi)) assert.equal(Number(n), max, url);
+    }
+  });
+
+  // Compress PDF uses Ghostscript when the host has it (Render's native runtimes do), else its own
+  // image recompression. Ghostscript writes a new PDF (fonts are stored again) and lowers images to
+  // a DPI, not to a pixel size, so neither "text is not changed" nor pixel sizes hold for both.
+  it("what compression keeps is described so that it is true with and without Ghostscript", () => {
+    const source = fs.readFileSync(path.join(ROOT, "services", "processors", "pdf.js"), "utf8");
+    assert.match(source, /compressWithGhostscript\(input\.path, workDir, level\)/, "both paths still exist");
+    const compressPages = ["/compress-pdf", "/compress-pdf-to-100kb", "/compress-pdf-to-200kb", "/pdf-tools-guide.html",
+      "/blog/how-to-compress-pdf-for-email.html", "/blog/reduce-pdf-size-for-gmail.html", "/blog/compress-pdf-without-losing-quality.html"];
+    for (const url of compressPages) {
+      const text = visibleText(pages[url]);
+      for (const claim of [/(text|fonts|graphics|drawings)[^.]{0,60}(not changed|unchanged|kept as (it is|they are))/i, /text does not change/i, /\d,\d00 pixels/]) {
+        assert.doesNotMatch(text, claim, `${url}: ${claim}`);
+      }
+    }
+  });
+
+  it("no page brings back a withdrawn claim, in its text, descriptions or structured data", () => {
+    for (const [url, html] of Object.entries(pages)) {
+      for (const claim of [/transparent PNG images/i, /process will begin automatically/i, /automatically optimizes the file/i,
+        /30\s?%?\s?(–|-|to)\s?70\s?%/, /removing unnecessary metadata|compressing fonts|eliminating duplicate data/i, /every tool except/i]) {
+        assert.doesNotMatch(html, claim, `${url}: ${claim}`);
+      }
+    }
+    assert.doesNotMatch(visibleText(pages["/pdf-to-png"]), /upload your PDF|removed after conversion|store or share your files/i);
+  });
+
+  it("every FAQ answer in structured data is shown on its page", () => {
+    const norm = s => s.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
+    let answers = 0;
+    for (const [url, html] of Object.entries(pages)) {
+      const text = norm(html.replace(/<head[\s\S]*?<\/head>/i, " ").replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, ""));
+      for (const [, json] of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+        const data = JSON.parse(json);
+        if (data["@type"] !== "FAQPage") continue;
+        for (const q of data.mainEntity) { answers += 1; assert.ok(text.includes(norm(q.acceptedAnswer.text)), `${url}: ${q.name}`); }
+      }
+    }
+    assert.ok(answers > 40, `${answers} answers`);
   });
 });

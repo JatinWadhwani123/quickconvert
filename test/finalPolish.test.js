@@ -80,7 +80,8 @@ describe("Stage 12: cleanup, accessibility and performance", { timeout: 600_000 
   it("About: the browser sentence names which tools run in the browser and which use the server", async () => {
     const html = (await (await fetch(base + "/about")).text()).replace(/\s+/g, " ");
     assert.doesNotMatch(html, /designed to work directly in your browser/);
-    assert.match(html, /PDF to JPG and PDF to PNG convert files right in your browser; the other tools upload your files to our server for processing\./);
+    // The exact lists are checked against the tools' scripts in test/processingClaims.test.js.
+    assert.match(html, /Some tools process files right in your browser; the others upload your files to our server for processing\./);
   });
 
   describe("in a browser", { skip }, () => {

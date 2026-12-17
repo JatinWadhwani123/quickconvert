@@ -179,7 +179,7 @@
       <h2 id="featuresTitle">What decides whether a PDF fits in 100 KB</h2>
       <ul class="qtp-features">
         <li><h3>Scanned pages</h3><p>Each page is a picture. A few pages can reach 100 KB; many usually cannot.</p></li>
-        <li><h3>Typed text</h3><p>Text is kept as it is, so a long text-only PDF may already be near its smallest size.</p></li>
+        <li><h3>Typed text</h3><p>Typed text takes little space, so a long text-only PDF may already be near its smallest size.</p></li>
         <li><h3>Page count</h3><p>Fewer pages make a smaller file. Removing blank or extra pages often helps most.</p></li>
       </ul>
     </div>
@@ -201,7 +201,7 @@
       <h2 id="guideTitle">Getting a PDF under 100 KB</h2>
       <p>A 100 KB limit is common on application forms that ask for a certificate, an ID card or a one-page letter. For a one- or two-page scan, Extreme compression is often enough. For longer documents, or scans saved at a very high resolution, it may not be, and no setting can promise a fixed size.</p>
       <h3>What Extreme does</h3>
-      <p>Extreme recompresses the images in the PDF as JPEGs at lower quality and shrinks images larger than 1,200 pixels on their longest side. Very small images and some uncommon image types are left as they are. Text, fonts and vector drawings are not changed, so typed text stays sharp. Photos and scanned pages lose some detail, which is usually fine for an upload but worth checking before you submit.</p>
+      <p>Extreme lowers the resolution of large images in the PDF and saves images at a lower quality. Typed text and vector drawings are not turned into images, so they stay sharp, though fonts may be stored differently and can look different on some devices. Photos and scanned pages lose some detail, which is usually fine for an upload but worth checking before you submit.</p>
       <h3>If the result is still above 100 KB</h3>
       <ol>
       <li>Remove pages the form does not need with <a href="/organize-pdf">Organize PDF</a>, then compress again.</li>
@@ -220,7 +220,7 @@
       <h4>Why is Extreme selected?</h4>
       <p>100 KB is a small limit, so the page starts on the level that makes the smallest file. You can choose Low or Recommended instead.</p>
       <h4>Will the text stay readable?</h4>
-      <p>Yes. Typed text and fonts are not changed. Images and scanned pages lose some detail at Extreme.</p>
+      <p>Typed text usually does: it is not turned into an image, so it stays sharp. Images and scanned pages lose some detail at Extreme, so check small print in a scan.</p>
       <h4>How large can the original PDF be?</h4>
       <p>Up to 15 MB.</p>
     </div>
@@ -329,7 +329,7 @@
       "name": "Will the text stay readable?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. Typed text and fonts are not changed. Images and scanned pages lose some detail at Extreme."
+        "text": "Typed text usually does: it is not turned into an image, so it stays sharp. Images and scanned pages lose some detail at Extreme, so check small print in a scan."
       }
     },
     {

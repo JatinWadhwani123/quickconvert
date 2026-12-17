@@ -178,9 +178,9 @@
     <div class="qtp-wrap">
       <h2 id="featuresTitle">Picking a level for a 200 KB limit</h2>
       <ul class="qtp-features">
-        <li><h3>Recommended</h3><p>Images up to 1,800 pixels at medium quality. Try this first.</p></li>
-        <li><h3>Extreme</h3><p>Images up to 1,200 pixels at lower quality. Use it if Recommended is not enough.</p></li>
-        <li><h3>Low</h3><p>Images up to 2,400 pixels at high quality. Best when quality matters more than size.</p></li>
+        <li><h3>Recommended</h3><p>Medium resolution and quality for images. Try this first.</p></li>
+        <li><h3>Extreme</h3><p>Lower resolution and quality for images. Use it if Recommended is not enough.</p></li>
+        <li><h3>Low</h3><p>Higher resolution and quality for images. Best when quality matters more than size.</p></li>
       </ul>
     </div>
   </section>
@@ -201,7 +201,7 @@
       <h2 id="guideTitle">Fitting a PDF into 200 KB</h2>
       <p>Twice the room of a 100 KB limit gives the images in your PDF more space, so you can usually keep more detail than at 100 KB. Starting on Recommended keeps that quality, and you only need to step down to Extreme if the first result is too big.</p>
       <h3>Quality versus size</h3>
-      <p>Recommended shrinks images larger than 1,800 pixels on their longest side and saves them at a medium JPEG quality. Extreme goes further, to 1,200 pixels and a lower quality. At every level, very small images and some uncommon image types are left as they are, and text, fonts and vector drawings stay unchanged, so only scanned pages and photos look different.</p>
+      <p>Recommended lowers the resolution of large images and saves images at a medium quality. Extreme goes further on both. At every level, typed text and vector drawings are not turned into images, so they stay sharp, though fonts may be stored differently and can look different on some devices. Scanned pages and photos are where you may see a difference.</p>
       <h3>Still too big?</h3>
       <ul>
       <li>Choose Extreme and compress the original file again.</li>
@@ -220,7 +220,7 @@
       <h4>Why start with Recommended instead of Extreme?</h4>
       <p>Recommended keeps images clearer. If the result is under 200 KB, you avoid the extra quality loss of Extreme; if not, switch to Extreme.</p>
       <h4>Does compression change the text?</h4>
-      <p>No. Typed text, fonts and vector drawings are kept as they are; only images are recompressed.</p>
+      <p>Typed text is not turned into an image, so it stays sharp, though fonts may be stored differently and can look different on some devices. Images and scanned pages are what can lose detail.</p>
       <h4>How large can the original PDF be?</h4>
       <p>Up to 15 MB.</p>
     </div>
@@ -329,7 +329,7 @@
       "name": "Does compression change the text?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No. Typed text, fonts and vector drawings are kept as they are; only images are recompressed."
+        "text": "Typed text is not turned into an image, so it stays sharp, though fonts may be stored differently and can look different on some devices. Images and scanned pages are what can lose detail."
       }
     },
     {
