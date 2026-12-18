@@ -65,9 +65,10 @@ describe("SEO content", () => {
   });
 
   it("every article has Article schema matching its H1, description and visible dates, plus links to two tools", () => {
-    assert.equal(ARTICLES.length, 8); // Stage 6.7: three new articles
+    assert.equal(ARTICLES.length, 11); // Stage 6.7: three new articles. Stage 6.8: three more
     // First-commit dates: the five original articles 2026-03-18, the Stage 6.7 articles their own commit day.
-    const PUBLISHED = { "blog/check-if-a-pdf-tool-uploads-your-file.html": "2026-12-18", "blog/why-a-pdf-opens-sideways.html": "2026-12-18", "blog/a4-vs-us-letter-pdf-page-sizes.html": "2026-12-18" };
+    const PUBLISHED = { "blog/check-if-a-pdf-tool-uploads-your-file.html": "2026-12-18", "blog/why-a-pdf-opens-sideways.html": "2026-12-18", "blog/a4-vs-us-letter-pdf-page-sizes.html": "2026-12-18",
+      "blog/what-survives-pdf-to-word-conversion.html": "2026-12-18", "blog/does-splitting-a-pdf-make-it-smaller.html": "2026-12-18", "blog/pdf-to-image-dpi-100-144-or-300.html": "2026-12-18" };
     for (const file of ARTICLES) {
       const h = read(file);
       const article = jsonLd(h).find(x => x["@type"] === "Article");

@@ -1046,6 +1046,185 @@ describe("sitemap pages: limits match the code, and withdrawn claims stay out", 
     assert.ok(paper.includes("US Letter: 850 × 1100 pixels at Standard, 1224 × 1584 at High and 2552 × 3302 at Print."));
   });
 
+  // Stage 6.8: three new articles. Each statement is checked against the code or the real processing code.
+  it("PDF to Word article: what came through and what didn't is what the real converter does", async () => {
+    const text = visibleText(pages["/blog/what-survives-pdf-to-word-conversion.html"]).replace(/\s+([.,:;)])/g, "$1");
+    const { PDFDocument, StandardFonts, rgb } = require("pdf-lib");
+    const { pdfToWord } = require("../services/processors/pdf");
+    const sharp = require("sharp");
+    const JSZip = require("jszip");
+    const dir = fs.mkdtempSync(path.join(require("os").tmpdir(), "qc-claims-"));
+    try {
+      const doc = await PDFDocument.create();
+      const regular = await doc.embedFont(StandardFonts.Helvetica);
+      const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+      const italic = await doc.embedFont(StandardFonts.HelveticaOblique);
+      const page = doc.addPage([595.28, 841.89]);
+      const draw = (s, x, y, size, font = regular) => page.drawText(s, { x, y, size, font });
+      draw("Quarterly Report", 56, 780, 24, bold);
+      draw("Sales summary", 56, 748, 14, bold);
+      draw("This made-up report tests what a PDF to Word", 56, 720, 11);
+      draw("conversion keeps. The last word of this line is docu-", 56, 706, 11);
+      draw("mented across two lines.", 56, 692, 11);
+      let x = 56;
+      for (const [s, font] of [["Normal text, ", regular], ["bold text", bold], [" and ", regular], ["italic text", italic]]) { draw(s, x, 660, 11, font); x += font.widthOfTextAtSize(s, 11); }
+      for (const [i, y] of [[1, 620], [2, 606], [3, 592]]) { draw(`Left column line ${i}`, 56, y, 11); draw(`Right column line ${i}`, 320, y, 11); }
+      [["Item", "Qty", "Price"], ["Paper", "2", "4.50"], ["Ink", "1", "12.00"]].forEach((row, r) => row.forEach((cell, c) => {
+        page.drawRectangle({ x: 56 + c * 120, y: 534 - r * 22, width: 120, height: 22, borderColor: rgb(0, 0, 0), borderWidth: 1 });
+        draw(cell, 62 + c * 120, 540 - r * 22, 11, r ? regular : bold);
+      }));
+      const png = await sharp({ create: { width: 100, height: 60, channels: 3, background: "#3a7" } }).png().toBuffer();
+      page.drawImage(await doc.embedPng(png), { x: 56, y: 380, width: 100, height: 60 });
+      draw("Website: https://example.com/report", 56, 350, 11);
+      doc.addPage([792, 612]).drawText("Appendix page in landscape Letter size.", { x: 56, y: 540, size: 11, font: regular });
+      const input = path.join(dir, "word-test.pdf");
+      fs.writeFileSync(input, await doc.save());
+      const result = await pdfToWord({ inputs: [{ path: input, originalName: "word-test.pdf", size: fs.statSync(input).size }], workDir: dir });
+      assert.equal(result.filename, "word-test.docx");
+      const zip = await JSZip.loadAsync(fs.readFileSync(result.path));
+      const xml = await zip.file("word/document.xml").async("string");
+      const paragraphs = [...xml.matchAll(/<w:p(?: [^>]*)?>([\s\S]*?)<\/w:p>/g)].map(m => ({
+        style: (m[1].match(/<w:pStyle w:val="([^"]+)"/) || [])[1],
+        pageBreak: /<w:pageBreakBefore/.test(m[1]),
+        runs: [...m[1].matchAll(/<w:r>([\s\S]*?)<\/w:r>/g)].map(r => ({ text: (r[1].match(/<w:t[^>]*>([\s\S]*?)<\/w:t>/) || [])[1] || "", bold: /<w:b\/>/.test(r[1]), italic: /<w:i\/>/.test(r[1]) }))
+      })).map(p => ({ ...p, text: p.runs.map(r => r.text).join("") }));
+      const find = start => paragraphs.find(p => p.text.startsWith(start));
+      // What came through.
+      assert.equal(find("Quarterly Report").style, "Heading1");
+      assert.equal(find("Sales summary").style, "Heading2");
+      assert.ok(text.includes("the title became a Heading 1 and the subheading a Heading 2") && text.includes("about 1.45 times larger or more becomes Heading 1, and about 1.2 times larger becomes Heading 2"));
+      assert.match(fs.readFileSync(path.join(ROOT, "services", "processors", "pdf.js"), "utf8"), /ratio >= 1\.45 \? HeadingLevel\.HEADING_1 : ratio >= 1\.2 \? HeadingLevel\.HEADING_2/);
+      assert.equal(find("This made-up report").text, "This made-up report tests what a PDF to Word conversion keeps. The last word of this line is documented across two lines.");
+      assert.ok(text.includes("the three lines became one paragraph") && text.includes("“docu-” and “mented” were joined back into “documented”"));
+      const mixed = find("Normal text").runs;
+      assert.ok(mixed.some(r => r.bold && r.text.includes("bold text")) && mixed.some(r => r.italic && r.text.includes("italic text")));
+      assert.ok(find("Appendix page").pageBreak, "the second page starts on a new page");
+      assert.ok(find("Website:").text.includes("https://example.com/report"));
+      // What didn't come through.
+      assert.equal(find("Left column line 1").text.replace(/\s+/g, " ").trim(), "Left column line 1 Right column line 1 Left column line 2 Right column line 2 Left column line 3 Right column line 3");
+      assert.ok(text.includes("The result was one paragraph reading “Left column line 1 Right column line 1 Left column line 2 …”"));
+      assert.ok(!/<w:tbl>/.test(xml) && find("Paper").text.replace(/\s+/g, " ").trim() === "Paper 2 4.50" && find("Item").runs[0].bold);
+      assert.ok(!/<w:drawing>/.test(xml) && !Object.keys(zip.files).some(name => name.startsWith("word/media")));
+      assert.match(xml, /<w:pgSz w:w="11906" w:h="16838" w:orient="portrait"\/>/);
+      assert.match(xml, /<w:pgMar w:top="1080" w:right="1080" w:bottom="1080" w:left="1080"/);
+      assert.ok(text.includes("the landscape Letter page became an A4 portrait page like page 1. Every page gets margins of 0.75 inches, about 19 mm"));
+      assert.equal(1080 / 1440, 0.75);
+      assert.ok(!/<w:rFonts|<w:jc /.test(xml), "no font or alignment is set");
+      // Every hyphen at a line end is removed.
+      assert.ok(fs.readFileSync(path.join(ROOT, "services", "processors", "pdf.js"), "utf8").includes("if (/-$/.test(last.text) && !/\\s-$/.test(last.text)) last.text = last.text.slice(0, -1);"));
+      assert.ok(text.includes("a hyphen at the end of a line is always removed"));
+      // A PDF that holds only a picture is refused with the quoted message.
+      const scanDoc = await PDFDocument.create();
+      const jpg = await sharp({ create: { width: 200, height: 280, channels: 3, background: "#eee" } }).jpeg().toBuffer();
+      scanDoc.addPage([595.28, 841.89]).drawImage(await scanDoc.embedJpg(jpg), { x: 0, y: 0, width: 595.28, height: 841.89 });
+      const scan = path.join(dir, "scan.pdf");
+      fs.writeFileSync(scan, await scanDoc.save());
+      const message = "This PDF has no selectable text (it is probably a scan or images). Text recognition (OCR) is not supported yet.";
+      await assert.rejects(pdfToWord({ inputs: [{ path: scan, originalName: "scan.pdf" }], workDir: dir }), err => err.message === message);
+      assert.ok(text.includes(`“${message}”`));
+      assert.ok(text.includes("One PDF at a time, up to 15 MB and 2,000 pages."));
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("split article: the measured figures are pinned, and the real Split PDF behaves as the article says", async () => {
+    const text = visibleText(pages["/blog/does-splitting-a-pdf-make-it-smaller.html"]).replace(/\s+([.,:;)])/g, "$1");
+    for (const statement of ["A scanned letter of 3 pages and 2,240,647 bytes", "the parts were 747,119, 747,109 and 747,596 bytes: 2,241,824 bytes together",
+      "A typed report of 3 pages and 4,321 bytes", "The parts were 1,881, 1,885 and 1,876 bytes: 5,642 bytes together, about 31% more than the original",
+      "A ten-page report of 20,275 bytes", "the ten parts were between 8,789 and 8,802 bytes each: 87,965 bytes together, about 4.3 times the original",
+      "they were 13,927 and 13,917 bytes", "Extracting pages 1 and 2 gave one file of 10,086 bytes",
+      "the same scanned letter went from 2,240,647 bytes to 417,382 bytes with the Recommended level", "At most 500 new PDFs from one split"]) {
+      assert.ok(text.includes(statement), statement);
+    }
+    assert.equal(747119 + 747109 + 747596, 2241824);
+    assert.equal(1881 + 1885 + 1876, 5642);
+    assert.equal(Math.round((5642 / 4321 - 1) * 100), 31);
+    assert.equal([8795, 8802, 8801, 8793, 8793, 8802, 8798, 8800, 8789, 8792].reduce((a, b) => a + b), 87965);
+    assert.equal((87965 / 20275).toFixed(1), "4.3");
+    // The real Split PDF on a ten-page report that shares one embedded font: every part is smaller than the original,
+    // the single pages together are more than 4 times larger, and two five-page parts are smaller together than ten single pages.
+    const { PDFDocument } = require("pdf-lib");
+    const fontkit = require("@pdf-lib/fontkit");
+    const JSZip = require("jszip");
+    const { splitPdf } = require("../services/processors/pdf");
+    const dir = fs.mkdtempSync(path.join(require("os").tmpdir(), "qc-claims-"));
+    try {
+      const doc = await PDFDocument.create();
+      doc.registerFontkit(fontkit);
+      const font = await doc.embedFont(fs.readFileSync(path.join(ROOT, "assets", "fonts", "NotoSans-Regular.ttf")), { subset: true });
+      for (let i = 1; i <= 10; i += 1) {
+        const page = doc.addPage([595.28, 841.89]);
+        page.drawText(`Chapter ${i}`, { x: 56, y: 780, size: 18, font });
+        for (let l = 0; l < 40; l += 1) page.drawText(`Line ${l + 1} of a made-up ten-page report with its font embedded once, page ${i}.`, { x: 56, y: 750 - l * 16, size: 10, font });
+      }
+      const input = path.join(dir, "ten-page-report.pdf");
+      fs.writeFileSync(input, await doc.save());
+      const original = fs.statSync(input).size;
+      const parts = async every => {
+        const work = fs.mkdtempSync(path.join(dir, "w-"));
+        const result = await splitPdf({ inputs: [{ path: input, originalName: "ten-page-report.pdf", size: original }], options: { mode: "every", every }, workDir: work });
+        const zip = await JSZip.loadAsync(fs.readFileSync(result.path));
+        return Promise.all(Object.values(zip.files).map(async f => (await f.async("nodebuffer")).length));
+      };
+      const singles = await parts(1);
+      const halves = await parts(5);
+      assert.equal(singles.length, 10);
+      for (const size of [...singles, ...halves]) assert.ok(size < original);
+      const sum = list => list.reduce((a, b) => a + b, 0);
+      assert.ok(sum(singles) > 4 * original, `${sum(singles)} > 4 × ${original}`);
+      assert.ok(sum(halves) < sum(singles) && sum(halves) > original);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("DPI article and PDF to JPG/PNG pages: pixel sizes and file names follow the code", () => {
+    const dpi = visibleText(pages["/blog/pdf-to-image-dpi-100-144-or-300.html"]).replace(/\s+([.,:;)])/g, "$1");
+    const code = fs.readFileSync(path.join(TOOLS, "pdfToImages.mjs"), "utf8");
+    // Pixel sizes: the page size in points times the scale of each setting, rounded down, capped at 16 megapixels.
+    for (const page of ["pdf-to-jpg", "pdf-to-png"]) {
+      const html = fs.readFileSync(path.join(ROOT, "public", "pages", `${page}.html`), "utf8");
+      assert.deepEqual([...html.matchAll(/<option value="([\d.]+)"[^>]*>(Standard \(100 DPI\)|High \(144 DPI\)|Print \(300 DPI\))<\/option>/g)].map(m => m[1]), ["1.39", "2", "4.17"], page);
+    }
+    assert.ok(code.includes("canvas.width = Math.floor(viewport.width);") && code.includes("const MAX_PIXELS = 16_000_000;"));
+    assert.ok(code.includes("if (pixels > MAX_PIXELS) viewport = page.getViewport({ scale: scale * Math.sqrt(MAX_PIXELS / pixels) });"));
+    const size = ([w, h], scale) => {
+      let s = scale;
+      if (w * s * h * s > 16_000_000) s *= Math.sqrt(16_000_000 / (w * s * h * s));
+      return [Math.floor(w * s), Math.floor(h * s)];
+    };
+    const [standard, high, print] = [1.39, 2, 4.17];
+    const fmt = ([w, h]) => `${w} × ${h}`;
+    const A4 = [595.28, 841.89], LETTER = [612, 792], A3 = [841.89, 1190.55];
+    assert.ok(dpi.includes(`A4: ${fmt(size(A4, standard))} pixels at Standard, ${fmt(size(A4, high))} at High and ${fmt(size(A4, print))} at Print.`));
+    assert.ok(dpi.includes(`US Letter: ${fmt(size(LETTER, standard))} pixels at Standard, ${fmt(size(LETTER, high))} at High and ${fmt(size(LETTER, print))} at Print.`));
+    assert.ok(dpi.includes(`an A3 page at Print would be ${Math.floor(A3[0] * print)} × ${Math.floor(A3[1] * print)} pixels, but in our test it came out at ${fmt(size(A3, print))} pixels`));
+    assert.equal(Math.round(size(A3, print)[0] / (A3[0] / 72)), 288);
+    assert.ok(dpi.includes("It is saved at 92% quality") && code.includes("canvasToBlob(canvas, `image/${format}`, 0.92)"));
+    for (const figure of ["224,508 bytes at Standard, 359,264 at High and 1,024,723 at Print", "176,741, 324,342 and 832,847 bytes", "651,579 bytes as JPG and 3,856,643 bytes as PNG"]) assert.ok(dpi.includes(figure), figure);
+    // File names: one image per page, numbered with leading zeros to the width of the page count; several pages go in one ZIP.
+    assert.ok(code.includes("const pad = String(pdf.numPages).length;"));
+    assert.ok(code.includes("name: `${stem}-page-${String(i).padStart(pad, \"0\")}.${ext}`"));
+    assert.ok(code.includes("? { blob: new Blob([entries[0].data], { type: `image/${format}` }), filename: entries[0].name }") && code.includes(": { blob: zip(entries), filename: `${stem}-${ext}.zip` };"));
+    const names = (pages, ext) => {
+      const pad = String(pages).length;
+      const files = Array.from({ length: pages }, (_, i) => `report-page-${String(i + 1).padStart(pad, "0")}.${ext}`);
+      return pages === 1 ? { download: files[0], files } : { download: `report-${ext}.zip`, files };
+    };
+    assert.equal(names(1, "jpg").download, "report-page-1.jpg");
+    assert.deepEqual(names(3, "png"), { download: "report-png.zip", files: ["report-page-1.png", "report-page-2.png", "report-page-3.png"] });
+    assert.equal(names(12, "jpg").files[0], "report-page-01.jpg");
+    assert.ok(dpi.includes(`A one-page PDF gives one image, named like ${names(1, "jpg").download}. A longer PDF gives a ZIP file, named like ${names(3, "jpg").download}, with one image per page: ${names(3, "jpg").files[0]}, ${names(3, "jpg").files[1]} and so on. From 10 pages up, the page numbers get leading zeros so the files sort in order, such as ${names(10, "jpg").files[0]}. PDF to PNG names its files the same way, ending in.png.`));
+    const png = visibleText(pages["/pdf-to-png"]).replace(/\s+([.,:;)])/g, "$1");
+    assert.ok(png.includes(`A longer PDF downloads as a ZIP named like ${names(3, "png").download}, with one PNG per page named like ${names(3, "png").files[0]}. From 10 pages up, the page numbers get leading zeros so the files sort in order, such as ${names(10, "png").files[0]}.`));
+    // Every image or ZIP name shown on any sitemap page is one the code can produce.
+    const allowed = new Set([...["jpg", "png"].flatMap(ext => [names(1, ext).download, names(3, ext).download, ...names(3, ext).files.slice(0, 2), names(10, ext).files[0]])]);
+    for (const [url, html] of Object.entries(pages)) {
+      for (const [name] of visibleText(html).matchAll(/\b[\w-]+-page-\d+\.(?:jpg|png)\b|\b[\w-]+-(?:jpg|png)\.zip\b/g)) assert.ok(allowed.has(name), `${url}: ${name}`);
+    }
+  });
+
   it("every FAQ answer in structured data is shown on its page", () => {
     const norm = s => s.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
     let answers = 0;

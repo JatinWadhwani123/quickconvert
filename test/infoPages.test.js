@@ -27,7 +27,7 @@ const CONTENT = {
   "/terms": { h1: "Terms & Conditions", h2: 13, h3: 0, li: 8 },
   "/disclaimer": { h1: "Disclaimer", h2: 9, h3: 0, li: 0 },
   "/contact": { h1: "Contact", h2: 4, h3: 0, li: 11 }, // Stage 6.3: help sections added
-  "/pdf-tools-guide.html": { h1: "Which tool do I need?", h2: 5, h3: 5, li: 16 }, // Stage 6.3: comparison table. Stage 6.7: three new articles in Related Guides
+  "/pdf-tools-guide.html": { h1: "Which tool do I need?", h2: 5, h3: 5, li: 19 }, // Stage 6.3: comparison table. Stage 6.7 and 6.8: three new articles each in Related Guides
   "/blog/best-image-size-for-website-seo.html": { h1: "Best Image Size for Website SEO (Complete Guide)", h2: 8, h3: 9, li: 13 }, // Stage 6.6: rewritten (sources, site examples)
   "/blog/compress-pdf-without-losing-quality.html": { h1: "How to Compress PDF Without Losing Quality", h2: 8, h3: 0, li: 21 }, // Stage 5.4a-2: rewritten (accurate, expanded). Stage 6.7: worked example
   "/blog/convert-word-to-pdf-without-losing-formatting.html": { h1: "How to Convert Word to PDF Without Losing Formatting", h2: 7, h3: 11, li: 19 }, // Stage 6.6: what the converter leaves out
@@ -36,7 +36,10 @@ const CONTENT = {
   "/blog/check-if-a-pdf-tool-uploads-your-file.html": { h1: "Does a PDF Tool Upload Your File? How to Check in Your Browser", h2: 6, h3: 2, li: 22 }, // Stage 6.7: new
   "/blog/why-a-pdf-opens-sideways.html": { h1: "Why a PDF Opens Sideways, and How to Fix It for Good", h2: 6, h3: 10, li: 16 }, // Stage 6.7: new
   "/blog/a4-vs-us-letter-pdf-page-sizes.html": { h1: "A4 or US Letter? What Happens When PDF Page Sizes Are Mixed", h2: 7, h3: 4, li: 19 }, // Stage 6.7: new
-  "/blog/": { h1: "QuickConvert Blog", h2: 8, h3: 0, li: 0 } // Stage 5.4a-2: blog index (public/blog/index.html)
+  "/blog/what-survives-pdf-to-word-conversion.html": { h1: "What Survives a PDF to Word Conversion, and What You'll Need to Fix", h2: 10, h3: 0, li: 37 }, // Stage 6.8: new
+  "/blog/does-splitting-a-pdf-make-it-smaller.html": { h1: "Does Splitting a PDF Make It Smaller? Why the Parts Don't Add Up", h2: 8, h3: 6, li: 18 }, // Stage 6.8: new
+  "/blog/pdf-to-image-dpi-100-144-or-300.html": { h1: "100, 144 or 300 DPI? Choosing a Setting for PDF to JPG and PNG", h2: 10, h3: 3, li: 21 }, // Stage 6.8: new
+  "/blog/": { h1: "QuickConvert Blog", h2: 11, h3: 0, li: 0 } // Stage 5.4a-2: blog index (public/blog/index.html)
 };
 const PAGES = Object.keys(CONTENT);
 const ARTICLES = PAGES.filter(p => (p.startsWith("/blog/") && p !== "/blog/") || p === "/pdf-tools-guide.html");
