@@ -27,13 +27,16 @@ const CONTENT = {
   "/terms": { h1: "Terms & Conditions", h2: 13, h3: 0, li: 8 },
   "/disclaimer": { h1: "Disclaimer", h2: 9, h3: 0, li: 0 },
   "/contact": { h1: "Contact", h2: 4, h3: 0, li: 11 }, // Stage 6.3: help sections added
-  "/pdf-tools-guide.html": { h1: "Which tool do I need?", h2: 5, h3: 5, li: 13 }, // Stage 6.3: comparison table
+  "/pdf-tools-guide.html": { h1: "Which tool do I need?", h2: 5, h3: 5, li: 16 }, // Stage 6.3: comparison table. Stage 6.7: three new articles in Related Guides
   "/blog/best-image-size-for-website-seo.html": { h1: "Best Image Size for Website SEO (Complete Guide)", h2: 8, h3: 9, li: 13 }, // Stage 6.6: rewritten (sources, site examples)
-  "/blog/compress-pdf-without-losing-quality.html": { h1: "How to Compress PDF Without Losing Quality", h2: 7, h3: 0, li: 19 }, // Stage 5.4a-2: rewritten (accurate, expanded)
+  "/blog/compress-pdf-without-losing-quality.html": { h1: "How to Compress PDF Without Losing Quality", h2: 8, h3: 0, li: 21 }, // Stage 5.4a-2: rewritten (accurate, expanded). Stage 6.7: worked example
   "/blog/convert-word-to-pdf-without-losing-formatting.html": { h1: "How to Convert Word to PDF Without Losing Formatting", h2: 7, h3: 11, li: 19 }, // Stage 6.6: what the converter leaves out
-  "/blog/how-to-compress-pdf-for-email.html": { h1: "How to Compress a PDF for Email and Gmail", h2: 10, h3: 8, li: 19 },
+  "/blog/how-to-compress-pdf-for-email.html": { h1: "How to Compress a PDF for Email and Gmail", h2: 11, h3: 8, li: 21 }, // Stage 6.7: worked example
   "/blog/how-to-merge-pdf-files-online.html": { h1: "How to Merge PDF Files Online (Simple Step-by-Step Guide)", h2: 8, h3: 8, li: 17 }, // Stage 5.4a-2: expanded. Stage 6.6: signature line
-  "/blog/": { h1: "QuickConvert Blog", h2: 5, h3: 0, li: 0 } // Stage 5.4a-2: blog index (public/blog/index.html)
+  "/blog/check-if-a-pdf-tool-uploads-your-file.html": { h1: "Does a PDF Tool Upload Your File? How to Check in Your Browser", h2: 6, h3: 2, li: 22 }, // Stage 6.7: new
+  "/blog/why-a-pdf-opens-sideways.html": { h1: "Why a PDF Opens Sideways, and How to Fix It for Good", h2: 6, h3: 10, li: 16 }, // Stage 6.7: new
+  "/blog/a4-vs-us-letter-pdf-page-sizes.html": { h1: "A4 or US Letter? What Happens When PDF Page Sizes Are Mixed", h2: 7, h3: 4, li: 19 }, // Stage 6.7: new
+  "/blog/": { h1: "QuickConvert Blog", h2: 8, h3: 0, li: 0 } // Stage 5.4a-2: blog index (public/blog/index.html)
 };
 const PAGES = Object.keys(CONTENT);
 const ARTICLES = PAGES.filter(p => (p.startsWith("/blog/") && p !== "/blog/") || p === "/pdf-tools-guide.html");

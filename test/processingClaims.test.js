@@ -918,6 +918,134 @@ describe("sitemap pages: limits match the code, and withdrawn claims stay out", 
     }
   });
 
+  // Stage 6.7: worked examples measured by the site owner on quickconvert.online (2026-12-18, made-up sample files), pinned exactly.
+  it("worked examples: every measured figure is shown exactly, dated, and marked as a made-up sample", () => {
+    const PDF = ["(3 pages saved as images, 2,240,647 bytes)", "Low gave 1,037,274 bytes (about 54% smaller)", "Recommended gave 417,382 bytes (about 81% smaller)",
+      "Extreme gave 204,143 bytes (about 91% smaller)", "All three results still had 3 pages.", "(3 pages of text only, 4,321 bytes): Recommended gave 4,241 bytes, about 2% smaller.",
+      "two made-up sample files that contain no real personal data"];
+    const cases = {
+      "/blog/compress-pdf-without-losing-quality.html": PDF,
+      "/blog/how-to-compress-pdf-for-email.html": PDF,
+      "/compress-pdf": ["A 3-page scanned letter of 2,240,647 bytes became 1,037,274 bytes with Low, 417,382 bytes with Recommended and 204,143 bytes with Extreme, and every result kept its 3 pages.",
+        "A 3-page typed report of 4,321 bytes became 4,241 bytes with Recommended", "two made-up sample files"],
+      "/compress-image-to-20kb": ["a 1600 × 600 PNG of 48,142 bytes. The result was a JPG of 19.7 KB (19,744 bytes), still 1600 × 600 pixels.", "a made-up sample signature"],
+      "/compress-image-to-50kb": ["a 3000 × 4000 JPG of 2,677,658 bytes. The result was a JPG of 47.1 KB (47,068 bytes) at 784 × 1045 pixels.", "a made-up sample portrait (a plain silhouette, not a real person)"],
+      "/compress-image-to-100kb": ["a 4000 × 3000 JPG of 1,586,221 bytes. The result was a JPG of 94.3 KB (94,274 bytes) at 2376 × 1782 pixels, and its small text was still easy to read.", "a made-up sample certificate photo"]
+    };
+    for (const [url, statements] of Object.entries(cases)) {
+      const text = visibleText(pages[url]);
+      for (const statement of statements) assert.ok(text.includes(statement), `${url}: ${statement}`);
+      assert.ok(text.includes("December 18, 2026"), `${url}: measurement date`);
+      assert.match(text, /Results depend on the (file|image|photo)/, `${url}: results vary by file`);
+    }
+    // The KB shown is the KB these pages use (1 KB = 1,000 bytes); the percentages follow from the bytes.
+    for (const [kb, bytes] of [["19.7", 19744], ["47.1", 47068], ["94.3", 94274]]) assert.equal((bytes / 1000).toFixed(1), kb);
+    for (const [after, percent] of [[1037274, 54], [417382, 81], [204143, 91]]) assert.equal(Math.round((1 - after / 2240647) * 100), percent);
+    assert.equal(Math.round((1 - 4241 / 4321) * 100), 2);
+  });
+
+  it("upload-check article: the tool lists match each page's Processed row, and every request it names is in the code", () => {
+    const text = visibleText(pages["/blog/check-if-a-pdf-tool-uploads-your-file.html"]);
+    const processed = url => (pages[url].match(/<dt>Processed<\/dt><dd>([^<]*)<\/dd>/) || [])[1];
+    const BROWSER = { "Rotate PDF": "/rotate-pdf", "Organize PDF": "/organize-pdf", "Add Page Numbers": "/add-page-numbers", "Add Watermark": "/add-watermark", "PDF to JPG": "/pdf-to-jpg", "PDF to PNG": "/pdf-to-png" };
+    const SERVER = { "Compress PDF": "/compress-pdf", "Merge PDF": "/merge-pdf", "Split PDF": "/split-pdf", "PDF to Word": "/pdf-to-word", "Word to PDF": "/word-to-pdf", "Image to PDF": "/image-to-pdf", "Compress Image": "/compress-image", "Image Resizer": "/image-resizer" };
+    assert.ok(text.includes(`On QuickConvert, ${Object.keys(BROWSER).join(", ")} and the Compress Image to 20, 50 and 100 KB pages run in your browser.`));
+    assert.ok(text.includes(`${Object.keys(SERVER).slice(0, -1).join(", ")} and Image Resizer run on our server`));
+    const inBrowser = [...Object.values(BROWSER), "/compress-image-to-20kb", "/compress-image-to-50kb", "/compress-image-to-100kb"];
+    for (const url of inBrowser) assert.match(processed(url), /^In your browser\./, url);
+    for (const url of Object.values(SERVER)) assert.match(processed(url), /^On our server\./, url);
+    const withRow = Object.keys(pages).filter(url => processed(url));
+    assert.deepEqual(withRow.sort(), [...inBrowser, ...Object.values(SERVER)].sort(), "every tool page is in one of the two lists");
+    // The requests and the message quoted in the article.
+    const read = file => fs.readFileSync(path.join(ROOT, "public", "js", file), "utf8");
+    assert.ok(text.includes("“Network error. Check your connection and try again.”") && read("core/toolClient.js").includes('"Network error. Check your connection and try again."'));
+    assert.ok(text.includes("/vendor/pdf-lib/pdf-lib.min.js") && read("core/pdfLibLoader.js").includes("/vendor/pdf-lib/pdf-lib.min.js"));
+    assert.ok(text.includes("one new POST request to /compress-image") && read("tools/compressor.js").includes('url: "/compress-image"'));
+    assert.match(read("core/toolClient.js"), /xhr\.open\("POST", url\)/);
+    // "Other requests you may see": only what the pages really load.
+    const sitemapPages = Object.keys(pages);
+    for (const url of sitemapPages) {
+      assert.ok(pages[url].includes("https://www.googletagmanager.com/gtag/js?id=G-P0J95EMTB3") && pages[url].includes("/js/core/consent.js"), `${url}: Analytics and consent script`);
+      assert.equal(pages[url].includes("pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"), url === "/", `${url}: advertising script only on the home page`);
+    }
+    assert.ok(text.includes("Every page in our site map loads Google Analytics") && text.includes("Our home page also loads Google's advertising script."));
+    assert.match(read("core/site.js"), /if \(window\.QCSession\?\.hinted\(\)\) \{\s*window\.QCSession\.load\(\)/, "the sign-in check only after an earlier sign-in");
+    assert.ok(text.includes("If you have signed in on that browser before, each page also asks our server whether you are still signed in"));
+    assert.match(read("core/toolClient.js"), /loadLimits\(\); \/\/ early/);
+    assert.deepEqual(fs.readdirSync(TOOLS).filter(f => /QCTools\.init\(/.test(fs.readFileSync(path.join(TOOLS, f), "utf8"))).length, 8, "upload limits are asked for only by the 8 server tools");
+  });
+
+  it("sideways and A4 articles: rotation, page sizes, margins and pixel sizes come from the code and the real tools", async () => {
+    const sideways = visibleText(pages["/blog/why-a-pdf-opens-sideways.html"]);
+    const paper = visibleText(pages["/blog/a4-vs-us-letter-pdf-page-sizes.html"]);
+    const { PDFDocument, degrees } = require("pdf-lib");
+    const { mergePdf } = require("../services/processors/pdf");
+    const { imagesToPdf } = require("../services/processors/image");
+    const sharp = require("sharp");
+    const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+    const dir = fs.mkdtempSync(path.join(require("os").tmpdir(), "qc-claims-"));
+    try {
+      // A4 turned by 90 degrees is shown 842 × 595.
+      const turnedDoc = await PDFDocument.create();
+      turnedDoc.addPage([595.28, 841.89]).setRotation(degrees(90));
+      const turned = path.join(dir, "turned.pdf");
+      fs.writeFileSync(turned, await turnedDoc.save());
+      const task = pdfjs.getDocument({ data: new Uint8Array(fs.readFileSync(turned)) });
+      const viewport = (await (await task.promise).getPage(1)).getViewport({ scale: 1 });
+      assert.deepEqual([Math.round(viewport.width), Math.round(viewport.height)], [842, 595]);
+      await task.destroy();
+      assert.ok(sideways.includes("an A4 page is 595 points wide and 842 points high") && sideways.includes("a viewer shows it 842 points wide and 595 points high"));
+      // Merge keeps the rotation and both page sizes.
+      const letterDoc = await PDFDocument.create();
+      letterDoc.addPage([612, 792]);
+      const letter = path.join(dir, "letter.pdf");
+      fs.writeFileSync(letter, await letterDoc.save());
+      const merged = await mergePdf({ inputs: [{ path: turned, originalName: "turned.pdf" }, { path: letter, originalName: "letter.pdf" }], workDir: dir });
+      const pages2 = (await PDFDocument.load(fs.readFileSync(merged.path))).getPages();
+      assert.deepEqual(pages2.map(p => [+p.getWidth().toFixed(2), +p.getHeight().toFixed(2), p.getRotation().angle]), [[595.28, 841.89, 90], [612, 792, 0]]);
+      assert.ok(sideways.includes("a page turned with Rotate PDF kept its rotation in the merged file"));
+      assert.ok(paper.includes("a PDF with one A4 page (595 × 842 points) and one Letter page (612 × 792 points)"));
+      // Organize PDF labels, Rotate PDF quarter turns.
+      const organize = fs.readFileSync(path.join(TOOLS, "organizePdf.js"), "utf8");
+      assert.match(organize, /\["A4", 595, 842\]/);
+      assert.match(organize, /\["Letter", 612, 792\]/);
+      assert.match(organize, /`\$\{paper \? paper\[0\] : `\$\{mm\(w\)\} × \$\{mm\(h\)\} mm`\} · \$\{shape\}`/);
+      assert.ok(sideways.includes("“A4 · landscape”") && paper.includes("“A4 · portrait” or “Letter · portrait”"));
+      assert.match(fs.readFileSync(path.join(TOOLS, "rotatePdf.js"), "utf8"), /Math\.round\(angle \/ 90\) \* 90/);
+      // Image to PDF: one pixel is one point; A4 and Letter sizes; margins.
+      const imageSource = fs.readFileSync(path.join(ROOT, "services", "processors", "image.js"), "utf8");
+      assert.match(imageSource, /a4: \[595\.28, 841\.89\],\s*letter: \[612, 792\]/);
+      assert.match(imageSource, /const MARGINS = \{ none: 0, small: 20, large: 40 \};/);
+      const photo = path.join(dir, "photo.jpg");
+      await sharp({ create: { width: 300, height: 400, channels: 3, background: "#9ab" } }).jpeg().toFile(photo);
+      const fit = await imagesToPdf({ inputs: [{ path: photo, originalName: "photo.jpg" }], options: { pageSize: "fit" }, workDir: dir });
+      const fitPage = (await PDFDocument.load(fs.readFileSync(fit.path))).getPage(0);
+      assert.deepEqual([fitPage.getWidth(), fitPage.getHeight()], [300, 400], "one pixel = one point");
+      assert.ok(paper.includes("A 3000 × 4000 pixel phone photo becomes a page of 3000 × 4000 points, about 106 × 141 cm."));
+      assert.deepEqual([3000, 4000].map(p => Math.round(p / 72 * 2.54)), [106, 141]);
+      assert.ok(paper.includes("The Small and Large margins are 20 and 40 points, about 7 and 14 mm."));
+      assert.deepEqual([20, 40].map(p => Math.round(p / 72 * 25.4)), [7, 14]);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+    // Sizes and arithmetic in the A4 article.
+    const mm = p => p / 72 * 25.4;
+    assert.ok(paper.includes("A4 is about 6 mm narrower and about 18 mm taller than Letter."));
+    assert.deepEqual([Math.round(mm(612) - mm(595.28)), Math.round(mm(841.89) - mm(792))], [6, 18]);
+    assert.ok(paper.includes("An A4 page on Letter paper is printed at about 94% of its size, and a Letter page on A4 paper at about 97%"));
+    assert.equal(Math.round(Math.min(612 / 595.28, 792 / 841.89) * 100), 94);
+    assert.equal(Math.round(Math.min(595.28 / 612, 841.89 / 792) * 100), 97);
+    // PDF to JPG/PNG pixel sizes: the tool's scales, rounded down like pdfToImages.mjs.
+    const scales = [...fs.readFileSync(path.join(ROOT, "public", "pages", "pdf-to-jpg.html"), "utf8").matchAll(/<option value="([\d.]+)"[^>]*>(Standard|High|Print) \(/g)].map(m => Number(m[1]));
+    assert.deepEqual(scales, [1.39, 2, 4.17]);
+    assert.match(fs.readFileSync(path.join(TOOLS, "pdfToImages.mjs"), "utf8"), /canvas\.width = Math\.floor\(viewport\.width\);/);
+    const px = (w, h) => scales.map(s => `${Math.floor(w * s)} × ${Math.floor(h * s)}`);
+    assert.deepEqual(px(595.28, 841.89), ["827 × 1170", "1190 × 1683", "2482 × 3510"]);
+    assert.deepEqual(px(612, 792), ["850 × 1100", "1224 × 1584", "2552 × 3302"]);
+    assert.ok(paper.includes("A4: 827 × 1170 pixels at Standard (100 DPI), 1190 × 1683 at High (144 DPI) and 2482 × 3510 at Print (300 DPI)."));
+    assert.ok(paper.includes("US Letter: 850 × 1100 pixels at Standard, 1224 × 1584 at High and 2552 × 3302 at Print."));
+  });
+
   it("every FAQ answer in structured data is shown on its page", () => {
     const norm = s => s.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
     let answers = 0;
