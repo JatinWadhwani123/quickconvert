@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+<script src="/js/core/consent.js?v=1"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-P0J95EMTB3"></script>
+<script defer src="/js/core/analytics.js"></script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>How to Check if a PDF Tool Uploads Your File | QuickConvert</title>
+
+<meta name="description" content="Some online PDF tools work in your browser and some upload your file. Two ways to check any site yourself, with what we saw on our own tools.">
+
+<link rel="canonical" href="https://quickconvert.online/blog/check-if-a-pdf-tool-uploads-your-file.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="QuickConvert">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="How to Check if a PDF Tool Uploads Your File | QuickConvert">
+<meta property="og:description" content="Some online PDF tools work in your browser and some upload your file. Two ways to check any site yourself, with what we saw on our own tools.">
+<meta property="og:url" content="https://quickconvert.online/blog/check-if-a-pdf-tool-uploads-your-file.html">
+<meta property="og:image" content="https://quickconvert.online/images/share/quickconvert-share-v1.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="QuickConvert logo and name with the line: Free PDF and image tools">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/css/style.css?v=6">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Does a PDF Tool Upload Your File? How to Check in Your Browser",
+  "description": "Some online PDF tools work in your browser and some upload your file. Two ways to check any site yourself, with what we saw on our own tools.",
+  "datePublished": "2026-12-18",
+  "dateModified": "2026-12-18",
+  "mainEntityOfPage": "https://quickconvert.online/blog/check-if-a-pdf-tool-uploads-your-file.html",
+  "author": {
+    "@type": "Organization",
+    "name": "QuickConvert",
+    "url": "https://quickconvert.online/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "QuickConvert",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://quickconvert.online/images/logo-160.png"
+    }
+  }
+}
+</script>
+
+</head>
+
+<body class="qip-page qip-article-page">
+
+<header class="qch" id="siteHeader">
+  <div class="qch-bar">
+    <a class="qch-brand" href="/" aria-label="QuickConvert home">
+      <img src="/images/logo-160.png" alt="" width="23" height="32">
+      <span>QuickConvert</span>
+    </a>
+
+    <button class="qch-menu-toggle" id="mobileMenuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="siteMenu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+
+    <div class="qch-panel" id="siteMenu">
+      <nav class="qch-nav" id="primaryNav" aria-label="Main">
+        <ul class="qch-links">
+          <li><a class="qch-link" href="/">Home</a></li>
+          <li class="qch-item">
+            <button class="qch-link qch-menu-button" type="button" aria-expanded="false" aria-controls="qchConvert">Convert <svg class="qch-chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <ul class="qch-menu" id="qchConvert" hidden>
+              <li><a href="/image-to-pdf" data-keywords="jpg jpeg png webp photo picture images convert">Image to PDF</a></li>
+              <li><a href="/word-to-pdf" data-keywords="docx doc document convert">Word to PDF</a></li>
+              <li><a href="/pdf-to-word" data-keywords="docx doc document editable text convert">PDF to Word</a></li>
+              <li><a href="/pdf-to-jpg" data-keywords="jpeg image picture photo convert">PDF to JPG</a></li>
+              <li><a href="/pdf-to-png" data-keywords="image picture convert">PDF to PNG</a></li>
+            </ul>
+          </li>
+          <li class="qch-item">
+            <button class="qch-link qch-menu-button" type="button" aria-expanded="false" aria-controls="qchOptimize">Optimize <svg class="qch-chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <ul class="qch-menu" id="qchOptimize" hidden>
+              <li><a href="/compress-pdf" data-keywords="reduce shrink smaller size compressor">Compress PDF</a></li>
+              <li><a href="/compress-image" data-keywords="jpg jpeg png webp photo picture reduce shrink smaller size compressor">Compress Image</a></li>
+              <li><a href="/image-resizer" data-keywords="resize dimensions width height pixels photo picture">Image Resizer</a></li>
+            </ul>
+          </li>
+          <li class="qch-item">
+            <button class="qch-link qch-menu-button" type="button" aria-expanded="false" aria-controls="qchOrganize">Organize <svg class="qch-chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <ul class="qch-menu" id="qchOrganize" hidden>
+              <li><a href="/merge-pdf" data-keywords="combine join pdfs">Merge PDF</a></li>
+              <li><a href="/split-pdf" data-keywords="extract pages separate">Split PDF</a></li>
+              <li><a href="/rotate-pdf" data-keywords="turn pages orientation landscape portrait sideways upside down">Rotate PDF</a></li>
+              <li><a href="/organize-pdf" data-keywords="organise reorder rearrange order sort delete remove pages">Organize PDF</a></li>
+              <li><a href="/add-page-numbers" data-keywords="page numbers numbering paginate footer header count">Add Page Numbers</a></li>
+              <li><a href="/add-watermark" data-keywords="watermark stamp draft confidential label text overlay">Add Watermark</a></li>
+            </ul>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="qch-search" role="search">
+        <label class="qch-sr-only" for="siteSearch">Search tools</label>
+        <svg class="qch-search-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.2 13.2L17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <input class="qch-search-input" id="siteSearch" type="search" placeholder="Search tools" autocomplete="off" spellcheck="false" aria-describedby="siteSearchStatus">
+        <ul class="qch-results" id="siteSearchResults" aria-label="Matching tools" hidden></ul>
+        <p class="qch-sr-only" id="siteSearchStatus" aria-live="polite"></p>
+      </div>
+
+      <div class="qch-actions">
+        <a href="/login" id="loginBtn" class="qch-btn qch-btn-quiet">Login</a>
+        <a href="/register" id="signupBtn" class="qch-btn qch-btn-primary">Sign up</a>
+        <a href="/dashboard" id="profileBtn" class="qch-btn qch-btn-quiet" style="display:none">Dashboard</a>
+        <button id="logoutBtn" class="qch-btn qch-btn-quiet" type="button" style="display:none">Logout</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="qip-main">
+<nav class="qip-crumbs" aria-label="Breadcrumb">
+<ol>
+<li><a href="/">Home</a></li>
+<li><a href="/pdf-tools-guide.html">PDF tools guide</a></li>
+<li aria-current="page">Does a PDF Tool Upload Your File? How to Check in Your Browser</li>
+</ol>
+</nav>
+<article class="blog-container qip-article">
+
+<h1>Does a PDF Tool Upload Your File? How to Check in Your Browser</h1>
+
+<p class="qip-article-date">Published <time datetime="2026-12-18">December 18, 2026</time></p>
+
+<p>
+Some online PDF and image tools process your file inside your browser, so it never leaves your device. Others send it to a server, process it there and send the result back. Both are common, and both can be done responsibly, but you should be able to tell which one you are using, especially for a bank statement, an ID card or a medical letter.
+</p>
+
+<p>
+You don't have to take a website's word for it. This guide shows two checks you can do yourself in a few minutes, with no extra software. We use our own site as the example, because it has tools of both kinds.
+</p>
+
+<h2>Two Ways an Online Tool Can Work</h2>
+
+<ul>
+<li><strong>In your browser:</strong> the page downloads the program it needs, then reads, changes and saves your file on your own device. Nothing containing the file is sent anywhere.</li>
+<li><strong>On a server:</strong> the page sends your file over the internet to the site's computer, which processes it and sends the result back.</li>
+</ul>
+
+<p>
+On QuickConvert, Rotate PDF, Organize PDF, Add Page Numbers, Add Watermark, PDF to JPG, PDF to PNG and the Compress Image to 20, 50 and 100 KB pages run in your browser. Compress PDF, Merge PDF, Split PDF, PDF to Word, Word to PDF, Image to PDF, Compress Image and Image Resizer run on our server, and the files are deleted after processing. Each tool page says which applies, in the “Processed” row near the top. The two checks below let you confirm it.
+</p>
+
+<h2>Check 1: Watch the Network Panel</h2>
+
+<p>
+Every desktop browser has developer tools with a Network panel that lists each request the page makes. An upload shows up there as a request that carries your file.
+</p>
+
+<ol>
+<li>Open the tool page in Chrome, Edge or Firefox on a computer.</li>
+<li>Open the developer tools: press F12, or Ctrl+Shift+I on Windows and Linux, or Cmd+Option+I on a Mac.</li>
+<li>Select the <strong>Network</strong> tab. Turn on the option that keeps the list when the page changes: <strong>Preserve log</strong> in Chrome and Edge, or <strong>Persist Logs</strong> in Firefox.</li>
+<li>Clear the list, so that only new requests appear.</li>
+<li>Choose your file and run the tool.</li>
+<li>Look at the new rows. An upload is normally a request with the method <strong>POST</strong>. If the Method column is hidden, right-click a column heading to show it.</li>
+<li>Select a POST request to see what it sent. In Chrome and Edge the <strong>Payload</strong> tab shows the form data, including your file's name. In Firefox, look at the <strong>Request</strong> tab.</li>
+</ol>
+
+<h3>What we saw on our own tools</h3>
+
+<p>
+We ran this check on a test copy of QuickConvert that uses the same code as the live site, in a Chromium-based browser:
+</p>
+
+<ul>
+<li><strong>Rotate PDF</strong> (in the browser): after choosing a PDF and rotating it, the only new request was a download of the PDF library the page uses, <code>/vendor/pdf-lib/pdf-lib.min.js</code>. No request carried the PDF, and the rotated file was saved straight from the browser.</li>
+<li><strong>Compress Image</strong> (on our server): one new POST request to <code>/compress-image</code>, sent as form data with the image's file name in it. The compressed image came back as the reply to that request.</li>
+</ul>
+
+<h3>Other requests you may see</h3>
+
+<p>
+Our pages also load their own scripts, styles, fonts and pictures. Every page in our site map loads Google Analytics, which records page visits, and a small consent script of ours that sets Google's cookie consent settings. Our home page also loads Google's advertising script. If you have signed in on that browser before, each page also asks our server whether you are still signed in, and the pages of tools that run on our server ask for the current upload limits. None of these requests carry your file. Our <a href="/privacy">Privacy Policy</a> explains Google Analytics and advertising. If you are unsure about a row, select it and check what it sent.
+</p>
+
+<h2>Check 2: Go Offline</h2>
+
+<p>
+This check also works on a phone, where developer tools are not easy to reach.
+</p>
+
+<ol>
+<li>Open the tool page while you are online.</li>
+<li>Run the tool once with a harmless test file, so the page has loaded everything it needs.</li>
+<li>Turn on airplane mode, or turn off Wi-Fi and mobile data.</li>
+<li>Run the tool again with the file you care about.</li>
+</ol>
+
+<p>
+A tool that works in your browser keeps working without a connection. A tool that needs a server cannot. In our test, Rotate PDF still produced the rotated file offline, while Compress Image stopped with the message “Network error. Check your connection and try again.”
+</p>
+
+<p>
+Step 2 matters. Some pages load parts of their program only when a file is chosen, so a browser tool can fail offline if it was never used during that visit. A tool that fails offline is therefore not proof of an upload: use the Network panel to be sure.
+</p>
+
+<h2>What These Checks Can't Tell You</h2>
+
+<ul>
+<li>They show what the page sends while you watch. They can't show what a server does with a file after receiving it. For that, read the site's privacy policy and the tool page.</li>
+<li>A site can change its pages. If it matters, check again the next time you use it.</li>
+<li>They tell you where a file goes, not whether the result is correct. Always open the result before you send it on.</li>
+</ul>
+
+<h2>Choosing a Tool for Private Documents</h2>
+
+<p>
+If a tool that works in your browser can do the job, using it keeps the file on your device. When a task needs a server, such as compressing a PDF or converting it to Word, choose a service that says plainly that it uploads the file and how long it keeps it, and check that the page behaves the way it says.
+</p>
+
+<p class="qip-article-tools">Tools for this task: <a href="/rotate-pdf">Rotate PDF</a> and <a href="/compress-image">Compress Image</a>. Both are free and need no account.</p>
+
+<h2>Related Articles</h2>
+
+<ul>
+<li><a href="/blog/why-a-pdf-opens-sideways.html">Why a PDF Opens Sideways</a></li>
+<li><a href="/blog/a4-vs-us-letter-pdf-page-sizes.html">A4 or US Letter?</a></li>
+<li><a href="/blog/how-to-compress-pdf-for-email.html">How to Compress a PDF for Email and Gmail</a></li>
+<li><a href="/blog/how-to-merge-pdf-files-online.html">How to Merge PDF Files Online</a></li>
+</ul>
+</article>
+</main>
+
+<footer class="qcf">
+  <div class="qcf-inner">
+    <div class="qcf-main">
+      <div class="qcf-brand">
+        <a class="qcf-logo" href="/" aria-label="QuickConvert home">
+          <img src="/images/logo-160.png" alt="" width="23" height="32" loading="lazy">
+          <span>QuickConvert</span>
+        </a>
+        <p>Online tools for converting, compressing, merging, splitting and resizing PDF and image files.</p>
+      </div>
+
+      <nav class="qcf-tools" aria-label="Footer tools">
+        <div class="qcf-group">
+          <h2 class="qcf-heading">Convert</h2>
+          <ul class="qcf-list">
+            <li><a href="/image-to-pdf">Image to PDF</a></li>
+            <li><a href="/word-to-pdf">Word to PDF</a></li>
+            <li><a href="/pdf-to-word">PDF to Word</a></li>
+            <li><a href="/pdf-to-jpg">PDF to JPG</a></li>
+            <li><a href="/pdf-to-png">PDF to PNG</a></li>
+          </ul>
+        </div>
+        <div class="qcf-group">
+          <h2 class="qcf-heading">Optimize</h2>
+          <ul class="qcf-list">
+            <li><a href="/compress-pdf">Compress PDF</a></li>
+            <li><a href="/compress-image">Compress Image</a></li>
+            <li><a href="/image-resizer">Image Resizer</a></li>
+          </ul>
+        </div>
+        <div class="qcf-group">
+          <h2 class="qcf-heading">Organize</h2>
+          <ul class="qcf-list">
+            <li><a href="/merge-pdf">Merge PDF</a></li>
+            <li><a href="/split-pdf">Split PDF</a></li>
+            <li><a href="/rotate-pdf">Rotate PDF</a></li>
+            <li><a href="/organize-pdf">Organize PDF</a></li>
+            <li><a href="/add-page-numbers">Add Page Numbers</a></li>
+            <li><a href="/add-watermark">Add Watermark</a></li>
+          </ul>
+        </div>
+      </nav>
+
+      <nav class="qcf-company" aria-label="Company">
+        <h2 class="qcf-heading">Company</h2>
+        <ul class="qcf-list">
+          <li><a href="/about">About Us</a></li>
+          <li><a href="/blog/">Blog</a></li>
+          <li><a href="/contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="qcf-bottom">
+      <p class="qcf-copy">© 2026 QuickConvert.online — All Rights Reserved</p>
+      <nav aria-label="Legal">
+        <ul class="qcf-legal">
+          <li><a href="/privacy">Privacy Policy</a></li>
+          <li><a href="/terms">Terms &amp; Conditions</a></li>
+          <li><a href="/disclaimer">Disclaimer</a></li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+<script src="/js/core/session.js?v=2"></script>
+<script src="/js/core/header.js?v=4"></script>
+<script src="/js/core/site.js?v=2"></script>
+</body>
+</html>

@@ -65,7 +65,9 @@ describe("SEO content", () => {
   });
 
   it("every article has Article schema matching its H1, description and visible dates, plus links to two tools", () => {
-    assert.equal(ARTICLES.length, 5);
+    assert.equal(ARTICLES.length, 8); // Stage 6.7: three new articles
+    // First-commit dates: the five original articles 2026-03-18, the Stage 6.7 articles their own commit day.
+    const PUBLISHED = { "blog/check-if-a-pdf-tool-uploads-your-file.html": "2026-12-18", "blog/why-a-pdf-opens-sideways.html": "2026-12-18", "blog/a4-vs-us-letter-pdf-page-sizes.html": "2026-12-18" };
     for (const file of ARTICLES) {
       const h = read(file);
       const article = jsonLd(h).find(x => x["@type"] === "Article");
@@ -74,12 +76,27 @@ describe("SEO content", () => {
       assert.equal(article.description, h.match(/<meta name="description" content="([^"]+)">/)[1], `${file}: description`);
       assert.equal(article.mainEntityOfPage, h.match(/<link rel="canonical" href="([^"]+)">/)[1], `${file}: URL`);
       const shown = [...h.match(/<p class="qip-article-date">([\s\S]*?)<\/p>/)[1].matchAll(/<time datetime="([\d-]+)">/g)].map(m => m[1]);
-      assert.deepEqual(shown, [article.datePublished, article.dateModified], `${file}: visible dates`);
-      assert.equal(article.datePublished, "2026-03-18", `${file}: first-commit date`);
+      // One visible date only when the article has not been updated since it was published; otherwise both.
+      assert.deepEqual(shown, article.datePublished === article.dateModified ? [article.datePublished] : [article.datePublished, article.dateModified], `${file}: visible dates`);
+      assert.equal(article.datePublished, PUBLISHED[file] || "2026-03-18", `${file}: first-commit date`);
+      assert.ok(article.dateModified >= article.datePublished, `${file}: updated after published`);
+      assert.deepEqual(article.author, { "@type": "Organization", name: "QuickConvert", url: "https://quickconvert.online/" }, `${file}: author`);
       const tools = h.match(/<p class="qip-article-tools">([\s\S]*?)<\/p>/)[1].match(/href="\/[a-z-]+"/g);
       assert.equal(tools.length, 2, `${file}: two tool links`);
       const description = h.match(/<meta name="description" content="([^"]+)">/)[1];
       assert.ok(description.length <= 155, `${file}: description ${description.length} characters`);
+    }
+  });
+
+  // Stage 6.7: an article never lists itself among its related articles.
+  it("no blog article lists its own URL in Related Articles", () => {
+    for (const file of ARTICLES) {
+      const h = read(file);
+      const related = h.match(/<h2>Related Articles<\/h2>([\s\S]*?)<\/ul>/);
+      if (!related) continue;
+      assert.ok(!related[1].includes(`href="/${file}"`), `${file}: links to itself`);
+      assert.ok(!/aria-current/.test(related[1]), `${file}: no current-page entry`);
+      assert.ok((related[1].match(/<li>/g) || []).length >= 3, `${file}: related articles listed`);
     }
   });
 
