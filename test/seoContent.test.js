@@ -137,7 +137,7 @@ describe("SEO content", () => {
     for (const [name, t] of [["pdf-to-png", png], ["pdf-to-jpg", jpg]]) {
       assert.doesNotMatch(t, /preserves? transparency|if you need transparency|edges and transparency/i, name);
     }
-    assert.match(png, /white page background \(transparent areas in the PDF become white\)/);
+    assert.match(png, /The background is white: transparent areas in the PDF become white\./); // Stage 6.4: reworded
     assert.match(jpg, /PDF to PNG does the same, so neither keeps transparency\./);
   });
 });
