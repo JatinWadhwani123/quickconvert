@@ -156,6 +156,7 @@
             <div><dt>Target</dt><dd>Under 100 KB (100,000 bytes), not guaranteed</dd></div>
             <div><dt>Output</dt><dd>A JPG named like photo-100kb.jpg</dd></div>
             <div><dt>Result</dt><dd>The exact size in KB and bytes, and the pixel size</dd></div>
+            <div><dt>Limits</dt><dd>Up to 40 megapixels (16 on a device that reports less than 2 GB of memory)</dd></div>
             <div><dt>Processed</dt><dd>In your browser. Your image is not uploaded.</dd></div>
             <div><dt>Account</dt><dd>Not required</dd></div>
           </dl>
@@ -203,6 +204,24 @@
       <h3>Where your image goes</h3>
       <p>Nowhere: the image is processed on your own device and never sent to us. Camera details and location data from the original are left out of the new JPG, unless the JPG was already under 100 KB and is returned unchanged.</p>
 
+      <h3>How the page reaches 100 KB</h3>
+      <p>The page saves your image as a JPG and tries JPG quality settings from 92% down to 30%, keeping the highest quality that fits under 100,000 bytes. If even 30% is too large, it reduces the width and height and tries again, up to four times, and never below 160 pixels on the longer side. Very large photos are first scaled down to 16 megapixels for this work.</p>
+      <p>A PNG or WebP image is saved as JPG, because most forms accept JPG, and transparent areas become white. A JPG that is already under 100 KB is returned unchanged.</p>
+      <h3>Limits</h3>
+      <ul>
+      <li>One image at a time: JPG, PNG or WebP, up to 15 MB.</li>
+      <li>Up to 40 megapixels, or 16 megapixels on a device that reports less than 2 GB of memory.</li>
+      <li>If 100 KB cannot be reached, nothing downloads automatically. The page offers the smallest version it made as a separate download.</li>
+      </ul>
+      <h3>Common problems and fixes</h3>
+      <ul>
+      <li><strong>“We couldn't get this image under 100 KB. …”</strong> The page shows the smallest version it could make. Crop the photo closer to the page and try again.</li>
+      <li><strong>“We couldn't read this image in your browser. Try a JPG or PNG.”</strong> Open the picture on your device, save it as JPG or PNG, and try again.</li>
+      <li><strong>“This image is … megapixels, which is too large to process on this device.”</strong> Crop the photo, or reduce its width and height on your device, and try again.</li>
+      <li><strong>“… the limit is 15 MB per file.”</strong> Crop the photo or export it again as JPG on your device, then try again.</li>
+      <li><strong>“Only JPG, PNG or WebP images are supported.”</strong> Export the picture as JPG or PNG from your photo app first.</li>
+      </ul>
+
       <h3>Frequently Asked Questions</h3>
       <h4>Will the text in my document stay readable?</h4>
       <p>Usually, for a single page photographed clearly. Very small print may blur if the image has to be reduced a lot, so zoom in on the result before you submit it.</p>
@@ -212,6 +231,10 @@
       <p>This page aims for under 100,000 bytes. Forms that count a kilobyte as 1,024 bytes allow up to 102,400, so the result fits either way.</p>
       <h4>What happens to a JPG that is already under 100 KB?</h4>
       <p>It is returned unchanged, and the result says so.</p>
+      <h4>Can I use a PNG or WebP image?</h4>
+      <p>Yes. It is saved as a JPG, because most forms accept JPG, and transparent areas become white.</p>
+      <h4>Is my image uploaded?</h4>
+      <p>No. The image is processed in your browser and is not sent to our server.</p>
     </div>
   </section>
 
@@ -329,6 +352,22 @@
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "It is returned unchanged, and the result says so."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I use a PNG or WebP image?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. It is saved as a JPG, because most forms accept JPG, and transparent areas become white."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is my image uploaded?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The image is processed in your browser and is not sent to our server."
       }
     }
   ]

@@ -102,6 +102,11 @@ async function wordToPdf({ inputs: [input], workDir }) {
     throw unprocessable("This Word document is too large or complex to convert. Split it into smaller documents and try again.", "DOCX_TOO_COMPLEX");
   }
 
+  // Stage 6.5: mammoth ends every footnote and endnote with a link back to the text, "↑", which
+  // the fonts cannot draw: it became "?" and was counted as emoji or CJK text. Only that link is
+  // removed; an "↑" typed in the document is left as it is.
+  html = (html || "").replace(/ ?<a href="#(?:footnote|endnote)-ref-[^"]*">↑<\/a>/g, "");
+
   const rendered = await renderHtmlToPdf(html || "", { images: store.images });
   const notices = [];
   if (rendered.replacedChars) notices.push(`${rendered.replacedChars} character(s) such as emoji or Chinese/Japanese/Korean text could not be drawn and were replaced with "?".`);

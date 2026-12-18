@@ -664,6 +664,194 @@ describe("sitemap pages: limits match the code, and withdrawn claims stay out", 
     }
   });
 
+  // Stage 6.5: Compress Image, Rotate PDF, Word to PDF and Compress Image to 100 KB, checked against the code.
+  it("Compress Image: what the page says about EXIF, 256-color PNGs, transparency and returned originals is what the code does", async () => {
+    const text = visibleText(pages["/compress-image"]);
+    for (const statement of ["Details stored in the photo file, such as the camera model and location (EXIF data), are not kept.",
+      "A PNG is saved with at most 256 colors, at every quality setting.", "Transparency is kept when the result is PNG or WebP.",
+      "transparent areas become white when you choose JPG", "you get your original file back unchanged", "That file still contains its original details, such as the camera model.",
+      "the new file is returned even when it is larger than the original", "It starts at 70.", "photo-compressed.jpg"]) {
+      assert.ok(text.includes(statement), statement);
+    }
+    for (const message of ["Quality must be a whole number between 10 and 95.", "Supported image formats are JPG, PNG and WebP.",
+      "The image could not be read. It may be damaged or incomplete.", "Image dimensions are too large to process.",
+      "This image is already well optimized. The original file was returned unchanged."]) {
+      assert.ok(fs.readFileSync(path.join(ROOT, "services", "processors", "image.js"), "utf8").includes(message), message);
+    }
+    assert.match(pages["/compress-image"], /<input type="range" id="quality" min="10" max="95" value="70">/);
+    const sharp = require("sharp");
+    const { compressImage } = require("../services/processors/image");
+    const dir = fs.mkdtempSync(path.join(require("os").tmpdir(), "qc-claims-"));
+    try {
+      const run = async (name, data, options) => {
+        const file = path.join(dir, name);
+        fs.writeFileSync(file, data);
+        const out = await compressImage({ inputs: [{ path: file, originalName: name, size: data.length }], options, workDir: dir });
+        const bytes = fs.readFileSync(out.path);
+        return { out, bytes, meta: await sharp(bytes).metadata(), same: Buffer.compare(bytes, data) === 0 };
+      };
+      const noise = (w, h) => sharp(require("crypto").randomBytes(w * h * 3), { raw: { width: w, height: h, channels: 3 } });
+      const sideways = await noise(400, 300).blur(2).jpeg({ quality: 95 })
+        .withExif({ IFD0: { Make: "TestCam" }, IFD3: { GPSLatitudeRef: "N", GPSLatitude: "10/1 0/1 0/1" } }).withMetadata({ orientation: 6 }).toBuffer();
+      let r = await run("photo.jpg", sideways, { quality: "70" });
+      assert.deepEqual([r.out.filename, r.meta.width, r.meta.height, r.meta.exif, r.meta.orientation, r.same], ["photo-compressed.jpg", 300, 400, undefined, undefined, false]);
+      const w = 300, h = 200, raw = Buffer.alloc(w * h * 3);
+      for (let i = 0; i < w * h; i += 1) { raw[i * 3] = i % 251; raw[i * 3 + 1] = (i * 7) % 253; raw[i * 3 + 2] = (i * 13) % 255; }
+      const many = await sharp(raw, { raw: { width: w, height: h, channels: 3 } }).png().toBuffer();
+      for (const quality of ["10", "95"]) {
+        r = await run(`many-${quality}.png`, many, { quality });
+        const pixels = await sharp(r.bytes).ensureAlpha().raw().toBuffer();
+        const colors = new Set();
+        for (let i = 0; i < pixels.length; i += 4) colors.add(pixels.readUInt32LE(i));
+        assert.ok(r.meta.format === "png" && !r.same && colors.size <= 256, `quality ${quality}: ${colors.size} colors`);
+      }
+      const half = Buffer.alloc(200 * 100 * 4);
+      for (let y = 0; y < 100; y += 1) for (let x = 100; x < 200; x += 1) half.set([20, 60, 120, 255], (y * 200 + x) * 4);
+      const clear = await sharp(half, { raw: { width: 200, height: 100, channels: 4 } }).png().toBuffer();
+      assert.equal((await run("a.png", clear, {})).meta.hasAlpha, true, "PNG keeps transparency");
+      assert.equal((await run("b.png", clear, { format: "webp" })).meta.hasAlpha, true, "WebP keeps transparency");
+      r = await run("c.png", clear, { format: "jpg" });
+      assert.equal(r.out.filename, "c-compressed.jpg");
+      assert.deepEqual([...await sharp(r.bytes).extract({ left: 5, top: 5, width: 1, height: 1 }).raw().toBuffer()], [255, 255, 255], "transparent areas become white");
+      const tiny = await noise(120, 90).blur(1).jpeg({ quality: 40 }).withExif({ IFD0: { Make: "TestCam" } }).toBuffer();
+      r = await run("tiny.jpg", tiny, { quality: "95" });
+      assert.ok(r.same && r.meta.exif, "the original comes back unchanged, with its EXIF data");
+      assert.equal(r.out.notice, "This image is already well optimized. The original file was returned unchanged.");
+      r = await run("tiny2.jpg", tiny, { quality: "95", format: "png" });
+      assert.ok(r.meta.format === "png" && r.bytes.length > tiny.length && !r.out.notice, "a format change is returned even when larger");
+      await assert.rejects(run("q.jpg", sideways, { quality: "5" }), /Quality must be a whole number between 10 and 95\./);
+      await assert.rejects(run("bad.jpg", Buffer.from("This is not an image."), {}), /The image could not be read\. It may be damaged or incomplete\./);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("Rotate PDF: the quoted messages are the script's own, and rotating keeps the title, bookmarks and form fields", async () => {
+    const text = visibleText(pages["/rotate-pdf"]);
+    const source = fs.readFileSync(path.join(TOOLS, "rotatePdf.js"), "utf8");
+    assert.match(source, /const MAX_PAGES = 300;/);
+    assert.match(source, /updateMetadata: false/);
+    for (const [shown, inCode] of [["This PDF is encrypted or password-protected. Remove the protection and try again.", null],
+      ["This file is not a valid PDF or is damaged.", null], ["Rotate up to 300 pages at a time (use Split PDF first).", "Rotate up to ${MAX_PAGES} pages at a time (use Split PDF first)."],
+      ["Page 12 does not exist. This PDF has 10 pages.", "Page ${n} does not exist. This PDF has ${count} "], ["goes backwards. Write it as 3-5.", "goes backwards. Write it as ${to}-${from}."],
+      ["is not a page or a range.", null]]) {
+      assert.ok(text.includes(shown), shown);
+      assert.ok(source.includes(inCode || shown), `in rotatePdf.js: ${inCode || shown}`);
+    }
+    for (const statement of ["A page entered twice is rotated once.", "Bookmarks, the document title and form fields are kept.", "ends up turned by 180°", "yourfile-rotated.pdf"]) {
+      assert.ok(text.includes(statement), statement);
+    }
+    assert.match(source, /pages\.add\(n\)/, "pages are collected in a set, so a page entered twice is rotated once");
+    assert.match(source, /-rotated\.pdf/);
+    // The same pdf-lib steps as the page: load without updating metadata, add the rotation, save.
+    const { PDFDocument, PDFName, PDFString, degrees } = require("pdf-lib");
+    const doc = await PDFDocument.create();
+    doc.setTitle("Report");
+    for (let i = 0; i < 3; i += 1) doc.addPage([500, 800]);
+    doc.getPage(1).setRotation(degrees(90));
+    doc.getForm().createTextField("name").addToPage(doc.getPage(0), { x: 50, y: 500, width: 200, height: 20 });
+    const item = doc.context.register(doc.context.obj({ Title: PDFString.of("Chapter 1"), Dest: [doc.getPage(0).ref, "Fit"] }));
+    const outline = doc.context.register(doc.context.obj({ Type: "Outlines", First: item, Last: item, Count: 1 }));
+    doc.context.lookup(item).set(PDFName.of("Parent"), outline);
+    doc.catalog.set(PDFName.of("Outlines"), outline);
+    const loaded = await PDFDocument.load(await doc.save(), { updateMetadata: false });
+    for (const page of loaded.getPages().slice(1)) page.setRotation(degrees((page.getRotation().angle + 90) % 360));
+    const out = await PDFDocument.load(await loaded.save());
+    assert.equal(out.getTitle(), "Report");
+    assert.ok(out.catalog.get(PDFName.of("Outlines")), "bookmarks kept");
+    assert.equal(out.getForm().getFields().length, 1, "form field kept");
+    assert.deepEqual(out.getPages().map(p => p.getRotation().angle), [0, 180, 90], "the rotation is added to the current one");
+    assert.deepEqual(out.getPages().map(p => [p.getWidth(), p.getHeight()]), [[500, 800], [500, 800], [500, 800]]);
+  });
+
+  it("Word to PDF: A4 portrait, no headers, footers or page breaks, left-aligned, links not clickable, footnotes at the end without a stray \"?\"", async () => {
+    const text = visibleText(pages["/word-to-pdf"]);
+    for (const statement of ["Every page is A4 portrait with standard margins, even if the document uses another page size or landscape pages.",
+      "Text is left-aligned.", "Headers, footers and page numbers are not included.", "Page breaks are not kept", "Footnotes are moved to a numbered list at the end of the document.",
+      "Web links are shown in blue and underlined, but they cannot be clicked in the PDF.", "letter.pdf"]) {
+      assert.ok(text.includes(statement), statement);
+    }
+    assert.doesNotMatch(text, /ends with a “\?”/);
+    const word = fs.readFileSync(path.join(ROOT, "services", "processors", "word.js"), "utf8");
+    for (const message of ["The Word document could not be read. It may be damaged.", "This Word document is too large or complex to convert. Split it into smaller documents and try again.",
+      "image(s) in an unsupported format were skipped."]) {
+      assert.ok(word.includes(message) && text.includes(message), message);
+    }
+    assert.ok(fs.readFileSync(path.join(ROOT, "public", "js", "core", "toolClient.js"), "utf8").includes("Old .doc files are not supported. Open the file in Word or Google Docs, save it as .docx, and try again."));
+    assert.equal(require("../utils/engines").sofficePath(), null, "this test needs the built-in converter, as on the live server");
+
+    const docx = require("docx");
+    const { wordToPdf } = require("../services/processors/word");
+    const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+    const dir = fs.mkdtempSync(path.join(require("os").tmpdir(), "qc-claims-"));
+    try {
+      const convert = async (name, document) => {
+        const file = path.join(dir, name);
+        fs.writeFileSync(file, await docx.Packer.toBuffer(document));
+        const out = await wordToPdf({ inputs: [{ path: file, originalName: name, detectedMime: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }], workDir: dir });
+        const bytes = fs.readFileSync(out.path);
+        const task = pdfjs.getDocument({ data: new Uint8Array(bytes) });
+        const pdf = await task.promise;
+        const pagesOut = [];
+        for (let i = 1; i <= pdf.numPages; i += 1) {
+          const page = await pdf.getPage(i);
+          const items = (await page.getTextContent()).items;
+          pagesOut.push({ size: page.view.slice(2).map(Math.round), items, annotations: await page.getAnnotations() });
+        }
+        await task.destroy();
+        return { out, pages: pagesOut, text: pagesOut.flatMap(p => p.items.map(x => x.str)).join(" ") };
+      };
+      const r = await convert("letter.docx", new docx.Document({
+        footnotes: { 1: { children: [new docx.Paragraph("Footnote text here")] }, 2: { children: [new docx.Paragraph("Second note")] } },
+        sections: [{
+          properties: { page: { size: { orientation: docx.PageOrientation.LANDSCAPE } } },
+          headers: { default: new docx.Header({ children: [new docx.Paragraph("Header text here")] }) },
+          footers: { default: new docx.Footer({ children: [new docx.Paragraph("Footer text here")] }) },
+          children: [new docx.Paragraph({ alignment: docx.AlignmentType.CENTER, children: [new docx.TextRun("Centered line")] }),
+            new docx.Paragraph({ children: [new docx.TextRun("A note"), new docx.FootnoteReferenceRun(1), new docx.TextRun(" and another"), new docx.FootnoteReferenceRun(2)] }),
+            new docx.Paragraph({ children: [new docx.ExternalHyperlink({ link: "https://example.com", children: [new docx.TextRun({ text: "Example link", style: "Hyperlink" })] })] }),
+            new docx.Paragraph({ children: [new docx.TextRun("Before break"), new docx.PageBreak(), new docx.TextRun("After break")] })]
+        }]
+      }));
+      assert.equal(r.out.filename, "letter.pdf");
+      assert.equal(r.pages.length, 1, "the page break is not kept");
+      assert.deepEqual(r.pages[0].size, [595, 842], "A4 portrait for a landscape document");
+      assert.doesNotMatch(r.text, /Header text here|Footer text here/);
+      assert.equal(Math.round(r.pages[0].items.find(x => x.str.includes("Centered line")).transform[4]), 56, "centered text starts at the left margin");
+      assert.deepEqual(r.pages[0].annotations, [], "no clickable links");
+      assert.match(r.text, /Example link/);
+      assert.match(r.text, /Footnote text here/);
+      assert.match(r.text, /Second note/);
+      assert.doesNotMatch(r.text, /\?/, "no stray \"?\" after the footnotes");
+      assert.equal(r.out.notice, undefined, "no note about characters that could not be drawn");
+      // Only the back link is removed: an arrow typed in the document is still replaced and counted.
+      const typed = await convert("arrow.docx", new docx.Document({ sections: [{ children: [new docx.Paragraph("Go up ↑ here")] }] }));
+      assert.match(typed.text, /Go up \? here/);
+      assert.match(String(typed.out.notice), /^1 character\(s\) such as emoji/);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("Compress Image to 100 KB: the stated search, limits and messages match imageToTarget.js", () => {
+    const text = visibleText(pages["/compress-image-to-100kb"]);
+    const source = fs.readFileSync(path.join(TOOLS, "imageToTarget.js"), "utf8");
+    for (const pin of ["qMin: 0.3,", "qMax: 0.92,", "maxRounds: 4,", "minEdge: 160,", "workPixels: 16_000_000,", "maxPixels: 40_000_000,", "lowMemoryPixels: 16_000_000,",
+      "maxFileBytes: 15 * 1024 * 1024", "navigator.deviceMemory < 2", "const targetBytes = targetKb => targetKb * 1000;"]) {
+      assert.ok(source.includes(pin), pin);
+    }
+    for (const statement of ["tries JPG quality settings from 92% down to 30%", "up to four times", "never below 160 pixels on the longer side",
+      "scaled down to 16 megapixels", "Up to 40 megapixels, or 16 megapixels on a device that reports less than 2 GB of memory.", "up to 15 MB",
+      "under 100,000 bytes", "A JPG that is already under 100 KB is returned unchanged.", "nothing downloads automatically"]) {
+      assert.ok(text.includes(statement), statement);
+    }
+    for (const [shown, inCode] of [["We couldn't get this image under 100 KB.", "We couldn't get this image under ${targetKb} KB."],
+      ["We couldn't read this image in your browser. Try a JPG or PNG.", null], ["megapixels, which is too large to process on this device.", null]]) {
+      assert.ok(text.includes(shown), shown);
+      assert.ok(source.includes(inCode || shown), inCode || shown);
+    }
+  });
+
   it("every FAQ answer in structured data is shown on its page", () => {
     const norm = s => s.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
     let answers = 0;

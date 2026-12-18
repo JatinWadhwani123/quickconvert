@@ -11,14 +11,13 @@
 
 <title>Rotate PDF Pages Online Free | QuickConvert</title>
 
-<meta name="description"
-content="Rotate all pages or selected pages of a PDF by 90°, 180° or 270°. Free, and processed in your browser: your PDF is not uploaded.">
+<meta name="description" content="Rotate all pages or selected pages of a PDF by 90°, 180° or 270°, in your browser: your PDF is not uploaded. See the limits and fixes. Free, no account.">
 <link rel="canonical" href="https://quickconvert.online/rotate-pdf">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="QuickConvert">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Rotate PDF Pages Online Free | QuickConvert">
-<meta property="og:description" content="Rotate all pages or selected pages of a PDF by 90°, 180° or 270°. Free, and processed in your browser: your PDF is not uploaded.">
+<meta property="og:description" content="Rotate all pages or selected pages of a PDF by 90°, 180° or 270°, in your browser: your PDF is not uploaded. See the limits and fixes. Free, no account.">
 <meta property="og:url" content="https://quickconvert.online/rotate-pdf">
 <meta property="og:image" content="https://quickconvert.online/images/share/quickconvert-share-v1.png">
 <meta property="og:image:type" content="image/png">
@@ -172,6 +171,7 @@ content="Rotate all pages or selected pages of a PDF by 90°, 180° or 270°. Fr
             <div><dt>Input</dt><dd>One PDF file, up to 300 pages</dd></div>
             <div><dt>Output</dt><dd>The same PDF with the chosen pages rotated</dd></div>
             <div><dt>Options</dt><dd>90° clockwise, 180° or 90° counter-clockwise; all pages or selected pages</dd></div>
+            <div><dt>Limits</dt><dd>One PDF up to 300 pages; password-protected PDFs are refused</dd></div>
             <div><dt>Processed</dt><dd>In your browser. The PDF is not uploaded.</dd></div>
             <div><dt>Account</dt><dd>Not required</dd></div>
           </dl>
@@ -185,6 +185,7 @@ content="Rotate all pages or selected pages of a PDF by 90°, 180° or 270°. Fr
       <h2 id="featuresTitle">What this tool does</h2>
       <ul class="qtp-features">
         <li><h3>Rotation only</h3><p>Each page's rotation setting changes. Text, images and page size stay the same.</p></li>
+        <li><h3>All pages or some</h3><p>Rotate every page, or enter page numbers and ranges such as 1, 3-5.</p></li>
         <li><h3>Stays on your device</h3><p>The PDF is opened and saved in your browser. It is not sent to our server.</p></li>
       </ul>
     </div>
@@ -204,43 +205,54 @@ content="Rotate all pages or selected pages of a PDF by 90°, 180° or 270°. Fr
   <section class="qtp-section" aria-labelledby="guideTitle">
     <div class="qtp-wrap qtp-prose">
       <h2 id="guideTitle">Rotate PDF pages in your browser</h2>
-
       <p>
       Scanned documents and phone photos saved as PDF often have pages that are sideways or upside down. QuickConvert's Rotate PDF tool turns those pages the right way up without changing anything else in the file.
       </p>
-
       <h3>How to rotate a PDF</h3>
-
       <ol>
-      <li>Choose your PDF.</li>
+      <li>Choose your PDF, or drop it on the upload area.</li>
       <li>Choose 90° clockwise, 180° or 90° counter-clockwise.</li>
-      <li>Keep "All pages", or choose "Selected pages" and enter pages such as 1, 3-5.</li>
-      <li>Select "Rotate PDF". The rotated file downloads as <em>yourfile-rotated.pdf</em>.</li>
+      <li>Keep “All pages”, or choose “Selected pages” and enter pages such as <em>1, 3-5</em>.</li>
+      <li>Select “Rotate PDF”. The rotated file downloads as <em>yourfile-rotated.pdf</em>.</li>
+      <li>Open the file and check the pages before you send it.</li>
       </ol>
-
-      <h3>What changes, and what does not</h3>
-
+      <h3>Writing page numbers</h3>
       <p>
-      Only the rotation of the chosen pages changes. The rotation is added to the page's current rotation, so a page that was already turned keeps turning in the direction you choose. Text, images, links and page sizes are not changed, and the other pages stay as they were.
+      Separate pages and ranges with commas: <em>1, 3-5, 8</em> rotates pages 1, 3, 4, 5 and 8. Spaces around the numbers are ignored. A range goes from the lower to the higher number, and every page must exist in the PDF. A page entered twice is rotated once.
       </p>
-
+      <h3>What changes, and what does not</h3>
+      <p>
+      Only the rotation of the chosen pages changes. The rotation is added to the page's current rotation, so a page that was already turned keeps turning in the direction you choose: a page already turned by 90° and rotated 90° clockwise again ends up turned by 180°.
+      </p>
+      <p>
+      Text, images, links and page sizes are not changed, and the other pages stay as they were. Bookmarks, the document title and form fields are kept.
+      </p>
+      <h3>Limits</h3>
+      <ul>
+      <li>One PDF at a time</li>
+      <li>Up to 300 pages. For a longer PDF, split it first and rotate each part.</li>
+      <li>No file size limit is set, because the file is not uploaded. A very large PDF depends on the memory of your device.</li>
+      <li>Encrypted or password-protected PDFs are refused.</li>
+      </ul>
+      <h3>Common problems and fixes</h3>
+      <ul>
+      <li><strong>“This PDF is encrypted or password-protected. Remove the protection and try again.”</strong> Remove the password in the program that protected the PDF, save it, and choose it again.</li>
+      <li><strong>“This file is not a valid PDF or is damaged.”</strong> Open it in a PDF viewer, save or print it as a new PDF, and try again.</li>
+      <li><strong>“This PDF has … pages. Rotate up to 300 pages at a time (use Split PDF first).”</strong> Split it into parts of up to 300 pages with <a href="/split-pdf">Split PDF</a>, rotate each part, and join them again with <a href="/merge-pdf">Merge PDF</a>.</li>
+      <li><strong>“Page 12 does not exist. This PDF has 10 pages.”</strong> Check the page numbers against the number of pages in the PDF.</li>
+      <li><strong>“"5-3" goes backwards. Write it as 3-5.”</strong> Write each range from the lower to the higher number.</li>
+      <li><strong>“… is not a page or a range.”</strong> Use only numbers, commas and dashes, for example <em>1, 3-5</em>.</li>
+      <li><strong>A page turned the wrong way.</strong> Rotate it again in the other direction, or choose 180° for a page that is upside down.</li>
+      </ul>
       <h3>Privacy</h3>
-
       <p>
       The PDF is opened, rotated and saved in your browser, so it is not uploaded to our server. Encrypted or password-protected PDFs are refused: remove the protection first.
       </p>
-
       <h3>Explore More PDF Tools</h3>
-
       <p>
-      You may also try
-      <a href="/split-pdf">Split PDF</a>,
-      <a href="/merge-pdf">Merge PDF</a>
-      and <a href="/compress-pdf">Compress PDF</a>.
+      You may also try <a href="/split-pdf">Split PDF</a>, <a href="/merge-pdf">Merge PDF</a> and <a href="/compress-pdf">Compress PDF</a>.
       </p>
-
       <h3>Frequently Asked Questions</h3>
-
       <h4>Is the PDF rotator free?</h4>
       <p>Yes. Rotating PDF pages on QuickConvert is free and needs no account.</p>
       <h4>Is my PDF uploaded?</h4>
@@ -248,9 +260,11 @@ content="Rotate all pages or selected pages of a PDF by 90°, 180° or 270°. Fr
       <h4>Can I rotate only some pages?</h4>
       <p>Yes. Choose Selected pages and enter page numbers and ranges, for example 1, 3-5. The other pages stay as they are.</p>
       <h4>Does rotating change the content of my PDF?</h4>
-      <p>No. Only each page's rotation setting changes. Text, images and page size stay the same.</p>
+      <p>No. Only each page's rotation setting changes. Text, images and page size stay the same, and bookmarks and form fields are kept.</p>
       <h4>Can I rotate a password-protected PDF?</h4>
       <p>No. Encrypted or password-protected PDFs are refused. Remove the protection first, then rotate the PDF.</p>
+      <h4>Can I rotate a PDF with more than 300 pages?</h4>
+      <p>Not in one go. Split it into parts of up to 300 pages, rotate each part, then merge the parts again.</p>
     </div>
   </section>
 
@@ -367,7 +381,7 @@ content="Rotate all pages or selected pages of a PDF by 90°, 180° or 270°. Fr
       "name": "Does rotating change the content of my PDF?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No. Only each page's rotation setting changes. Text, images and page size stay the same."
+        "text": "No. Only each page's rotation setting changes. Text, images and page size stay the same, and bookmarks and form fields are kept."
       }
     },
     {
@@ -376,6 +390,14 @@ content="Rotate all pages or selected pages of a PDF by 90°, 180° or 270°. Fr
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "No. Encrypted or password-protected PDFs are refused. Remove the protection first, then rotate the PDF."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I rotate a PDF with more than 300 pages?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Not in one go. Split it into parts of up to 300 pages, rotate each part, then merge the parts again."
       }
     }
   ]
