@@ -518,7 +518,8 @@ describe("sitemap pages: limits match the code, and withdrawn claims stay out", 
   // including its descriptions and structured data. DEFERRED lists pages whose text is fixed in a
   // later step; it is empty because no sitemap page uses these words any more.
   it("no page promises unmeasured speed or quality", () => {
-    const BANNED = [/\binstant(ly)?\b/i, /lightning/i, /in seconds/i, /a few seconds/i, /noticeable quality loss/i, /100% free/i, /SEO rankings/i];
+    const BANNED = [/\binstant(ly)?\b/i, /lightning/i, /in seconds/i, /a few seconds/i, /noticeable quality loss/i, /100% free/i, /SEO rankings/i,
+      /rank higher/i, /better rankings/i, /quickest/i, /prevents editing/i]; // the last four: Stage 6.6
     const DEFERRED = {};
     for (const [url, html] of Object.entries(pages)) {
       for (const claim of BANNED) if (!(DEFERRED[url] || []).some(d => String(d) === String(claim))) assert.doesNotMatch(html, claim, `${url}: ${claim}`);
@@ -849,6 +850,71 @@ describe("sitemap pages: limits match the code, and withdrawn claims stay out", 
       ["We couldn't read this image in your browser. Try a JPG or PNG.", null], ["megapixels, which is too large to process on this device.", null]]) {
       assert.ok(text.includes(shown), shown);
       assert.ok(source.includes(inCode || shown), inCode || shown);
+    }
+  });
+
+  // Stage 6.6: the image-size article quotes Google and links each quote; its site examples are the real files.
+  it("image-size article: every Google quote is shown and linked to its source, and the site examples match the real image files", async () => {
+    const html = pages["/blog/best-image-size-for-website-seo.html"];
+    const IMAGES = "https://developers.google.com/search/docs/appearance/google-images";
+    const EXPERIENCE = "https://developers.google.com/search/docs/appearance/page-experience";
+    for (const [quote, source] of [["are often the largest contributor to overall page size, which can make pages slow and expensive to load.", IMAGES],
+      ["Core Web Vitals are used by our ranking systems.", EXPERIENCE], ["Google Search always seeks to show the most relevant content, even if the page experience is sub-par.", EXPERIENCE],
+      ["BMP, GIF, JPEG, PNG, WebP, SVG, and AVIF.", IMAGES], ["filenames that are short, but descriptive", IMAGES],
+      ["also improves accessibility for people who can't see images on web pages", IMAGES], ["suggest analyzing your site speed with PageSpeed Insights", IMAGES]]) {
+      const at = html.indexOf(quote);
+      assert.ok(at > 0, `quoted: ${quote}`);
+      // The paragraph or list item that holds the quote links to its source (or the item before it does, for the follow-up line).
+      const start = Math.max(html.lastIndexOf("<p>", at), html.lastIndexOf("<li>", at));
+      const block = html.slice(start, html.indexOf(html[start + 1] === "p" ? "</p>" : "</li>", at));
+      const previous = html.slice(html.lastIndexOf("<li>", start - 1), start);
+      assert.ok(block.includes(`href="${source}"`) || (quote.startsWith("Google Search always") && previous.includes(`href="${source}"`)), `linked to ${source}: ${quote}`);
+    }
+    const text = visibleText(html);
+    for (const claim of [/rank higher/i, /better rankings/i, /negatively impact rankings/i, /bounce rate/i, /conversion rates/i, /under (100|200|500) ?KB when/i, /1920 x 1080|800 x 600|300 x 300/]) {
+      assert.doesNotMatch(text, claim, claim);
+    }
+    const sharp = require("sharp");
+    for (const [file, shown, statement] of [["founder-240.jpg", 'alt="Jatin Wadhwani" width="120" height="120"', "is shown at 120 × 120 pixels. The file is 240 × 240 pixels, twice the display size, and 6,542 bytes as a JPG."],
+      ["logo-160.png", 'src="/images/logo-160.png" alt="" width="23" height="32"', "is shown at 23 × 32 pixels. The file is 113 × 160 pixels, a PNG of 6,025 bytes."],
+      ["share/quickconvert-share-v1.png", null, "is 1200 × 630 pixels, a PNG of 20,636 bytes."]]) {
+      assert.ok(text.includes(statement), statement);
+      const full = path.join(ROOT, "public", "images", file);
+      const meta = await sharp(full).metadata();
+      const [, w, h, bytes] = statement.match(/(?:The file is |is )(\d+) × (\d+) pixels.*?([\d,]+) bytes/);
+      assert.deepEqual([meta.width, meta.height, fs.statSync(full).size], [Number(w), Number(h), Number(bytes.replace(/,/g, ""))], file);
+      if (shown) assert.ok(fs.readFileSync(path.join(ROOT, "public", "pages", file.startsWith("founder") ? "about.html" : "index.html"), "utf8").includes(shown), `${file} display size`);
+    }
+  });
+
+  it("Organize PDF: the quoted messages, the example name and the 300-page limit are the script's own", () => {
+    const text = visibleText(pages["/organize-pdf"]);
+    const source = fs.readFileSync(path.join(TOOLS, "organizePdf.js"), "utf8");
+    assert.match(source, /const MAX_PAGES = 300;/);
+    assert.match(source, /-organized\.pdf/);
+    for (const [shown, inCode] of [["This PDF is encrypted or password-protected. Remove the protection and try again.", null], ["This file is not a valid PDF or is damaged.", null],
+      ["Organize up to 300 pages at a time (use Split PDF first).", "Organize up to ${MAX_PAGES} pages at a time (use Split PDF first)."], ["No changes yet. Move or delete pages first.", null],
+      ["The last page cannot be deleted. A PDF needs at least one page.", null], ["The file changed after it was chosen. Choose it again.", null]]) {
+      assert.ok(text.includes(shown), shown);
+      assert.ok(source.includes(inCode || shown), inCode || shown);
+    }
+    for (const statement of ["contract-organized.pdf", "One PDF at a time, up to 300 pages.", "The last page cannot be deleted."]) assert.ok(text.includes(statement), statement);
+  });
+
+  it("merge article: what is dropped is stated as measured in Stage 6.4; the image KB pages claim no unmeasured result", () => {
+    const merge = visibleText(pages["/blog/how-to-merge-pdf-files-online.html"]);
+    for (const statement of ["Bookmarks and the document title of the original files are not kept, and form fields can no longer be filled in.",
+      "A digital signature in one of the files is not valid in the merged PDF.", "becomes one 5-page PDF named merged.pdf"]) {
+      assert.ok(merge.includes(statement), statement);
+    }
+    for (const url of ["/compress-image-to-20kb", "/compress-image-to-50kb", "/compress-image-to-100kb"]) {
+      assert.doesNotMatch(visibleText(pages[url]), /\b(usually|often)\b|2 to 5 MB|limit is common/i, url);
+    }
+  });
+
+  it("login and register promise no speed", () => {
+    for (const page of ["login.html", "register.html"]) {
+      assert.doesNotMatch(fs.readFileSync(path.join(ROOT, "public", "pages", page), "utf8"), /\bfast(er)?\b|quick(ly|est)\b|instant/i, page);
     }
   });
 

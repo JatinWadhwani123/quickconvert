@@ -157,6 +157,7 @@ content="Reorder and delete PDF pages for free. Processed in your browser: your 
             <div><dt>Input</dt><dd>One PDF file, up to 300 pages</dd></div>
             <div><dt>Output</dt><dd>The same PDF with its pages in your order, without the deleted ones</dd></div>
             <div><dt>Options</dt><dd>Move pages up or down, delete pages, restore all pages</dd></div>
+            <div><dt>Limits</dt><dd>One PDF up to 300 pages; password-protected PDFs are refused</dd></div>
             <div><dt>Processed</dt><dd>In your browser. The PDF is not uploaded.</dd></div>
             <div><dt>Account</dt><dd>Not required</dd></div>
           </dl>
@@ -212,6 +213,26 @@ content="Reorder and delete PDF pages for free. Processed in your browser: your 
       Deleted pages are removed from the file, together with the links and bookmarks that pointed to them. Custom page numbering (page labels such as i, ii, iii) is removed, because it would no longer match the new order. If the PDF was digitally signed, the signature will no longer be valid. There are no page previews yet.
       </p>
 
+      <h3>An example</h3>
+      <p>
+      A scanned 6-page contract has a blank page 4, and page 6 was scanned before page 5. Delete page 4 and move page 6 up one place. The saved PDF has 5 pages in the right order and downloads as <em>contract-organized.pdf</em>.
+      </p>
+      <h3>Limits</h3>
+      <ul>
+      <li>One PDF at a time, up to 300 pages. For a longer PDF, split it first and organize each part.</li>
+      <li>No file size limit is set, because the file is not uploaded. A very large PDF depends on the memory of your device.</li>
+      <li>At least one page must stay. The last page cannot be deleted.</li>
+      </ul>
+      <h3>Common problems and fixes</h3>
+      <ul>
+      <li><strong>“This PDF is encrypted or password-protected. Remove the protection and try again.”</strong> Remove the password in the program that protected the PDF, save it, and choose it again.</li>
+      <li><strong>“This file is not a valid PDF or is damaged.”</strong> Open it in a PDF viewer, save or print it as a new PDF, and try again.</li>
+      <li><strong>“This PDF has … pages. Organize up to 300 pages at a time (use Split PDF first).”</strong> Split it into parts of up to 300 pages with <a href="/split-pdf">Split PDF</a>, organize each part, and join them again with <a href="/merge-pdf">Merge PDF</a>.</li>
+      <li><strong>“No changes yet. Move or delete pages first.”</strong> The pages are still in their original order. Move or delete at least one page.</li>
+      <li><strong>“The last page cannot be deleted. A PDF needs at least one page.”</strong> Keep at least one page, or select Restore all pages to start again.</li>
+      <li><strong>“The file changed after it was chosen. Choose it again.”</strong> The file on your device was replaced while the page was open. Choose it again.</li>
+      <li><strong>A page is sideways or upside down.</strong> Organizing does not turn pages. Use <a href="/rotate-pdf">Rotate PDF</a> afterwards.</li>
+      </ul>
       <h3>Privacy</h3>
 
       <p>
