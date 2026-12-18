@@ -514,6 +514,156 @@ describe("sitemap pages: limits match the code, and withdrawn claims stay out", 
     }
   });
 
+  // Stage 6.4: speed and quality promises that were never measured. Every sitemap page is checked,
+  // including its descriptions and structured data. DEFERRED lists pages whose text is fixed in a
+  // later step; it is empty because no sitemap page uses these words any more.
+  it("no page promises unmeasured speed or quality", () => {
+    const BANNED = [/\binstant(ly)?\b/i, /lightning/i, /in seconds/i, /a few seconds/i, /noticeable quality loss/i, /100% free/i, /SEO rankings/i];
+    const DEFERRED = {};
+    for (const [url, html] of Object.entries(pages)) {
+      for (const claim of BANNED) if (!(DEFERRED[url] || []).some(d => String(d) === String(claim))) assert.doesNotMatch(html, claim, `${url}: ${claim}`);
+    }
+  });
+
+  it("Image Resizer: what the page says about modes, limits, EXIF, PNG colors and transparency is what the code does", async () => {
+    const text = visibleText(pages["/image-resizer"]);
+    for (const statement of ["Details stored in the photo file, such as the camera model and location (EXIF data), are not kept.",
+      "a PNG is saved with at most 256 colors", "PNG transparency is kept.", "A photo that your phone stored sideways is turned upright first",
+      "Width and height up to 10,000 pixels each", "A result of up to 40 megapixels", "A percentage from 1 to 400", "A 4000 × 3000 photo fitted inside 800 × 800 becomes 800 × 600."]) {
+      assert.ok(text.includes(statement), statement);
+    }
+    const sharp = require("sharp");
+    const { resizeImage } = require("../services/processors/image");
+    const dir = fs.mkdtempSync(path.join(require("os").tmpdir(), "qc-claims-"));
+    try {
+      const resize = async (name, data, options) => {
+        const file = path.join(dir, name);
+        fs.writeFileSync(file, data);
+        const out = await resizeImage({ inputs: [{ path: file, originalName: name }], options, workDir: dir });
+        return { out, meta: await sharp(out.path).metadata(), file: out.path };
+      };
+      const sideways = await sharp({ create: { width: 400, height: 300, channels: 3, background: "#3a7" } }).jpeg()
+        .withExif({ IFD0: { Make: "TestCam" }, IFD3: { GPSLatitudeRef: "N", GPSLatitude: "10/1 0/1 0/1" } }).withMetadata({ orientation: 6 }).toBuffer();
+      assert.ok((await sharp(sideways).metadata()).exif, "the test photo has EXIF data");
+      let r = await resize("photo.jpg", sideways, { mode: "fit", width: "200" });
+      assert.deepEqual([r.meta.format, r.meta.width, r.meta.height, r.meta.exif, r.meta.orientation], ["jpeg", 200, 267, undefined, undefined], "upright, no EXIF");
+      assert.equal(r.out.filename, "photo-200x267.jpg");
+      const photo = await sharp({ create: { width: 4000, height: 3000, channels: 3, background: "#888" } }).jpeg().toBuffer();
+      r = await resize("big.jpg", photo, { mode: "fit", width: "800", height: "800" });
+      assert.deepEqual([r.meta.width, r.meta.height], [800, 600]);
+      const w = 300, h = 200, raw = Buffer.alloc(w * h * 3);
+      for (let i = 0; i < w * h; i += 1) { raw[i * 3] = i % 251; raw[i * 3 + 1] = (i * 7) % 253; raw[i * 3 + 2] = (i * 13) % 255; }
+      r = await resize("many.png", await sharp(raw, { raw: { width: w, height: h, channels: 3 } }).png().toBuffer(), { mode: "percent", percent: "100" });
+      const pixels = await sharp(r.file).ensureAlpha().raw().toBuffer();
+      const colors = new Set();
+      for (let i = 0; i < pixels.length; i += 4) colors.add(pixels.readUInt32LE(i));
+      assert.equal(r.meta.format, "png");
+      assert.ok(colors.size <= 256, `${colors.size} colors`);
+      r = await resize("clear.png", await sharp({ create: { width: 200, height: 100, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).png().toBuffer(), { mode: "fit", width: "100" });
+      assert.equal(r.meta.hasAlpha, true, "PNG transparency is kept");
+      r = await resize("w.webp", await sharp({ create: { width: 200, height: 100, channels: 3, background: "#123" } }).webp().toBuffer(), { mode: "percent", percent: "50" });
+      assert.equal(r.meta.format, "webp", "the format stays the same");
+      const refused = async options => resize("photo.jpg", sideways, options).then(() => null, err => err.message);
+      assert.match(await refused({ mode: "exact", width: "100" }), /need both width and height/);
+      assert.match(await refused({ mode: "fit", width: "10001" }), /between 1 and 10000/);
+      assert.match(await refused({ mode: "fit", width: "9000", height: "9000" }), /under 40 megapixels/);
+      assert.match(await refused({ mode: "percent", percent: "401" }), /between 1 and 400/);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("Merge and Split: what the pages say is kept, dropped, ordered and named is what the code does", async () => {
+    const merge = visibleText(pages["/merge-pdf"]), split = visibleText(pages["/split-pdf"]);
+    assert.ok(merge.includes("The merged PDF does not keep the bookmarks or the document title of the original files. Form fields can no longer be filled in"));
+    assert.ok(merge.includes("Every page is copied as it is, with its own size and orientation"));
+    assert.ok(merge.includes("Up to 2,000 pages in each PDF, and 3,000 pages in the merged PDF"));
+    for (const statement of ["They are saved together in one PDF, in page order. A page entered twice appears once.", "Ranges may overlap.",
+      "a 10-page PDF split every 4 pages gives pages 1-4, 5-8 and 9-10.", "report-pages-1-3.pdf", "report-extracted.pdf", "At most 500 new PDFs from one split"]) {
+      assert.ok(split.includes(statement), statement);
+    }
+    const pdfSource = fs.readFileSync(path.join(ROOT, "services", "processors", "pdf.js"), "utf8");
+    assert.match(pdfSource, /const MAX_MERGED_PAGES = 3000;/);
+    assert.match(pdfSource, /const MAX_SPLIT_OUTPUTS = 500;/);
+    assert.match(fs.readFileSync(path.join(ROOT, "services", "processors", "common.js"), "utf8"), /const MAX_PDF_PAGES = 2000;/);
+
+    const { PDFDocument, PDFName, PDFString, PDFArray } = require("pdf-lib");
+    const { mergePdf, splitPdf } = require("../services/processors/pdf");
+    const dir = fs.mkdtempSync(path.join(require("os").tmpdir(), "qc-claims-"));
+    try {
+      // Page i is (500 + i) points wide, so the order of the pages can be read back.
+      const make = async (name, count, { extras = false, landscape = false } = {}) => {
+        const doc = await PDFDocument.create();
+        doc.setTitle(name);
+        for (let i = 1; i <= count; i += 1) {
+          const page = doc.addPage(landscape ? [842, 595] : [500 + i, 800]);
+          const link = doc.context.obj({ Type: "Annot", Subtype: "Link", Rect: [50, 600, 200, 620], A: { S: "URI", URI: PDFString.of("https://example.com") } });
+          page.node.set(PDFName.of("Annots"), doc.context.obj([doc.context.register(link)]));
+        }
+        if (extras) {
+          const field = doc.getForm().createTextField("name");
+          field.addToPage(doc.getPage(0), { x: 50, y: 500, width: 200, height: 20 });
+          const item = doc.context.register(doc.context.obj({ Title: PDFString.of("Chapter 1"), Dest: [doc.getPage(0).ref, "Fit"] }));
+          const outline = doc.context.register(doc.context.obj({ Type: "Outlines", First: item, Last: item, Count: 1 }));
+          doc.context.lookup(item).set(PDFName.of("Parent"), outline);
+          doc.catalog.set(PDFName.of("Outlines"), outline);
+        }
+        const file = path.join(dir, name + ".pdf");
+        fs.writeFileSync(file, await doc.save());
+        return { path: file, originalName: name + ".pdf" };
+      };
+      const load = async file => PDFDocument.load(fs.readFileSync(file));
+      const a = await make("a", 2, { extras: true }), b = await make("b", 1, { landscape: true });
+      assert.equal((await load(a.path)).getForm().getFields().length, 1, "the test PDF has a form field");
+      const merged = await mergePdf({ inputs: [a, b], workDir: dir });
+      const m = await load(merged.path);
+      assert.equal(merged.filename, "merged.pdf");
+      assert.deepEqual(m.getPages().map(p => [p.getWidth(), p.getHeight()]), [[501, 800], [502, 800], [842, 595]], "sizes and orientation kept, in order");
+      assert.ok(m.getPages().every(p => p.node.lookup(PDFName.of("Annots"), PDFArray)?.size() >= 1), "links kept");
+      assert.equal(m.getTitle(), undefined, "no title");
+      assert.equal(m.catalog.get(PDFName.of("Outlines")), undefined, "no bookmarks");
+      assert.equal(m.getForm().getFields().length, 0, "no working form fields");
+
+      const report = await make("report", 10, { extras: true });
+      const widths = async out => (await load(out.path)).getPages().map(p => p.getWidth() - 500);
+      let out = await splitPdf({ inputs: [report], options: { mode: "extract", pages: "5,2-3,2" }, workDir: dir });
+      assert.equal(out.filename, "report-extracted.pdf");
+      assert.deepEqual(await widths(out), [2, 3, 5], "page order, each page once");
+      const s = await load(out.path);
+      assert.equal(s.getTitle(), undefined, "no title");
+      assert.equal(s.catalog.get(PDFName.of("Outlines")), undefined, "no bookmarks");
+      const names = async result => [...new Set([...fs.readFileSync(result.path).toString("latin1").matchAll(/report-pages-[\d-]+\.pdf/g)].map(x => x[0]))];
+      out = await splitPdf({ inputs: [report], options: { mode: "ranges", pages: "1-3,3-4" }, workDir: dir });
+      assert.equal(out.filename, "report-split.zip");
+      assert.deepEqual(await names(out), ["report-pages-1-3.pdf", "report-pages-3-4.pdf"], "overlapping ranges are allowed");
+      out = await splitPdf({ inputs: [report], options: { mode: "every", every: "4" }, workDir: dir });
+      assert.deepEqual(await names(out), ["report-pages-1-4.pdf", "report-pages-5-8.pdf", "report-pages-9-10.pdf"]);
+      out = await splitPdf({ inputs: [report], options: { mode: "ranges", pages: "1-3" }, workDir: dir });
+      assert.equal(out.filename, "report-pages-1-3.pdf", "a single range is one PDF");
+      const refused = async options => splitPdf({ inputs: [report], options, workDir: dir }).then(() => null, err => err.message);
+      for (const [options, message] of [[{ mode: "extract", pages: "11" }, "Page selection must be between 1 and"], [{ mode: "extract", pages: "3-1" }, "Page range start must be before the end."],
+        [{ mode: "extract", pages: "page 2" }, "Use page numbers like 1,3-5."]]) {
+        const error = await refused(options);
+        assert.ok(error?.startsWith(message), error);
+        assert.ok(split.includes(message.replace(/ and$/, " and …")) || split.includes(message), `the page names: ${message}`);
+      }
+      assert.deepEqual(await widths(await splitPdf({ inputs: [report], options: { mode: "extract", pages: " 2 , 4 " }, workDir: dir })), [2, 4], "spaces are ignored");
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("PDF to PNG: the quality options, page limit and 16 megapixel cap match the code", () => {
+    const source = fs.readFileSync(path.join(TOOLS, "pdfToImages.mjs"), "utf8");
+    assert.match(source, /const MAX_PIXELS = 16_000_000;/);
+    const html = pages["/pdf-to-png"], text = visibleText(html);
+    const options = [...html.match(/<select id="scale">([\s\S]*?)<\/select>/)[1].matchAll(/<option value="([\d.]+)"[^>]*>[^(]*\((\d+) DPI\)<\/option>/g)];
+    assert.deepEqual(options.map(o => [Math.round(Number(o[1]) * 72), Number(o[2])]), [[100, 100], [144, 144], [300, 300]], "72 points per inch × scale");
+    for (const statement of ["Standard (100 DPI)", "High (144 DPI)", "Print (300 DPI)", "each image stays under 16 megapixels", "up to 300 pages", "transparent areas in the PDF become white"]) {
+      assert.ok(text.includes(statement), statement);
+    }
+  });
+
   it("every FAQ answer in structured data is shown on its page", () => {
     const norm = s => s.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
     let answers = 0;

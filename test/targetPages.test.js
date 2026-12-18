@@ -141,6 +141,16 @@ describe("Stage 6.2 size targets and merged pages", () => {
       return { headerBottom: header.bottom, formTop: form.top, levelTop: level.top, hintBottom: hint.bottom, height: innerHeight, onLevel: hit?.id === "level", overflow: document.documentElement.scrollWidth > innerWidth }; })())`));
     const click = selector => browser.evaluate(`document.querySelector(${JSON.stringify(selector)}).click(), true`);
 
+    // Stage 6.4: the level names are short enough to be read in full on a 360 px phone.
+    it("at 360 px every compression level label fits inside the menu", async () => {
+      await open("/compress-pdf", { width: 360 });
+      const labels = JSON.parse(await browser.evaluate(`JSON.stringify((() => { const s = document.getElementById("level"), st = getComputedStyle(s);
+        const c = document.createElement("canvas").getContext("2d"); c.font = st.font;
+        const room = s.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight) - 24; // 24: the arrow
+        return [...s.options].map(o => [o.text, Math.ceil(c.measureText(o.text).width) <= room]); })())`));
+      assert.deepEqual(labels, [["Low: best image quality", true], ["Recommended: balanced", true], ["Extreme: smallest file", true]]);
+    });
+
     it("plain /compress-pdf starts on Recommended, with no target, hint, focus change or size line", async () => {
       await open("/compress-pdf");
       assert.deepEqual(await state(), { url: "/compress-pdf", level: "recommended", target: null, hint: null, focus: null, scrollY: 0 });
